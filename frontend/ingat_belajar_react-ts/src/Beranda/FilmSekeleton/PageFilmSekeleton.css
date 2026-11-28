@@ -1,0 +1,230 @@
+
+.section-page-film-skeleton {
+  width: 100%;
+  padding: 2rem;
+}
+
+.film-play-skeleton {
+  width: 100%;
+}
+
+.skeleton-title {
+  width: 40%;
+  height: 35px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-status {
+  width: 20%;
+  height: 20px;
+  border-radius: 5px;
+  margin-bottom: 25px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-video {
+  width: 100%;
+  height: 450px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-rating {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.skeleton-stars {
+  width: 130px;
+  height: 25px;
+  border-radius: 5px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-rating-number {
+  width: 80px;
+  height: 20px;
+  border-radius: 5px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-duration {
+  width: 120px;
+  height: 20px;
+  border-radius: 5px;
+  margin-bottom: 25px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-detail {
+  width: 100%;
+}
+
+.skeleton-description {
+  width: 80%;
+  margin-bottom: 25px;
+}
+
+.skeleton-description div {
+  width: 100%;
+  height: 16px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-description div:nth-child(2) {
+  width: 90%;
+}
+
+.skeleton-description div:nth-child(3) {
+  width: 80%;
+}
+
+.skeleton-description div:nth-child(4) {
+  width: 60%;
+}
+
+.skeleton-genres {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.skeleton-genres div {
+  width: 80px;
+  height: 30px;
+  border-radius: 15px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-age {
+  width: 60px;
+  height: 25px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-production {
+  width: 50%;
+  height: 20px;
+  border-radius: 5px;
+  margin-bottom: 40px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+/* =========================
+   REKOMENDASI
+========================= */
+
+.section-film-skeleton {
+  width: 100%;
+}
+
+.skeleton-rekomendasi-title {
+  width: 150px;
+  height: 30px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.card-film-skeleton {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+.box-film-skeleton {
+  width: 100%;
+}
+
+.skeleton-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-movie-title {
+  width: 80%;
+  height: 18px;
+  border-radius: 5px;
+  margin-top: 10px;
+  background: #333;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes skeleton-loading {
+  0% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.5;
+  }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+  .card-film-skeleton {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .skeleton-video {
+    height: 350px;
+  }
+}
+
+@media (max-width: 600px) {
+  .section-page-film-skeleton {
+    padding: 1rem;
+  }
+
+  .card-film-skeleton {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+
+  .skeleton-video {
+    height: 250px;
+  }
+
+  .skeleton-title {
+    width: 70%;
+  }
+
+  .skeleton-description {
+    width: 100%;
+  }
+}
+

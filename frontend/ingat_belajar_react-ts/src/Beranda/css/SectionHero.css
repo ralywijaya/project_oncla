@@ -1,0 +1,157 @@
+/* ==========================================
+   1. SECTION HERO CONTAINER
+   ========================================== */
+.tranding-day {
+  width: 100%;
+  height: auto;
+  padding: 1rem;
+  margin-top: 2rem;
+  box-sizing: border-box;
+}
+
+.sub-tranding-day {
+  border-top: 0.4rem solid #0f1e93;
+}
+
+.tranding-day h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 0.3rem solid #e50914;
+  display: inline-block;
+  padding-bottom: 0.3rem;
+}
+
+/* Container pembungkus utama (Flexbox Responsif) */
+.box-hero {
+  width: 100%;
+  padding: 1rem 0;
+  box-sizing: border-box;
+}
+
+/* Container untuk iframe & deskripsi */
+.hero-film {
+  display: flex;
+  flex-direction: column; /* Default Mobile: Menumpuk ke bawah */
+  gap: 1.5rem;
+  width: 100%;
+}
+
+/* ==========================================
+   2. IFRAME VIDEO (RESPONSIF 16:9)
+   ========================================== */
+.hero-film iframe {
+  width: 100%;            /* Mobile: Full layar (100% lebar container) */
+  aspect-ratio: 16 / 9;   /* Menjaga proporsi video tetap sempurna */
+  height: auto;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  transition: filter 0.3s ease;
+}
+
+.hero-film iframe:hover {
+  filter: brightness(1.05);
+}
+
+/* ==========================================
+   3. HERO DESCRIPTION & BUTTONS
+   ========================================== */
+.hero-descripti {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-left: 0;
+  box-sizing: border-box;
+}
+
+.hero-descripti h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+  border-bottom: none; /* Reset border judul film */
+}
+
+.hero-paraf p {
+  width: 100%;
+  max-height: 7rem;
+  overflow-y: auto;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #c1c2c4;
+  margin: 0;
+
+  /* Sembunyikan scrollbar */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hero-paraf p::-webkit-scrollbar {
+  display: none;
+}
+
+/* Button Selengkapnya */
+#button-selengkapnya {
+  align-items: center;
+  justify-content: center;
+  display: inline-flex;
+  width: auto;
+  min-width: 11rem;
+  height: 2.6rem;
+  border-radius: 4.8rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #181a1c;
+  letter-spacing: 0.02rem;
+  gap: 0.6rem;
+  padding: 0.4rem 1.4rem;
+  box-sizing: border-box;
+  border: 1px solid #c1c2c4;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+}
+
+#button-selengkapnya:hover {
+  background-color: #ffffff;
+  color: #181a1c;
+  border-color: #ffffff;
+}
+
+#button-selengkapnya img {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+#button-selengkapnya span {
+  display: block;
+  font-size: 0.95rem;
+}
+
+/* ==========================================
+   4. MEDIA QUERIES (DESKTOP LAYOUT)
+   ========================================== */
+@media (min-width: 768px) {
+  .tranding-day {
+    padding: 2rem 3rem;
+  }
+
+  .hero-film {
+    flex-direction: row;     /* Desktop: Berdampingan (Kiri - Kanan) */
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  /* Video mengambil ~55% lebar container (Sekitar setengah layar) */
+  .hero-film iframe {
+    width: 55%;
+    max-width: 650px;
+  }
+
+  /* Deskripsi mengambil sisanya di sebelah kanan */
+  .hero-descripti {
+    width: 40%;
+    margin-left: 0;
+  }
+}

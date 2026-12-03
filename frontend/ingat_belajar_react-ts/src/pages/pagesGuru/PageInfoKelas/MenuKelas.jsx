@@ -1,4 +1,4 @@
-// aku ingin kamu membuatkan aku sebuah halaman menu kelas yang nanti atasnya berisi detail kelas dan di bawahnya akan ada sebuah navbar (jadi nanti detail kelas dan navbar akan jadi satu ya  ,untuk navbar nantinya isinya ada 3 yaitu Murid ,Tugas,Materi,)dan jangan lupa ada tombol kembali
+﻿// aku ingin kamu membuatkan aku sebuah halaman menu kelas yang nanti atasnya berisi detail kelas dan di bawahnya akan ada sebuah navbar (jadi nanti detail kelas dan navbar akan jadi satu ya  ,untuk navbar nantinya isinya ada 3 yaitu Murid ,Tugas,Materi,)dan jangan lupa ada tombol kembali
 
 // ini database nya sebagai acuan generator client {
 //   provider = "prisma-client-js"
@@ -409,10 +409,10 @@ const MenuKelas = ({ children }) => {
       ====================================== */}
 
       <button
-        onClick={() => navigate("/guru/kelas")}
+        onClick={() => navigate("/DashboardGuru/KelasGuru")}
         className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-blue-700"
       >
-        <span className="text-xl">←</span>
+     
         Kembali ke Daftar Kelas
       </button>
 

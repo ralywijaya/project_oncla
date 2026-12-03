@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FiUser, FiCalendar, FiMapPin, FiPhone } from "react-icons/fi";
 
 import {
   useAmbilProfile,
@@ -9,26 +10,7 @@ import {
 import { uploadFileCloudinary } from "../../config/Cloudinary.Config";
 
 // ==========================================
-// HELPER TOKEN LOCALSTORAGE & ERROR
-// ==========================================
-
-const bacaTokenLocalStorage = () => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) return {};
-
-    const payloadBase64 = token.split(".")[1];
-    if (!payloadBase64) return {};
-
-    const payloadJson = atob(
-      payloadBase64.replace(/-/g, "+").replace(/_/g, "/")
-    );
-    return JSON.parse(payloadJson);
-  } catch {
-    return {};
-  }
-};
-
+// Pesan error dari API
 const getErrorMessage = (error) => {
   return (
     error?.response?.data?.message ||
@@ -43,11 +25,9 @@ const getErrorMessage = (error) => {
 
 function ProfileGuru() {
   const navigate = useNavigate();
-  const dataToken = bacaTokenLocalStorage();
-
   // State data form edit inline
   const [formData, setFormData] = useState({
-    nama: dataToken.nama || "",
+    nama: "",
     umur: "",
     alamat: "",
     nomor_telepon: "",
@@ -75,9 +55,9 @@ function ProfileGuru() {
 
   // Gabungan data dari database dengan fallback token localStorage
   const profile = {
-    nama: dataDb.nama ?? dataToken.nama ?? "-",
-    email: dataDb.email ?? dataToken.email ?? "-",
-    peran: dataDb.peran ?? dataToken.peran ?? dataToken.role ?? "GURU",
+    nama: dataDb.nama ?? "-",
+    email: dataDb.email ?? "-",
+    peran: dataDb.peran ?? "-",
     umur: dataDb.umur !== null && dataDb.umur !== undefined ? String(dataDb.umur) : "",
     alamat: dataDb.alamat || "",
     nomor_telepon: dataDb.nomor_telepon || "",
@@ -236,26 +216,26 @@ function ProfileGuru() {
     {
       key: "nama",
       label: "Nama Lengkap",
-      icon: "👤",
+      icon: FiUser,
       placeholder: "Masukkan nama lengkap",
       required: true,
     },
     {
       key: "umur",
       label: "Umur",
-      icon: "🎂",
+      icon: FiCalendar,
       placeholder: "Masukkan umur (contoh: 25)",
     },
     {
       key: "alamat",
       label: "Alamat",
-      icon: "📍",
+      icon: FiMapPin,
       placeholder: "Masukkan alamat lengkap",
     },
     {
       key: "nomor_telepon",
       label: "Nomor Telepon",
-      icon: "📞",
+      icon: FiPhone,
       placeholder: "Masukkan nomor telepon",
     },
   ];
@@ -327,7 +307,7 @@ function ProfileGuru() {
             </span>
 
             <h2 className="mt-3 text-lg font-semibold text-gray-900">
-              {isLoading && !dataToken.nama ? "Memuat..." : profile.nama}
+              {isLoading ? "Memuat..." : profile.nama}
             </h2>
 
             <p className="text-sm text-gray-500">{profile.email}</p>
@@ -375,7 +355,7 @@ function ProfileGuru() {
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-lg">
-                        {field.icon}
+                        <field.icon aria-hidden="true" className="h-5 w-5" />
                       </div>
 
                       <div>
@@ -473,7 +453,7 @@ function ProfileGuru() {
                 to="/GantiEmail"
                 className="rounded-lg border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
               >
-                Ganti Email →
+                Ganti Email â†’
               </Link>
             </div>
 
@@ -492,7 +472,7 @@ function ProfileGuru() {
                   to="/GantiPassword"
                   className="rounded-lg border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
                 >
-                  Ganti Password →
+                  Ganti Password â†’
                 </Link>
 
                 <Link

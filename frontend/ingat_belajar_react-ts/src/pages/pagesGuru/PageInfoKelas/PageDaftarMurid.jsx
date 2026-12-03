@@ -1,4 +1,4 @@
-
+﻿
 // import { useOutletContext } from "react-router-dom";
 // import MuridKelas from "./CardDataMurid";
 // const PageDaftarMurid = () => {
@@ -186,7 +186,7 @@ const MuridKelas = () => {
                           <button
                             type="button"
                             onClick={() =>
-                              navigate(`/guru/murid/${siswa.id_pengguna}`)
+                              navigate(`/DashBoardGuru/DetailPenggunaHalamanGuru/${siswa.id_pengguna}`)
                             }
                             title="Lihat profil murid"
                             className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"

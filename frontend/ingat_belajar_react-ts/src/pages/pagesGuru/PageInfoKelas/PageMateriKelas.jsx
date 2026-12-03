@@ -1,4 +1,4 @@
-
+﻿
 import { useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import useMateriKelas from "../../../costomHook/MaterKelasGuru";
@@ -6,6 +6,8 @@ import useMateriKelas from "../../../costomHook/MaterKelasGuru";
 import LoadingData from "../../../components/Loading";
 import EmptyData from "../../../components/DataKosong";
 import ErrorData from "../../../components/Error";
+import { FiBookOpen, FiX } from "react-icons/fi";
+import ResourceLink from "../../../components/ResourceLink";
 const MateriKelas = () => {
   const { id_kelas } = useParams();
   const { kelas } = useOutletContext();
@@ -91,10 +93,7 @@ const MateriKelas = () => {
           {materi.map((item) => (
             <article key={item.id_sasaran_materi || item.id_materi} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
               <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
-                <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
-                  <path d="M4 5.5v16M8 7h8M8 11h8" />
-                </svg>
+                <FiBookOpen aria-hidden="true" className="h-6 w-6" />
               </div>
 
               <h3 className="mt-4 text-lg font-semibold text-gray-900">
@@ -134,22 +133,13 @@ const MateriKelas = () => {
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
             <div className="flex justify-between">
               <h3 className="text-lg font-bold text-gray-900">Detail Materi</h3>
-              <button onClick={() => setDetail(null)} className="text-gray-500">✕</button>
+              <button onClick={() => setDetail(null)} className="text-gray-500">X</button>
             </div>
             <h4 className="mt-5 font-semibold text-gray-900">{detail.judul}</h4>
             <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600">
               {detail.deskripsi || "Tidak ada deskripsi."}
             </p>
-            {detail.alamat_file && (
-              <a
-                href={detail.alamat_file}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-block text-sm font-medium text-blue-700 hover:underline"
-              >
-                Buka file materi
-              </a>
-            )}
+            <div className="mt-4"><ResourceLink href={detail.alamat_file} name={detail.nama_file} label="Buka file materi" /></div>
             <button onClick={() => setDetail(null)} className="mt-6 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white">
               Tutup
             </button>
@@ -162,7 +152,7 @@ const MateriKelas = () => {
           <form onSubmit={handleEdit} className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl">
             <div className="flex justify-between">
               <h3 className="text-lg font-bold text-gray-900">Edit Materi</h3>
-              <button type="button" onClick={() => setEditItem(null)} className="text-gray-500">✕</button>
+              <button type="button" onClick={() => setEditItem(null)} className="text-gray-500">âœ•</button>
             </div>
 
             {formError && (
@@ -204,3 +194,4 @@ const MateriKelas = () => {
 };
 
 export default MateriKelas;
+import ResourceLink from "../../../components/ResourceLink";

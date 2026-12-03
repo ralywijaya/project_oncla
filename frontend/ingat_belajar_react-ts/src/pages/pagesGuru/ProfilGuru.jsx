@@ -1,6 +1,14 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+﻿import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import {
+  FiUser,
+  FiCalendar,
+  FiMapPin,
+  FiPhone,
+  FiLogOut,
+} from "react-icons/fi";
 
+import api from "../../api";
 import {
   useAmbilProfile,
   useEditProfile,
@@ -9,25 +17,8 @@ import {
 import { uploadFileCloudinary } from "../../config/Cloudinary.Config";
 
 // ==========================================
-// HELPER TOKEN LOCALSTORAGE & ERROR
+// HELPER ERROR & INISIAL
 // ==========================================
-
-const bacaTokenLocalStorage = () => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) return {};
-
-    const payloadBase64 = token.split(".")[1];
-    if (!payloadBase64) return {};
-
-    const payloadJson = atob(
-      payloadBase64.replace(/-/g, "+").replace(/_/g, "/")
-    );
-    return JSON.parse(payloadJson);
-  } catch {
-    return {};
-  }
-};
 
 const getErrorMessage = (error) => {
   return (
@@ -37,17 +28,21 @@ const getErrorMessage = (error) => {
   );
 };
 
+const dapatkanInisial = (nama) => {
+  if (!nama || nama === "-") return "?";
+
+  const partNama = nama.trim().split(/\s+/);
+  return partNama[0][0].toUpperCase();
+};
+
 // ==========================================
 // KOMPONEN UTAMA
 // ==========================================
 
 function ProfileGuru() {
-  const navigate = useNavigate();
-  const dataToken = bacaTokenLocalStorage();
-
   // State data form edit inline
   const [formData, setFormData] = useState({
-    nama: dataToken.nama || "",
+    nama: "",
     umur: "",
     alamat: "",
     nomor_telepon: "",
@@ -58,7 +53,11 @@ function ProfileGuru() {
   const [pesanSukses, setPesanSukses] = useState("");
   const [pesanError, setPesanError] = useState("");
   const [uploadingFoto, setUploadingFoto] = useState(false);
+
+  // State modal & proses logout
   const [showLogout, setShowLogout] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   // React Query
   const {
@@ -73,17 +72,18 @@ function ProfileGuru() {
 
   const dataDb = responseProfile?.data || {};
 
-  // Gabungan data dari database dengan fallback token localStorage
+  // Data profil dari database
   const profile = {
-    nama: dataDb.nama ?? dataToken.nama ?? "-",
-    email: dataDb.email ?? dataToken.email ?? "-",
-    peran: dataDb.peran ?? dataToken.peran ?? dataToken.role ?? "GURU",
-    umur: dataDb.umur !== null && dataDb.umur !== undefined ? String(dataDb.umur) : "",
+    nama: dataDb.nama ?? "-",
+    email: dataDb.email ?? "-",
+    peran: dataDb.peran ?? "-",
+    umur:
+      dataDb.umur !== null && dataDb.umur !== undefined
+        ? String(dataDb.umur)
+        : "",
     alamat: dataDb.alamat || "",
     nomor_telepon: dataDb.nomor_telepon || "",
-    foto_profil:
-      dataDb.foto_profil ||
-      "https://flowbite.com/docs/images/people/profile-picture-5.jpg",
+    foto_profil: dataDb.foto_profil || null,
   };
 
   useEffect(() => {
@@ -225,37 +225,62 @@ function ProfileGuru() {
     }
   };
 
-  // Logout hapus token dari localStorage
-  const handleLogout = () => {
-    localStorage.removeItem("token");
+  // Buka & tutup modal konfirmasi logout
+  const handleOpenLogoutModal = () => {
+    setLogoutError("");
+    setShowLogout(true);
+  };
+
+  const handleCloseLogoutModal = () => {
+    if (isLoggingOut) return;
+    setLogoutError("");
     setShowLogout(false);
-    navigate("/login");
+  };
+
+  // Proses logout hapus cookie sesi & arahkan ke halaman Login
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await api.post("/Logout/HapusCookieLogout");
+      localStorage.removeItem("token");
+
+      // Arahkan pengguna ke halaman login
+      window.location.href = "/Login";
+    } catch (err) {
+      console.error("Gagal logout:", err);
+      setLogoutError(getErrorMessage(err));
+      setIsLoggingOut(false);
+    }
   };
 
   const fields = [
     {
       key: "nama",
       label: "Nama Lengkap",
-      icon: "👤",
+      icon: FiUser,
       placeholder: "Masukkan nama lengkap",
       required: true,
     },
     {
       key: "umur",
       label: "Umur",
-      icon: "🎂",
+      icon: FiCalendar,
       placeholder: "Masukkan umur (contoh: 25)",
     },
     {
       key: "alamat",
       label: "Alamat",
-      icon: "📍",
+      icon: FiMapPin,
       placeholder: "Masukkan alamat lengkap",
     },
     {
       key: "nomor_telepon",
       label: "Nomor Telepon",
-      icon: "📞",
+      icon: FiPhone,
       placeholder: "Masukkan nomor telepon",
     },
   ];
@@ -313,21 +338,27 @@ function ProfileGuru() {
           </div>
         )}
 
-        {/* Foto Profil & Info Token (Nama, Email, Peran) */}
+        {/* Foto Profil & Info Pengguna */}
         <div className="mb-6 rounded-xl border border-blue-100 bg-white p-6 shadow-sm">
           <div className="flex flex-col items-center">
-            <img
-              src={profile.foto_profil}
-              alt="Foto profil"
-              className="h-28 w-28 rounded-full border-4 border-blue-100 object-cover"
-            />
+            {profile.foto_profil ? (
+              <img
+                src={profile.foto_profil}
+                alt="Foto profil"
+                className="h-28 w-28 rounded-full border-4 border-blue-100 object-cover shadow-sm"
+              />
+            ) : (
+              <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-blue-100 bg-blue-600 text-3xl font-extrabold uppercase tracking-wide text-white shadow-sm">
+                {dapatkanInisial(profile.nama)}
+              </div>
+            )}
 
             <span className="mt-3 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-semibold uppercase tracking-wide text-blue-800">
               {profile.peran}
             </span>
 
             <h2 className="mt-3 text-lg font-semibold text-gray-900">
-              {isLoading && !dataToken.nama ? "Memuat..." : profile.nama}
+              {isLoading ? "Memuat..." : profile.nama}
             </h2>
 
             <p className="text-sm text-gray-500">{profile.email}</p>
@@ -374,8 +405,8 @@ function ProfileGuru() {
                     className="flex w-full items-center justify-between text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-lg">
-                        {field.icon}
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-lg text-blue-600">
+                        <field.icon aria-hidden="true" className="h-5 w-5" />
                       </div>
 
                       <div>
@@ -515,10 +546,11 @@ function ProfileGuru() {
 
           <button
             type="button"
-            onClick={() => setShowLogout(true)}
-            className="mt-4 w-full rounded-lg border border-red-600 px-5 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-600 hover:text-white sm:w-auto"
+            onClick={handleOpenLogoutModal}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-600 px-5 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-600 hover:text-white sm:w-auto"
           >
-            Keluar Akun
+            <FiLogOut className="h-4 w-4" />
+            <span>Keluar Akun</span>
           </button>
         </div>
       </div>
@@ -527,14 +559,14 @@ function ProfileGuru() {
       {showLogout && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-          onClick={() => setShowLogout(false)}
+          onClick={handleCloseLogoutModal}
         >
           <div
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-              <span className="text-2xl font-bold text-red-600">!</span>
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <FiLogOut className="h-6 w-6" />
             </div>
 
             <h3 className="text-lg font-bold text-gray-900">
@@ -546,11 +578,22 @@ function ProfileGuru() {
               untuk mengakses akun.
             </p>
 
+            {/* Error Validasi Logout */}
+            {logoutError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700"
+              >
+                {logoutError}
+              </div>
+            )}
+
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
-                onClick={() => setShowLogout(false)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                onClick={handleCloseLogoutModal}
+                disabled={isLoggingOut}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Batal
               </button>
@@ -558,9 +601,10 @@ function ProfileGuru() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                disabled={isLoggingOut}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Ya, Keluar
+                {isLoggingOut ? "Memproses..." : "Ya, Keluar"}
               </button>
             </div>
           </div>

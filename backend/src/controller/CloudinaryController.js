@@ -1,5 +1,6 @@
 
 const cloudinary = require("../config/Cloudinary.config");
+const prisma = require("../config/prisma.config");
 require("dotenv").config();
 const buatSignatureUpload = async (req, res) => {
   try {
@@ -13,13 +14,17 @@ const buatSignatureUpload = async (req, res) => {
       });
     }
 
-    // 2. Validasi role
-    if (req.user.peran !== "GURU") {
-      return res.status(403).json({
-        status: "error",
-        message: "Hanya guru yang dapat mengunggah file",
-      });
+    // 2. Validasi peran terbaru dari database
+    const pengguna = await prisma.pengguna.findUnique({
+      where: { id_pengguna },
+      select: { peran: true },
+    });
+
+    if (!pengguna) {
+      return res.status(401).json({ status: "error", message: "Pengguna tidak ditemukan." });
     }
+
+ 
 
     // 3. Validasi konfigurasi
     const upload_preset = process.env.CLOUDINARY_UPLOAD_PRESET;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLupaPassword } from "../costomHook/Profile";
 
@@ -60,7 +60,7 @@ function LupaPassword() {
             to="/login"
             className="text-xs font-medium text-blue-600 hover:underline"
           >
-            ← Kembali ke Login
+            â† Kembali ke Login
           </Link>
 
           <h1 className="mt-3 text-xl font-bold text-gray-900">

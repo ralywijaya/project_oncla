@@ -1,7 +1,8 @@
-import { GoogleLogin } from "@react-oauth/google";
+﻿import { GoogleLogin } from "@react-oauth/google";
 import { useNavigate } from "react-router-dom";
 import { PostUserEmail } from "../CostomHook/CostomHook";
 import { useState } from "react";
+import api from "../../api";
 export default function Button({ Handleclick }) {
   const Navigate = useNavigate();
   const [loadingGoogle, setLoadingGoogle] = useState(false);
@@ -19,8 +20,8 @@ export default function Button({ Handleclick }) {
       const token = result.token;
 
       localStorage.setItem("token", token);
-
-      Navigate("/");
+      const profile = await api.get("/Profile");
+      Navigate(profile.data?.data?.peran === "GURU" ? "/DashboardGuru" : "/DashboardMurid");
     } catch (error) {
     if (error instanceof AppError) {
       console.error(error.message);

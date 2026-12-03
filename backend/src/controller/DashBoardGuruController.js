@@ -159,6 +159,14 @@ const AmbilDashboardGuru = async (req, res) => {
             select: {
               id_tugas: true,
               judul: true,
+              // KOREKSI DI SINI:
+              // Karena model `tugas` tidak punya id_kelas, kita ambil lewat tabel `sasaran_tugas`
+              sasaran_tugas: {
+                select: {
+                  id_kelas: true,
+                  id_siswa: true,
+                },
+              },
             },
           },
           penilaian: {
@@ -187,9 +195,23 @@ const AmbilDashboardGuru = async (req, res) => {
     const aktivitasFormatted = aktivitasPengumpulan.map((item) => {
       const sudahDinilai = Boolean(item.penilaian) || item.status === "DINILAI";
 
+      // KOREKSI AMAN UNTUK ID KELAS:
+      // Ambil daftar sasaran dari tugas tersebut. 
+      const sasaranList = item.tugas?.sasaran_tugas || [];
+      
+      // Cari id_kelas yang sesuai. Diutamakan sasaran tugas yang memiliki id_kelas yang tidak kosong.
+      // Kita juga bisa menyaring berdasarkan id_siswa yang sedang mengumpulkan jika merupakan tugas spesifik.
+      const sasaranMatch = sasaranList.find(
+        (sasaran) => sasaran.id_kelas && (!sasaran.id_siswa || sasaran.id_siswa === item.id_siswa)
+      );
+
+      // Sediakan fallback ke sasaran mana pun yang memiliki id_kelas jika tidak ada pencocokan spesifik
+      const idKelas = sasaranMatch?.id_kelas || sasaranList.find((s) => s.id_kelas)?.id_kelas || null;
+
       return {
         id_pengumpulan: item.id_pengumpulan,
         id_tugas: item.id_tugas,
+        id_kelas: idKelas, // DITAMBAHKAN: Mendapatkan ID Kelas dari relasi yang valid
         id_siswa: item.id_siswa,
         nama_siswa: item.pengguna?.nama || "Siswa",
         foto_profil: item.pengguna?.foto_profil || null,

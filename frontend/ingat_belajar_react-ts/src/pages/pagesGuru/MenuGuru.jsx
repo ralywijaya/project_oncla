@@ -1,5 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
+import { FiBookOpen, FiFileText, FiClock, FiCheckCircle, FiUsers, FiChevronRight } from "react-icons/fi";
 
 import {
   useAmbilDashboardGuru,
@@ -89,35 +90,35 @@ function MenuGuru() {
       id: 1,
       title: "Jumlah Siswa",
       jumlah: Number(dataStatistik.jumlah_siswa) || 0,
-      icon: "👨‍🎓",
+      icon: FiUsers,
       color: "bg-blue-50 text-blue-600",
     },
     {
       id: 2,
       title: "Jumlah Kelas",
       jumlah: Number(dataStatistik.jumlah_kelas) || 0,
-      icon: "📚",
+      icon: FiUsers,
       color: "bg-indigo-50 text-indigo-600",
     },
     {
       id: 3,
       title: "Tugas Aktif",
       jumlah: Number(dataStatistik.tugas_aktif) || 0,
-      icon: "📝",
+      icon: FiFileText,
       color: "bg-sky-50 text-sky-600",
     },
     {
       id: 4,
       title: "Belum Dinilai",
       jumlah: Number(dataStatistik.belum_dinilai) || 0,
-      icon: "⏳",
+      icon: FiClock,
       color: "bg-amber-50 text-amber-600",
     },
     {
       id: 5,
       title: "Sudah Dinilai",
       jumlah: Number(dataStatistik.sudah_dinilai) || 0,
-      icon: "✅",
+      icon: FiCheckCircle,
       color: "bg-emerald-50 text-emerald-600",
     },
   ];
@@ -128,14 +129,14 @@ function MenuGuru() {
       id: 1,
       title: "Buat Materi",
       description: "Buat materi pembelajaran baru",
-      icon: "📖",
+      icon: FiBookOpen,
       to: "/guru/materi",
     },
     {
       id: 2,
       title: "Buat Kelas",
       description: "Kelola kelas dan murid",
-      icon: "👥",
+      icon: FiUsers,
       aksi: () => {
         setErrorForm({});
         setPesanErrorModal("");
@@ -146,7 +147,7 @@ function MenuGuru() {
       id: 3,
       title: "Buat Tugas",
       description: "Buat tugas untuk murid",
-      icon: "📝",
+      icon: FiFileText,
       to: "/guru/tugas",
     },
   ];
@@ -199,21 +200,7 @@ function MenuGuru() {
   };
 
   // Icon detail
-  const DetailIcon = () => (
-    <svg
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-        d="m9 5 7 7-7 7"
-      />
-    </svg>
-  );
+  const DetailIcon = () => <FiChevronRight aria-hidden="true" className="h-5 w-5" />;
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6">
@@ -267,7 +254,7 @@ function MenuGuru() {
                   className="flex min-w-[180px] flex-1 items-center gap-3 rounded-xl bg-blue-600 p-4 text-left text-white shadow-sm transition hover:bg-blue-700 sm:flex-none"
                 >
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/15 text-xl">
-                    {item.icon}
+                    <item.icon aria-hidden="true" className="h-5 w-5" />
                   </div>
 
                   <div>
@@ -284,7 +271,7 @@ function MenuGuru() {
                   className="flex min-w-[180px] flex-1 items-center gap-3 rounded-xl bg-blue-600 p-4 text-white shadow-sm transition hover:bg-blue-700 sm:flex-none"
                 >
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/15 text-xl">
-                    {item.icon}
+                    <item.icon aria-hidden="true" className="h-5 w-5" />
                   </div>
 
                   <div>
@@ -318,7 +305,7 @@ function MenuGuru() {
                   <div
                     className={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${item.color}`}
                   >
-                    {item.icon}
+                    <item.icon aria-hidden="true" className="h-6 w-6" />
                   </div>
 
                   <span className="text-xs font-medium text-gray-400">
@@ -354,7 +341,7 @@ function MenuGuru() {
                 </div>
 
                 <Link
-                  to="/guru/kelas"
+                  to="/DashBoardGuru/KelasGuru"
                   aria-label="Detail semua kelas"
                   className="rounded-lg p-2 text-gray-400 transition hover:bg-blue-50 hover:text-blue-600"
                 >
@@ -374,9 +361,9 @@ function MenuGuru() {
                       className="flex items-center justify-between gap-3 p-5 transition hover:bg-gray-50"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xl">
-                          📚
-                        </div>
+
+                        <FiFileText        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xl" />
+                       
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
@@ -399,7 +386,7 @@ function MenuGuru() {
                       </div>
 
                       <Link
-                        to={`/guru/kelas/${item.id_kelas}`}
+                        to={`/DashBoardGuru/Menukelas/${item.id_kelas}/PageTugasKelas`}
                         aria-label={`Detail ${item.nama_kelas}`}
                         className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
                       >
@@ -409,8 +396,10 @@ function MenuGuru() {
                   ))
                 ) : (
                   <div className="px-5 py-12 text-center">
+
+                    
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl">
-                      📚
+                      
                     </div>
 
                     <h3 className="mt-3 text-sm font-semibold text-gray-700">
@@ -438,7 +427,7 @@ function MenuGuru() {
                 </div>
 
                 <Link
-                  to="/guru/tugas"
+                  to="/DashBoardGuru/SemuaTugasGuru"
                   aria-label="Detail semua tugas"
                   className="rounded-lg p-2 text-gray-400 transition hover:bg-blue-50 hover:text-blue-600"
                 >
@@ -458,8 +447,20 @@ function MenuGuru() {
                       className="flex items-center justify-between gap-3 p-5 transition hover:bg-gray-50"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xl">
-                          👨‍🎓
+                         <div className="flex items-center gap-3">
+                          {item.foto_profil ? (
+                            <img
+                              src={item.foto_profil}
+                              alt=   {item.nama_siswa?.charAt(0)?.toUpperCase() || "M"}
+                              className="h-10 w-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700">
+                              {item.nama_siswa?.charAt(0)?.toUpperCase() || "M"}
+                            </div>
+                          )}
+
+                       
                         </div>
 
                         <div className="min-w-0">
@@ -493,7 +494,7 @@ function MenuGuru() {
                       </div>
 
                       <Link
-                        to={`/guru/tugas/${item.id_tugas}`}
+                        to={`/DashBoardGuru/Menukelas/${item.id_kelas}/PageTugasKelas`}
                         aria-label={`Detail tugas ${item.judul_tugas}`}
                         className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
                       >
@@ -504,7 +505,7 @@ function MenuGuru() {
                 ) : (
                   <div className="px-5 py-12 text-center">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl">
-                      👨‍🎓
+                      ðŸ‘¨â€ðŸŽ“
                     </div>
 
                     <h3 className="mt-3 text-sm font-semibold text-gray-700">

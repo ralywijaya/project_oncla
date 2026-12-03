@@ -2,16 +2,16 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { FiBookOpen, FiGrid, FiUsers, FiFileText, FiUser, FiMenu } from "react-icons/fi";
 function SidebarGuru() {
   const [isOpen, setIsOpen] = useState(false);
 
   const menu = [
-    { name: "Dashboard", icon: "◉",Link:"/DashboardGuru/MenuGuru" },
-    { name: "Kelas", icon: "▤",Link:"/DashboardGuru/KelasGuru" },
-    { name: "Tugas", icon: "✉",Link:"/DashboardGuru/TugasGuru" },
-    { name: "Materi", icon: "♙",Link:"/DashboardGuru/MateriGuru"},
-    { name: "Penilaian", icon: "▣" ,Link:"/DashboardGuru/PenilaianGuru"},
-    { name: "Profile", icon: "⇥",Link:"/DashboardGuru/ProfileGuru" },
+    { name: "Dashboard", icon: FiGrid,Link:"/DashboardGuru/MenuGuru" },
+    { name: "Kelas", icon: FiUsers,Link:"/DashboardGuru/KelasGuru" },
+    { name: "Tugas", icon: FiFileText,Link:"/DashboardGuru/SemuaTugasGuru" },
+    { name: "Materi", icon: FiBookOpen,Link:"/DashboardGuru/SemuaMateriGuru"},
+    { name: "Profile", icon: FiUser,Link:"/DashboardGuru/ProfileGuru" },
   ];
 
   return (
@@ -23,7 +23,7 @@ function SidebarGuru() {
         className="fixed top-3 left-3 z-50 p-2 rounded-lg 
         bg-gray-100 sm:hidden"
       >
-        ☰
+        <FiMenu aria-hidden="true" className="h-5 w-5" />
       </button>
 
       {/* Overlay mobile */}
@@ -58,7 +58,7 @@ function SidebarGuru() {
   rounded-lg text-gray-700
   hover:bg-gray-100 hover:text-blue-600"
 >
-  <span>{item.icon}</span>
+  <item.icon aria-hidden="true" className="h-5 w-5 shrink-0" />
 
   <span className="flex-1">
     {item.name}

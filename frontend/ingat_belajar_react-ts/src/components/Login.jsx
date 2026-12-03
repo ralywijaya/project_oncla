@@ -1,5 +1,6 @@
 
 import { LoginUser } from "../costomHook/LoginAkunHook";
+import api from "../api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -25,32 +26,40 @@ function Login() {
 
     const DataLogin = {
       email: email.trim(),
-      password: password,
+      password,
     };
 
     try {
       setLoading(true);
 
+      // Login dan menerima HttpOnly Cookie dari backend
       const response = await LoginUser(DataLogin);
 
       console.log("Login berhasil:", response);
 
-      // Validasi respons
-      if (!response?.token || !response?.peran) {
-        setError("Respons login tidak valid.");
-      }
+      // Tidak perlu mengambil token dari response
+      // Tidak perlu menyimpan token di localStorage
 
-      // Seimpan token
-      localStorage.setItem("token", response.token);
+      // Ambil profil pengguna menggunakan cookie
+      // const profileResponse = await api.get("/Profile");
+
+      const peran = response.peran;
+
+      if (!peran) {
+        throw new Error("Peran akun tidak ditemukan.");
+      }
 
       alert("Login berhasil!");
 
       // Navigasi berdasarkan peran
-      if (response.peran === "GURU") {
-        navigate("/DashboardGuru");
+      if (peran === "GURU") {
+        navigate("/DashboardGuru/MenuGuru");
+      } else if (peran === "MURID") {
+        navigate("/DashboardMurid/MenuMurid");
       } else {
-        navigate("/DashboardMurid");
+        throw new Error("Peran akun tidak dikenali.");
       }
+
     } catch (err) {
       console.error("Error login:", err);
 
@@ -63,6 +72,7 @@ function Login() {
         "Terjadi kesalahan pada server. Silakan coba lagi.";
 
       setError(pesanError);
+
     } finally {
       setLoading(false);
     }
@@ -192,29 +202,7 @@ function Login() {
                 disabled={loading}
                 className="w-full text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800 disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                {loading ? (
-                  <span className="flex items-center justify-center">
-                    <svg
-                      aria-hidden="true"
-                      className="w-5 h-5 mr-2 animate-spin text-white fill-blue-600"
-                      viewBox="0 0 100 101"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 22.9766 0 50.5908C0 78.2051 22.3858 100.591 50 100.591Z"
-                        fill="currentColor"
-                      />
-                      <path
-                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5425 4.10194 63.4966 1.94025 57.1449 1.28459C51.052 0.655386 46.656 1.87656 39.9046 2.49388C37.5395 3.16236 36.3801 5.71475 37.0394 8.08119C37.6987 10.4476 40.2366 11.5713 42.6071 10.9453C46.656 9.87656 50.8641 9.59885 55.0014 10.1065C60.3637 10.765 65.5126 12.8726 69.7507 16.2497C73.989 19.6268 77.2201 24.115 79.0659 29.1841C80.4864 33.0867 81.2538 37.241 81.2526 41.4546C81.2513 43.9758 82.973 45.678 85.4933 45.678C87.959 45.678 89.5604 41.589 93.9676 39.0409Z"
-                        fill="currentFill"
-                      />
-                    </svg>
-                    Loading...
-                  </span>
-                ) : (
-                  "Sign in"
-                )}
+                {loading ? "Loading..." : "Sign in"}
               </button>
 
               <p className="text-sm font-light text-gray-500 dark:text-gray-400">

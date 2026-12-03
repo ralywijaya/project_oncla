@@ -2,16 +2,17 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { FiBookOpen, FiGrid, FiUsers, FiFileText, FiUser, FiMenu } from "react-icons/fi";
 function SidebarMurid() {
   const [isOpen, setIsOpen] = useState(false);
 
   const menu = [
-    { name: "Dashboard", icon: "◉",Link:"/DashboardMurid/MenuGuru" },
-    { name: "Kelas", icon: "▤",Link:"/DashboardMurid/KelasMurid" },
+    { name: "Dashboard", icon: FiGrid,Link:"/DashboardMurid/MenuMurid" },
+    { name: "Kelas", icon: FiUsers,Link:"/DashboardMurid/KelasMurid" },
   
-    { name: "Materi", icon: "♙",Link:"/DashboardMurid/MateriGuru"},
-    { name: "Penilaian", icon: "▣" ,Link:"/DashboardMurid/PenilaianMurid"},
-    { name: "Profile", icon: "⇥",Link:"/DashboardMurid/ProfileMurid" },
+    { name: "Materi Murid", icon: FiBookOpen,Link:"/DashboardMurid/MateriMurid"},
+    { name: "Tugas Murid", icon: FiFileText ,Link:"/DashboardMurid/TugasMurid"},
+    { name: "Profile", icon: FiUser,Link:"/DashboardMurid/ProfileMurid" },
   ];
 
   return (
@@ -23,7 +24,7 @@ function SidebarMurid() {
         className="fixed top-3 left-3 z-50 p-2 rounded-lg 
         bg-gray-100 sm:hidden"
       >
-        ☰
+        <FiMenu aria-hidden="true" className="h-5 w-5" />
       </button>
 
       {/* Overlay mobile */}
@@ -58,7 +59,7 @@ function SidebarMurid() {
   rounded-lg text-gray-700
   hover:bg-gray-100 hover:text-blue-600"
 >
-  <span>{item.icon}</span>
+  <item.icon aria-hidden="true" className="h-5 w-5 shrink-0" />
 
   <span className="flex-1">
     {item.name}

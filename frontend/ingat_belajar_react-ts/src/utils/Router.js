@@ -16,14 +16,23 @@ import GantiEmail from "../pages/GantiEmail.jsx";
 import GantiPassword from "../pages/GantiPassword.jsx";
 import TugasGuru from "../pages/pagesGuru/PageInfoKelas/PageTugasKelas.jsx";
 import LupaPassword from "../pages/LupaPassword.jsx";
+import HalamanDetailPengguna from "../components/DetailPenggunaComponent.jsx";
+import SemuaMateriGuru from "../pages/pagesGuru/MateriGuru.jsx";
+import SemuaTugasGuru from "../pages/pagesGuru/TugasGuru.jsx";
 
 
 
-//import untuk murid 
+import MenuMurid from "../pages/PageMurid/MenuMurid.jsx";
+import SemuaTugasMurid from "../pages/PageMurid/SemuaTugasMurid.jsx";
+import SemuaMateriMurid from "../pages/PageMurid/SemuaMateriMurid.jsx";
 
+import MenuKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/MenuKelas.jsx";
+import TugasKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/PageKelasMuridTugas.jsx";
+import MateriKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/PageKelasMuridMateri.jsx";
+import MuridKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/PageDataMurid.jsx";
 
 import SidebarMurid from "../components/SidebarMurid.jsx";
-import MenuMurid from "../pages/PageMurid/MenuMurid.jsx";
+
 import KelasMurid from "../pages/PageMurid/KelasMurid.jsx";
 export const Router = createBrowserRouter([
   {
@@ -41,6 +50,14 @@ export const Router = createBrowserRouter([
       {
         path: "MenuGuru",
         Component: MenuGuru,
+      },
+      {
+        path: "SemuaTugasGuru",
+        Component: SemuaTugasGuru,
+      },
+      {
+        path: "SemuaMateriGuru",
+        Component:SemuaMateriGuru,
       },
     
    
@@ -72,7 +89,11 @@ export const Router = createBrowserRouter([
     ]
   },
      
-
+ {
+   
+        path: "DetailPenggunaHalamanGuru/:id_pengguna",
+        Component: HalamanDetailPengguna,
+      },
     
 
     ],
@@ -93,34 +114,43 @@ export const Router = createBrowserRouter([
         path: "MenuMurid",
         Component: MenuMurid,
       },
-    
-   
       {
-   
-        path: "PenilaianGuru",
-        Component: PenilaianGuru,
+        path: "MateriMurid",
+        Component: SemuaMateriMurid,
       },
+      {
+        path: "TugasMurid",
+        Component: SemuaTugasMurid,
+      },
+     {
+   
+        path: "DetailPenggunaHalamanMurid/:id_pengguna",
+        Component: HalamanDetailPengguna,
+      },
+   
+   
        {
-    path: "MenuKelas/:id_kelas",
-    Component: MenuKelas,
+    path: "MenuKelasMurid/:id_kelas",
+    Component: MenuKelasMurid,
     children:[
         {
    
-        path: "PageDaftarMurid",
-        Component: PageDaftarMurid,
+        path: "PageMuridKelas",
+        Component: MuridKelasMurid,
       },
         {
    
         path: "PageTugasKelas",
-        Component: TugasGuru,
+        Component: TugasKelasMurid,
       },
         {
    
         path: "PageMateriKelas",
-        Component: MateriGuru,
+        Component: MateriKelasMurid,
       },
 
     ]
+,
   },
      
 

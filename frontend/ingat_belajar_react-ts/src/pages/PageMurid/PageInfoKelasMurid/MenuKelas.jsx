@@ -1,24 +1,20 @@
-import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
-import useKelasGuru from "../../../costomHook/KelasGuru";
+﻿import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
+import {useDetailKelasDataMurid} from "../../../costomHook/CostomhookMurid/KelasDataMurid";
 // ==========================================
-// MENU KELAS - LAYOUT INDUK
+// MENU KELAS MURID - LAYOUT INDUK
 // ==========================================
 
 const MenuKelasMurid = ({ children }) => {
   const { id_kelas } = useParams();
   const navigate = useNavigate();
 
+  // Ambil detail kelas yang diikuti berdasarkan id_kelas di URL
   const {
-    kelas,
+    kelasAktif,
     isLoading,
     isError,
     error,
-  } = useKelasGuru();
-
-  // Cari kelas berdasarkan ID dari URL
-  const kelasAktif = kelas.find(
-    (item) => item.id_kelas === id_kelas
-  );
+  } = useDetailKelasDataMurid(id_kelas);
 
   // ==========================================
   // LOADING
@@ -61,11 +57,11 @@ const MenuKelasMurid = ({ children }) => {
         </h2>
 
         <p className="mt-2 text-sm text-gray-500">
-          Data kelas tidak tersedia atau kelas sudah tidak ada.
+          Data kelas tidak tersedia atau Anda belum bergabung di kelas ini.
         </p>
 
         <button
-          onClick={() => navigate("/guru/kelas")}
+          onClick={() => navigate("/DashboardMurid/KelasMurid")}
           className="mt-4 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800"
         >
           Kembali ke Daftar Kelas
@@ -81,7 +77,7 @@ const MenuKelasMurid = ({ children }) => {
   const menu = [
     {
       label: "Murid",
-      path: "PageDaftarMurid",
+      path: "PageMuridKelas",
     },
     {
       label: "Tugas",
@@ -95,30 +91,21 @@ const MenuKelasMurid = ({ children }) => {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6">
-
-      {/* ======================================
-          TOMBOL KEMBALI
-      ====================================== */}
-
+      {/* TOMBOL KEMBALI */}
       <button
-        onClick={() => navigate("/guru/kelas")}
+        onClick={() => navigate("/DashboardMurid/KelasMurid")}
         className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-blue-700"
       >
-        <span className="text-xl">←</span>
+       
         Kembali ke Daftar Kelas
       </button>
 
-      {/* ======================================
-          INFORMASI KELAS
-      ====================================== */}
-
+      {/* INFORMASI KELAS */}
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-
           <div>
             <span className="mb-2 inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
-              Kelas Guru
+              Pembuat: {kelasAktif.nama_guru}
             </span>
 
             <h1 className="text-2xl font-bold text-gray-900">
@@ -131,37 +118,27 @@ const MenuKelasMurid = ({ children }) => {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:min-w-56">
-
             <div className="rounded-lg bg-blue-50 p-3">
-              <p className="text-xs text-gray-500">
-                Maksimal Murid
-              </p>
+              <p className="text-xs text-gray-500">Anggota Kelas</p>
               <p className="mt-1 text-xl font-bold text-blue-700">
+                {kelasAktif.jumlah_murid ?? 0} /{" "}
                 {kelasAktif.maksimal_murid ?? 200}
               </p>
             </div>
 
             <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-xs text-gray-500">
-                Kode Kelas
-              </p>
+              <p className="text-xs text-gray-500">Kode Kelas</p>
               <p className="mt-1 break-all text-sm font-bold text-gray-800">
                 {kelasAktif.kode_gabung}
               </p>
             </div>
-
           </div>
         </div>
       </div>
 
-      {/* ======================================
-          NAVBAR
-      ====================================== */}
-
+      {/* NAVBAR */}
       <div className="border-b border-gray-200">
-
         <nav className="-mb-px flex gap-6 overflow-x-auto">
-
           {menu.map((item) => (
             <NavLink
               key={item.path}
@@ -177,22 +154,15 @@ const MenuKelasMurid = ({ children }) => {
               {item.label}
             </NavLink>
           ))}
-
         </nav>
       </div>
 
-      {/* ======================================
-          KONTEN CHILDREN / OUTLET
-      ====================================== */}
-
+      {/* KONTEN CHILDREN / OUTLET */}
       <div className="min-h-[400px]">
         {children ?? <Outlet context={{ kelas: kelasAktif }} />}
       </div>
-
     </div>
   );
 };
 
 export default MenuKelasMurid;
-
-

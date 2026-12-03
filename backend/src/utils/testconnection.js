@@ -1,22 +1,22 @@
-const prisma=require('../config/prisma.config')
+const {
+  generateAccessToken,
+  verifyAccessToken,
+  generateRefreshToken,
+  hashRefreshToken,
+} = require("./Token");
 
+const user = {
+  id_pengguna: "123",
+  email: "test@example.com",
+  nama: "Tester",
+  peran: "GURU",
+};
 
-async function testConnection() {
-  try {
-    await prisma.$connect();
+const accessToken = generateAccessToken(user);
+const refreshToken = generateRefreshToken();
 
-    console.log("Berhasil terhubung ke database MySQL!");
+console.log("Access Token:", accessToken);
+console.log("Access Valid:", verifyAccessToken(accessToken));
 
-    const tables = await prisma.$queryRaw`
-      SHOW TABLES
-    `;
-
-    console.log("Daftar tabel:", tables);
-  } catch (error) {
-    console.error("Koneksi database gagal:", error);
-  } finally {
-    await prisma.$disconnect();
-  }
-}
-
-testConnection();
+console.log("Refresh Token:", refreshToken);
+console.log("Refresh Hash:", hashRefreshToken(refreshToken));

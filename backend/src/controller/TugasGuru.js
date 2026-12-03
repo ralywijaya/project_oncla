@@ -29,9 +29,8 @@ const MAKSIMAL_UKURAN = 10 * 1024 * 1024;
 // HELPER
 // ==========================================
 
-const ambilIdentitasGuru = (req) => {
+const ambilIdentitasGuru = async (req) => {
   const id_pengguna = req.user?.id_pengguna;
-  const peran = req.user?.peran ?? req.user?.role;
 
   if (!id_pengguna) {
     return {
@@ -42,7 +41,16 @@ const ambilIdentitasGuru = (req) => {
     };
   }
 
-  if (peran !== "GURU") {
+  const pengguna = await prisma.pengguna.findUnique({
+    where: { id_pengguna },
+    select: { peran: true },
+  });
+
+  if (!pengguna) {
+    return { error: { status: 401, message: "Pengguna tidak ditemukan." } };
+  }
+
+  if (pengguna.peran !== "GURU") {
     return {
       error: {
         status: 403,
@@ -202,7 +210,7 @@ const includeTugas = {
 
 const BuatTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -351,7 +359,7 @@ const BuatTugas = async (req, res) => {
 
 const EditTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -575,7 +583,7 @@ const EditTugas = async (req, res) => {
 
 const AmbilTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -632,7 +640,7 @@ const AmbilTugas = async (req, res) => {
 
 const HapusTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -748,7 +756,7 @@ const HapusTugas = async (req, res) => {
 
 const AmbilPenilaianTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -894,7 +902,7 @@ const AmbilPenilaianTugas = async (req, res) => {
 
 const SimpanPenilaian = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -991,9 +999,42 @@ const SimpanPenilaian = async (req, res) => {
 // 7. AMBIL CHAT TUGAS PER KELAS
 // ==========================================
 
+// ==========================================
+// HELPER FORMAT & PARSE PESAN REPLY
+// ==========================================
+
+const parseIsiPesan = (rawIsiPesan) => {
+  if (typeof rawIsiPesan !== "string") {
+    return { text: "", reply: null };
+  }
+
+  try {
+    if (rawIsiPesan.startsWith("{") && rawIsiPesan.endsWith("}")) {
+      const parsed = JSON.parse(rawIsiPesan);
+      if (parsed && typeof parsed.text === "string") {
+        return {
+          text: parsed.text,
+          reply: parsed.replyTo || null,
+        };
+      }
+    }
+  } catch {
+    // Jika bukan JSON valid, kembalikan sebagai teks biasa
+  }
+
+  return {
+    text: rawIsiPesan,
+    reply: null,
+  };
+};
+
+// ==========================================
+// 7. AMBIL CHAT TUGAS GRUP PER KELAS (GURU)
+// ==========================================
+
 const AmbilChatTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -1005,19 +1046,22 @@ const AmbilChatTugas = async (req, res) => {
     const { id_tugas } = req.params;
     const { id_kelas } = req.query;
 
-    if (!id_tugas || !id_kelas) {
+    if (!id_tugas) {
       return res.status(400).json({
-        message: "ID tugas dan ID kelas wajib diberikan.",
+        message: "ID tugas wajib diberikan.",
       });
     }
 
+    // Pastikan tugas milik guru yang sedang login (dan sesuai kelas jika dikirim)
     const tugas = await prisma.tugas.findFirst({
       where: {
         id_tugas,
         id_guru: id_pengguna,
-        sasaran_tugas: {
-          some: { id_kelas },
-        },
+        ...(id_kelas && {
+          sasaran_tugas: {
+            some: { id_kelas },
+          },
+        }),
       },
       select: {
         id_tugas: true,
@@ -1027,52 +1071,68 @@ const AmbilChatTugas = async (req, res) => {
 
     if (!tugas) {
       return res.status(404).json({
-        message: "Tugas tidak ditemukan pada kelas ini.",
+        message: "Tugas tidak ditemukan atau bukan milik Anda.",
       });
     }
 
-    const daftarDiskusi = await prisma.pengumpulan_tugas.findMany({
+    // Ambil seluruh pesan grup pada tugas ini (dari murid di kelas terkait & guru)
+    const daftarPesan = await prisma.pesan_tugas.findMany({
       where: {
-        id_tugas,
-        pengguna: {
-          anggota_kelas: {
-            some: { id_kelas },
-          },
+        pengumpulan: {
+          id_tugas,
+          ...(id_kelas && {
+            OR: [
+              { id_siswa: id_pengguna },
+              {
+                pengguna: {
+                  anggota_kelas: {
+                    some: { id_kelas },
+                  },
+                },
+              },
+            ],
+          }),
         },
       },
       include: {
-        pengguna: {
+        pengirim: {
           select: {
             id_pengguna: true,
             nama: true,
-            email: true,
             foto_profil: true,
-          },
-        },
-        pesan_tugas: {
-          include: {
-            pengirim: {
-              select: {
-                id_pengguna: true,
-                nama: true,
-                peran: true,
-              },
-            },
-          },
-          orderBy: {
-            dikirim_pada: "asc",
+            peran: true,
           },
         },
       },
       orderBy: {
-        dikumpulkan_pada: "desc",
+        dikirim_pada: "asc",
       },
     });
 
+    const pesanFormatted = daftarPesan.map((pesan) => {
+      const { text, reply } = parseIsiPesan(pesan.isi_pesan);
+
+      return {
+        id_pesan: pesan.id_pesan,
+        id_pengumpulan: pesan.id_pengumpulan,
+        id_pengirim: pesan.id_pengirim,
+        pengirim: {
+          id_pengguna: pesan.pengirim?.id_pengguna || pesan.id_pengirim,
+          nama: pesan.pengirim?.nama || "Pengguna",
+          foto_profil: pesan.pengirim?.foto_profil || null,
+          peran: pesan.pengirim?.peran || "MURID",
+        },
+        isi_pesan: text,
+        reply,
+        dikirim_pada: pesan.dikirim_pada,
+      };
+    });
+
     return res.status(200).json({
-      message: "Berhasil mengambil percakapan tugas.",
+      status: "success",
+      message: "Berhasil mengambil percakapan grup tugas.",
       tugas,
-      data: daftarDiskusi,
+      data: pesanFormatted,
     });
   } catch (error) {
     console.error("ERROR AMBIL CHAT TUGAS:", error);
@@ -1084,12 +1144,12 @@ const AmbilChatTugas = async (req, res) => {
 };
 
 // ==========================================
-// 8. KIRIM BALASAN CHAT TUGAS
+// 8. KIRIM PESAN CHAT TUGAS GRUP (GURU + REPLY)
 // ==========================================
 
 const KirimPesanTugas = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -1098,12 +1158,12 @@ const KirimPesanTugas = async (req, res) => {
     }
 
     const { id_pengguna } = identitas;
-    const { id_pengumpulan } = req.params;
-    const { isi_pesan } = req.body;
+    const { id_tugas } = req.params;
+    const { isi_pesan, id_kelas, reply } = req.body;
 
-    if (!id_pengumpulan) {
+    if (!id_tugas) {
       return res.status(400).json({
-        message: "ID pengumpulan wajib diberikan.",
+        message: "ID tugas wajib diberikan.",
       });
     }
 
@@ -1113,27 +1173,94 @@ const KirimPesanTugas = async (req, res) => {
       });
     }
 
-    const pengumpulan = await prisma.pengumpulan_tugas.findFirst({
+    if (isi_pesan.trim().length > 5000) {
+      return res.status(400).json({
+        message: "Pesan maksimal 5.000 karakter.",
+      });
+    }
+
+    // Pastikan tugas milik guru
+    const tugas = await prisma.tugas.findFirst({
       where: {
-        id_pengumpulan,
-        tugas: {
-          id_guru: id_pengguna,
-        },
+        id_tugas,
+        id_guru: id_pengguna,
+        ...(id_kelas && {
+          sasaran_tugas: {
+            some: { id_kelas },
+          },
+        }),
+      },
+      select: {
+        id_tugas: true,
+      },
+    });
+
+    if (!tugas) {
+      return res.status(404).json({
+        message: "Tugas tidak ditemukan atau bukan milik Anda.",
+      });
+    }
+
+    // Cari anchor pengumpulan_tugas yang sudah ada pada tugas/kelas ini,
+    // atau buat jangkar baru agar guru tetap bisa chat meski belum ada murid yang mengumpulkan
+    let pengumpulan = await prisma.pengumpulan_tugas.findFirst({
+      where: {
+        id_tugas,
+        ...(id_kelas
+          ? {
+              OR: [
+                { id_siswa: id_pengguna },
+                {
+                  pengguna: {
+                    anggota_kelas: {
+                      some: { id_kelas },
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
       },
     });
 
     if (!pengumpulan) {
-      return res.status(404).json({
-        message: "Data pengumpulan tidak ditemukan atau bukan milik Anda.",
+      pengumpulan = await prisma.pengumpulan_tugas.create({
+        data: {
+          id_pengumpulan: randomUUID(),
+          id_tugas,
+          id_siswa: id_pengguna,
+          status: "CHAT_GURU",
+          jawaban_teks: null,
+          alamat_file: null,
+          dikumpulkan_pada: null,
+        },
+      });
+    }
+
+    // Susun payload pesan (simpan metadata reply dalam JSON jika membalas pesan)
+    const teksBersih = isi_pesan.trim();
+    let formatPesan = teksBersih;
+
+    if (reply && typeof reply.id_pesan === "string" && reply.id_pesan.trim()) {
+      formatPesan = JSON.stringify({
+        text: teksBersih,
+        replyTo: {
+          id_pesan: reply.id_pesan.trim(),
+          pengirim:
+            typeof reply.pengirim === "string" && reply.pengirim.trim()
+              ? reply.pengirim.trim()
+              : "Pengguna",
+          text: typeof reply.text === "string" ? reply.text : "",
+        },
       });
     }
 
     const pesanBaru = await prisma.pesan_tugas.create({
       data: {
         id_pesan: randomUUID(),
-        id_pengumpulan,
+        id_pengumpulan: pengumpulan.id_pengumpulan,
         id_pengirim: id_pengguna,
-        isi_pesan: isi_pesan.trim(),
+        isi_pesan: formatPesan,
         dikirim_pada: new Date(),
       },
       include: {
@@ -1141,6 +1268,7 @@ const KirimPesanTugas = async (req, res) => {
           select: {
             id_pengguna: true,
             nama: true,
+            foto_profil: true,
             peran: true,
           },
         },
@@ -1148,14 +1276,103 @@ const KirimPesanTugas = async (req, res) => {
     });
 
     return res.status(201).json({
+      status: "success",
       message: "Pesan berhasil dikirim.",
-      data: pesanBaru,
+      data: {
+        id_pesan: pesanBaru.id_pesan,
+        id_pengumpulan: pesanBaru.id_pengumpulan,
+        id_pengirim: pesanBaru.id_pengirim,
+        pengirim: {
+          id_pengguna: pesanBaru.pengirim?.id_pengguna || id_pengguna,
+          nama: pesanBaru.pengirim?.nama || "Guru",
+          foto_profil: pesanBaru.pengirim?.foto_profil || null,
+          peran: pesanBaru.pengirim?.peran || "GURU",
+        },
+        isi_pesan: teksBersih,
+        reply: reply && reply.id_pesan ? reply : null,
+        dikirim_pada: pesanBaru.dikirim_pada,
+      },
     });
   } catch (error) {
     console.error("ERROR KIRIM PESAN TUGAS:", error);
 
     return res.status(500).json({
       message: "Gagal mengirim pesan.",
+    });
+  }
+};
+
+// ==========================================
+// 9. HAPUS PESAN CHAT TUGAS (GURU)
+// ==========================================
+
+const HapusPesanTugas = async (req, res) => {
+  try {
+    const identitas = await ambilIdentitasGuru(req);
+
+    if (identitas.error) {
+      return res.status(identitas.error.status).json({
+        message: identitas.error.message,
+      });
+    }
+
+    const { id_pengguna } = identitas;
+    const { id_tugas, id_pesan } = req.params;
+
+    if (!id_tugas || !id_pesan) {
+      return res.status(400).json({
+        message: "ID tugas dan ID pesan wajib diberikan.",
+      });
+    }
+
+    // Pastikan pesan ada dan berada di bawah tugas milik guru ini
+    const pesan = await prisma.pesan_tugas.findUnique({
+      where: { id_pesan },
+      include: {
+        pengumpulan: {
+          include: {
+            tugas: {
+              select: {
+                id_tugas: true,
+                id_guru: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!pesan || pesan.pengumpulan?.id_tugas !== id_tugas) {
+      return res.status(404).json({
+        message: "Pesan tidak ditemukan.",
+      });
+    }
+
+    if (pesan.pengumpulan?.tugas?.id_guru !== id_pengguna) {
+      return res.status(403).json({
+        message: "Anda tidak memiliki izin untuk menghapus pesan ini.",
+      });
+    }
+
+    await prisma.pesan_tugas.delete({
+      where: { id_pesan },
+    });
+
+    return res.status(200).json({
+      status: "success",
+      message: "Pesan berhasil dihapus.",
+    });
+  } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "Pesan sudah dihapus atau tidak ditemukan.",
+      });
+    }
+
+    console.error("ERROR HAPUS PESAN TUGAS:", error);
+
+    return res.status(500).json({
+      message: "Gagal menghapus pesan.",
     });
   }
 };
@@ -1169,4 +1386,5 @@ module.exports = {
   SimpanPenilaian,
   AmbilChatTugas,
   KirimPesanTugas,
+  HapusPesanTugas,
 };

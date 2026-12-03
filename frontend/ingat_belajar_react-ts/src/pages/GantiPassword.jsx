@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useGantiPassword } from "../costomHook/Profile";
 
@@ -98,7 +98,7 @@ function GantiPassword() {
             to="/profile-guru"
             className="text-xs font-medium text-blue-600 hover:underline"
           >
-            ← Kembali ke Profil
+            â† Kembali ke Profil
           </Link>
 
           <h1 className="mt-3 text-xl font-bold text-gray-900">
@@ -216,7 +216,7 @@ function GantiPassword() {
               to="/lupa-password"
               className="font-semibold text-blue-600 hover:underline"
             >
-              Reset via Email →
+              Reset via Email â†’
             </Link>
           </div>
 

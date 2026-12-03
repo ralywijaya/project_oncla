@@ -53,20 +53,31 @@ const AunthLogin = async (req, res) => {
         email: user.email,
         nama: user.nama,
         foto_profil: user.foto_profil,
-        peran: user.peran,
+        peran:user.peran
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "3d",
+        expiresIn: "1d",
       }
     );
+// Di dalam controller Login setelah jwt.sign(...) berhasil:
+const isProduction = process.env.NODE_ENV === "production";
+
+res.cookie("accessToken", jwtToken, {
+  httpOnly: true,
+  secure: isProduction,                 // false saat di localhost (HTTP), true saat HTTPS
+  sameSite: isProduction ? "none" : "lax", // "lax" untuk sesama localhost beda port
+  path: "/",                            // WAJIB "/" agar cookie terkirim ke semua route
+  maxAge: 24 * 60 * 60 * 1000,          // 1 hari
+});
+
 
     // Response berhasil
     return res.status(200).json({
       status: "success",
       message: "Login berhasil",
       token: jwtToken,
-      peran: user.peran,
+      peran:user.peran
     });
 
   } catch (error) {

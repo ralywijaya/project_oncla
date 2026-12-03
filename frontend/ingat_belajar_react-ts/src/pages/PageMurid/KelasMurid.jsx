@@ -1,6 +1,7 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useKelasMurid from "../../costomHook/CostomhookMurid/KelasMurid";
+import { FiBookOpen, FiUsers, FiArrowRight, FiX } from "react-icons/fi";
 
 // ==========================================
 // INITIAL FORM
@@ -132,7 +133,7 @@ function KelasMurid() {
         return;
       }
 
-      navigate(`/DashboardMurid/MenuKelas/${encodeURIComponent(id_kelas)}`);
+      navigate(`/DashboardMurid/MenuKelasMurid/${encodeURIComponent(id_kelas)}/PageMuridKelas`);
     } catch (err) {
       console.error("Error navigasi kelas:", err);
       setSubmitError("Gagal membuka kelas. Silakan coba kembali.");
@@ -396,7 +397,7 @@ function KelasMurid() {
                     {/* HEADER CARD */}
                     <div className="mb-4 flex items-start justify-between">
                       <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-xl text-blue-600">
-                        📚
+                        <FiBookOpen aria-hidden="true" className="h-5 w-5" />
                       </div>
 
                       <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
@@ -421,7 +422,7 @@ function KelasMurid() {
 
                     {/* JUMLAH MURID */}
                     <div className="mt-4 flex items-center gap-2 border-t border-gray-100 pt-4 text-sm text-gray-500">
-                      <span>👥</span>
+                      <FiUsers aria-hidden="true" className="h-4 w-4" />
                       {item.jumlah_murid ?? 0} / {item.maksimal_murid ?? 0} murid
                     </div>
 
@@ -442,7 +443,7 @@ function KelasMurid() {
                           disabled={!item.kode_gabung}
                           className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-medium text-blue-600 shadow-sm hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <span className="mr-1">📋</span>
+                          
                           Salin
                         </button>
                       </div>
@@ -458,7 +459,7 @@ function KelasMurid() {
                         className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span>Masuk Kelas</span>
-                        <span>→</span>
+                        <FiArrowRight aria-hidden="true" className="h-4 w-4" />
                       </button>
 
                       {/* DETAIL */}
@@ -478,14 +479,7 @@ function KelasMurid() {
         )}
 
         {/* KEMBALI */}
-        <div className="mt-8 border-t border-gray-200 pt-5">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-blue-600"
-          >
-            ← Kembali
-          </button>
-        </div>
+      
       </div>
 
       {/* ======================================
@@ -509,7 +503,7 @@ function KelasMurid() {
                 onClick={() => setDetailKelas(null)}
                 className="rounded-lg px-3 py-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
               >
-                ✕
+                X
               </button>
             </div>
 
@@ -558,7 +552,7 @@ function KelasMurid() {
                     disabled={!detailKelas.kode_gabung}
                     className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-medium text-blue-600 shadow-sm hover:bg-blue-100 disabled:opacity-50"
                   >
-                    📋 Salin
+                    Salin
                   </button>
                 </div>
               </div>

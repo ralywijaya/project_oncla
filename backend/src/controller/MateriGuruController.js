@@ -25,9 +25,8 @@ const MAKSIMAL_UKURAN = 10 * 1024 * 1024; // 10 MB
 // HELPER
 // ==========================================
 
-const ambilIdentitasGuru = (req) => {
+const ambilIdentitasGuru = async (req) => {
   const id_pengguna = req.user?.id_pengguna;
-  const peran = req.user?.peran ?? req.user?.role;
 
   if (!id_pengguna) {
     return {
@@ -38,7 +37,16 @@ const ambilIdentitasGuru = (req) => {
     };
   }
 
-  if (peran && peran !== "GURU") {
+  const pengguna = await prisma.pengguna.findUnique({
+    where: { id_pengguna },
+    select: { peran: true },
+  });
+
+  if (!pengguna) {
+    return { error: { status: 401, message: "Pengguna tidak ditemukan." } };
+  }
+
+  if (pengguna.peran !== "GURU") {
     return {
       error: {
         status: 403,
@@ -131,7 +139,7 @@ const verifikasiFileCloudinary = async (file) => {
 
 const AmbilMateri = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -193,7 +201,7 @@ const AmbilMateri = async (req, res) => {
 
 const BuatMateri = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -289,7 +297,7 @@ const BuatMateri = async (req, res) => {
 
 const EditMateri = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -417,7 +425,7 @@ const EditMateri = async (req, res) => {
 
 const HapusMateri = async (req, res) => {
   try {
-    const identitas = ambilIdentitasGuru(req);
+    const identitas = await ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({

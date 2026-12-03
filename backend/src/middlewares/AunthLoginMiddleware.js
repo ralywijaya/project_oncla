@@ -1,30 +1,33 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
 const Login = (req, res, next) => {
-  const aunthHeader = req.headers.authorization;
+  const cookieToken = req.cookies?.accessToken;
 
-  // console.log(aunthHeader);
+  console.log("COOKIE ACCESS TOKEN:", cookieToken);
 
-  if (!aunthHeader) {
-    return res.status(401).json({ message: 'login dahulu ' });
+  if (!cookieToken) {
+    return res.status(401).json({ message: "Login dahulu" });
   }
-  const token = aunthHeader.split(' ')[1];
-console.log("AUTH HEADER:", req.headers.authorization ? "ADA" : "TIDAK ADA");
 
-try {
-  const decode = jwt.verify(token, process.env.JWT_SECRET);
+  // Ambil token langsung jika tanpa "Bearer ", atau split jika ada "Bearer "
+  const token = cookieToken.startsWith("Bearer ")
+    ? cookieToken.split(" ")[1]
+    : cookieToken;
 
-  console.log("JWT VALID:", decode);
+  try {
+    const decode = jwt.verify(token, process.env.JWT_SECRET);
 
-  req.user = decode;
-  next();
-} catch (error) {
-  console.log("JWT ERROR:", error.message);
+    console.log("JWT VALID:", decode);
 
-  return res.status(401).json({
-    message: "Token tidak valid",
-  });
-}
+    req.user = decode;
+    next();
+  } catch (error) {
+    console.log("JWT ERROR:", error.message);
+
+    return res.status(401).json({
+      message: "Token tidak valid",
+    });
+  }
 };
 
-module.exports =  Login ;
+module.exports = Login;

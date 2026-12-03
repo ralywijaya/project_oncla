@@ -1,4 +1,4 @@
-import "./css/button.css";
+﻿import "./css/button.css";
 import "./css/main.css";
 import { AunthLogin } from "../CostomHook/CostomHook";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +7,7 @@ import { useState } from "react";
 import logo from "../assets/masuk/Logo.png";
 import Form from "./Form";
 import Button from "./Button";
+import api from "../../api";
 
 export default function CardMasuk() {
   const Navigate = useNavigate();
@@ -38,8 +39,9 @@ export default function CardMasuk() {
         password: Password,
       });
       // console.log("ini adalah data:", data);
-      Navigate("/");
       localStorage.setItem("token", data.token);
+      const profile = await api.get("/Profile");
+      Navigate(profile.data?.data?.peran === "GURU" ? "/DashboardGuru" : "/DashboardMurid");
     } 
     catch (error) {
     if (error instanceof AppError) {

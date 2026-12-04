@@ -1,10 +1,21 @@
 const prisma = require("../../config/prisma.config");
+const { buatSignedUrlPrivate } = require("../../helpers/StorageHelper");
 const {
   isValidUUID,
   validasiAksesMurid,
   cekKeanggotaanKelas,
   errorServer,
 } = require("./ValidasiMurid");
+
+// =====================================================
+// HELPER RESOLVE URL FILE MATERI (BUCKET PRIVATE)
+// =====================================================
+
+const resolveUrlMateri = async (alamatFile) => {
+  if (!alamatFile) return null;
+  if (alamatFile.startsWith("http")) return alamatFile;
+  return await buatSignedUrlPrivate(alamatFile);
+};
 
 // =====================================================
 // 1. AMBIL MATERI BERDASARKAN SATU KELAS
@@ -74,7 +85,12 @@ const AmbilMateriKelasMurid = async (req, res) => {
       }
     });
 
-    const dataMateri = Array.from(mapMateri.values());
+    const dataMateri = await Promise.all(
+      Array.from(mapMateri.values()).map(async (item) => ({
+        ...item,
+        alamat_file: await resolveUrlMateri(item.alamat_file),
+      }))
+    );
 
     return res.status(200).json({
       status: "success",
@@ -177,7 +193,12 @@ const AmbilSemuaMateriMurid = async (req, res) => {
       }
     });
 
-    const semuaMateri = Array.from(mapMateri.values());
+    const semuaMateri = await Promise.all(
+      Array.from(mapMateri.values()).map(async (item) => ({
+        ...item,
+        alamat_file: await resolveUrlMateri(item.alamat_file),
+      }))
+    );
 
     return res.status(200).json({
       status: "success",

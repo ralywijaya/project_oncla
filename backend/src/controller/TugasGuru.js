@@ -1,29 +1,18 @@
 const { randomUUID } = require("crypto");
 const prisma = require("../config/prisma.config");
-const cloudinary = require("../config/Cloudinary.config");
+const { BUCKET_PRIVATE } = require("../config/Supabase.config");
+const {
+  uploadFilePrivate,
+  buatSignedUrlPrivate,
+  hapusBanyakFileStorage,
+} = require("../helpers/StorageHelper");
 
 // ==========================================
 // KONFIGURASI
 // ==========================================
 
-const JENIS_TUGAS = [
-  "Kuis",
-  "Esai",
-  "Jawaban Teks",
-  "Berkas",
-];
-
-const FORMAT_FILE_DIIZINKAN = [
-  "pdf",
-  "jpg",
-  "jpeg",
-  "png",
-  "doc",
-  "docx",
-];
-
+const JENIS_TUGAS = ["Kuis", "Esai", "Jawaban Teks", "Berkas"];
 const MAKSIMAL_FILE = 5;
-const MAKSIMAL_UKURAN = 10 * 1024 * 1024;
 
 // ==========================================
 // HELPER
@@ -73,26 +62,40 @@ const validasiLink = (link) => {
   }
 };
 
-const validasiPenerima = (penerima) => {
-  if (!Array.isArray(penerima) || penerima.length === 0) {
-    return null;
+// Mendukung array langsung atau JSON string dari FormData
+const parseArrayInput = (input) => {
+  if (!input || input === "null" || input === "undefined") return [];
+  if (Array.isArray(input)) return input;
+  if (typeof input === "string") {
+    try {
+      const parsed = JSON.parse(input);
+      return Array.isArray(parsed) ? parsed : [input];
+    } catch {
+      return [input];
+    }
   }
-
-  if (penerima.some((id) => typeof id !== "string" || !id.trim())) {
-    return null;
-  }
-
-  return [...new Set(penerima.map((id) => id.trim()))];
+  return [];
 };
 
-// Memastikan kelas dimiliki guru
+const validasiPenerima = (penerima) => {
+  const list = parseArrayInput(penerima);
+
+  if (list.length === 0) {
+    return null;
+  }
+
+  if (list.some((id) => typeof id !== "string" || !id.trim())) {
+    return null;
+  }
+
+  return [...new Set(list.map((id) => id.trim()))];
+};
+
 const cekKepemilikanKelas = async (id_pengguna, idKelas) => {
   const kelas = await prisma.kelas.findMany({
     where: {
       id_guru: id_pengguna,
-      id_kelas: {
-        in: idKelas,
-      },
+      id_kelas: { in: idKelas },
     },
     select: {
       id_kelas: true,
@@ -103,83 +106,83 @@ const cekKepemilikanKelas = async (id_pengguna, idKelas) => {
   return kelas.length === idKelas.length;
 };
 
-// Memeriksa file baru dari Cloudinary
-const verifikasiFile = async (daftarFile) => {
-  if (!Array.isArray(daftarFile)) {
-    throw new Error("Format file tugas harus berupa array.");
+// Ambil file dari Multer (mendukung array, fields object, maupun single)
+const ambilDaftarFileRequest = (req) => {
+  if (Array.isArray(req.files)) {
+    return req.files;
   }
 
+  if (req.files && Array.isArray(req.files.file_tugas)) {
+    return req.files.file_tugas;
+  }
+
+  if (req.files && Array.isArray(req.files.files)) {
+    return req.files.files;
+  }
+
+  if (req.file) {
+    return [req.file];
+  }
+
+  return [];
+};
+
+// Upload banyak file dari Multer ke Supabase bucket private
+const uploadDaftarFileTugas = async (files = []) => {
   const hasil = [];
 
-  for (const file of daftarFile) {
-    if (
-      !file ||
-      typeof file.public_id !== "string" ||
-      !file.public_id.trim()
-    ) {
-      throw new Error("Public ID file tidak valid.");
-    }
-
-    if (!["image", "raw"].includes(file.resource_type)) {
-      throw new Error("Tipe resource file tidak valid.");
-    }
-
-    if (
-      typeof file.nama_file !== "string" ||
-      !file.nama_file.trim()
-    ) {
-      throw new Error("Nama file tidak valid.");
-    }
-
-    const nama_file = file.nama_file.trim();
+  for (const file of files) {
+    const nama_file = file.originalname.trim();
 
     if (nama_file.length > 255) {
       throw new Error("Nama file maksimal 255 karakter.");
     }
 
-    let dataCloudinary;
+    const uploaded = await uploadFilePrivate(file, "tugas");
+    const alamat_file =
+      uploaded?.path || uploaded?.alamat_file || uploaded?.filePath;
 
-    try {
-      dataCloudinary = await cloudinary.api.resource(
-        file.public_id.trim(),
-        {
-          resource_type: file.resource_type,
-          type: "upload",
-        }
-      );
-    } catch {
-      throw new Error(
-        "File tidak ditemukan atau tidak valid di Cloudinary."
-      );
+    if (!alamat_file) {
+      throw new Error("Path file dari Supabase Storage tidak ditemukan.");
     }
 
-    const format = dataCloudinary.format?.toLowerCase();
-
-    if (!FORMAT_FILE_DIIZINKAN.includes(format)) {
-      throw new Error(
-        `Format file ${format || "tidak diketahui"} tidak diizinkan.`
-      );
-    }
-
-    if (dataCloudinary.bytes > MAKSIMAL_UKURAN) {
-      throw new Error(
-        `${nama_file} melebihi batas ukuran 10 MB.`
-      );
-    }
-
-    if (!dataCloudinary.secure_url) {
-      throw new Error("URL file Cloudinary tidak tersedia.");
-    }
+    const ukuranRaw =
+      uploaded?.ukuran_file !== undefined ? uploaded.ukuran_file : file.size;
 
     hasil.push({
+      id_file: randomUUID(),
       nama_file,
-      alamat_file: dataCloudinary.secure_url,
-      jenis_file: format,
-      ukuran_file: dataCloudinary.bytes,
+      alamat_file,
+      jenis_file: uploaded?.jenis_file || file.mimetype || null,
+      ukuran_file:
+        ukuranRaw !== undefined &&
+        ukuranRaw !== null &&
+        Number.isFinite(Number(ukuranRaw))
+          ? Math.round(Number(ukuranRaw))
+          : null,
     });
   }
 
   return hasil;
+};
+
+// Melampirkan Signed URL sementara untuk setiap file_tugas pada objek tugas
+const lampirkanSignedUrlTugas = async (tugas) => {
+  if (!tugas) return null;
+
+  const fileDenganUrl = await Promise.all(
+    (tugas.file_tugas || []).map(async (file) => ({
+      ...file,
+      url_file: file.alamat_file?.startsWith("http")
+        ? file.alamat_file
+        : await buatSignedUrlPrivate(file.alamat_file),
+    }))
+  );
+
+  return {
+    ...tugas,
+    file_tugas: fileDenganUrl,
+  };
 };
 
 const includeTugas = {
@@ -205,10 +208,12 @@ const includeTugas = {
 };
 
 // ==========================================
-// 1. BUAT TUGAS (SESUAI KELAS DARI PARAMS)
+// 1. BUAT TUGAS (SESUAI KELAS DARI PARAMS / BODY)
 // ==========================================
 
 const BuatTugas = async (req, res) => {
+  let fileTerupload = [];
+
   try {
     const identitas = await ambilIdentitasGuru(req);
 
@@ -225,11 +230,12 @@ const BuatTugas = async (req, res) => {
       deskripsi,
       jenis_tugas,
       link_kuis,
-      file_tugas = [],
       tenggat_waktu,
       penerima,
       id_kelas,
     } = req.body;
+
+    const daftarFileUpload = ambilDaftarFileRequest(req);
 
     if (
       typeof judul !== "string" ||
@@ -254,7 +260,12 @@ const BuatTugas = async (req, res) => {
       });
     }
 
-    const link = typeof link_kuis === "string" ? link_kuis.trim() : "";
+    const link =
+      typeof link_kuis === "string" &&
+      link_kuis !== "null" &&
+      link_kuis !== "undefined"
+        ? link_kuis.trim()
+        : "";
 
     if (link.length > 1000 || !validasiLink(link)) {
       return res.status(400).json({
@@ -268,8 +279,16 @@ const BuatTugas = async (req, res) => {
       });
     }
 
-    // Mendukung penerima array atau id_kelas tunggal dari useParams
-    const targetPenerima = penerima ?? (id_kelas ? [id_kelas] : []);
+    const kelasIdTujuan =
+      id_kelas && id_kelas !== "null" && id_kelas !== "undefined"
+        ? id_kelas
+        : req.params?.id_kelas;
+    const targetPenerima =
+      penerima && penerima !== "null" && penerima !== "undefined"
+        ? penerima
+        : kelasIdTujuan
+        ? [kelasIdTujuan]
+        : [];
     const idKelasList = validasiPenerima(targetPenerima);
 
     if (!idKelasList) {
@@ -288,7 +307,11 @@ const BuatTugas = async (req, res) => {
 
     let tenggat = null;
 
-    if (tenggat_waktu) {
+    if (
+      tenggat_waktu &&
+      tenggat_waktu !== "null" &&
+      tenggat_waktu !== "undefined"
+    ) {
       tenggat = new Date(tenggat_waktu);
 
       if (Number.isNaN(tenggat.getTime()) || tenggat <= new Date()) {
@@ -298,13 +321,15 @@ const BuatTugas = async (req, res) => {
       }
     }
 
-    if (!Array.isArray(file_tugas) || file_tugas.length > MAKSIMAL_FILE) {
+    if (daftarFileUpload.length > MAKSIMAL_FILE) {
       return res.status(400).json({
         message: "Maksimal 5 file lampiran.",
       });
     }
 
-    const fileTerverifikasi = await verifikasiFile(file_tugas);
+    if (daftarFileUpload.length > 0) {
+      fileTerupload = await uploadDaftarFileTugas(daftarFileUpload);
+    }
 
     const tugasBaru = await prisma.tugas.create({
       data: {
@@ -319,14 +344,21 @@ const BuatTugas = async (req, res) => {
         ...(link && {
           link_kuis: {
             create: {
+              id_link_kuis: randomUUID(),
               url_kuis: link,
             },
           },
         }),
 
-        ...(fileTerverifikasi.length > 0 && {
+        ...(fileTerupload.length > 0 && {
           file_tugas: {
-            create: fileTerverifikasi,
+            create: fileTerupload.map((file) => ({
+              id_file: file.id_file,
+              nama_file: file.nama_file,
+              alamat_file: file.alamat_file,
+              jenis_file: file.jenis_file,
+              ukuran_file: file.ukuran_file,
+            })),
           },
         }),
 
@@ -340,11 +372,21 @@ const BuatTugas = async (req, res) => {
       include: includeTugas,
     });
 
+    const dataRespons = await lampirkanSignedUrlTugas(tugasBaru);
+
     return res.status(201).json({
       message: "Tugas berhasil dibuat.",
-      data: tugasBaru,
+      data: dataRespons,
     });
   } catch (error) {
+    // Hapus file di Supabase jika database gagal menyimpan tugas
+    if (fileTerupload.length > 0) {
+      await hapusBanyakFileStorage(
+        BUCKET_PRIVATE,
+        fileTerupload.map((f) => f.alamat_file)
+      );
+    }
+
     console.error("ERROR BUAT TUGAS:", error);
 
     return res.status(500).json({
@@ -358,6 +400,8 @@ const BuatTugas = async (req, res) => {
 // ==========================================
 
 const EditTugas = async (req, res) => {
+  let fileBaruTerupload = [];
+
   try {
     const identitas = await ambilIdentitasGuru(req);
 
@@ -396,9 +440,10 @@ const EditTugas = async (req, res) => {
       jenis_tugas,
       link_kuis,
       tenggat_waktu,
-      file_tugas,
-      hapus_file = [],
+      hapus_file,
     } = req.body;
+
+    const daftarFileBaru = ambilDaftarFileRequest(req);
 
     const sudahDigunakan =
       (tugasLama._count?.pengumpulan_tugas || 0) > 0 ||
@@ -444,7 +489,10 @@ const EditTugas = async (req, res) => {
         });
       }
 
-      linkBaru = link_kuis.trim();
+      linkBaru =
+        link_kuis === "null" || link_kuis === "undefined"
+          ? ""
+          : link_kuis.trim();
 
       if (linkBaru.length > 1000 || !validasiLink(linkBaru)) {
         return res.status(400).json({
@@ -462,7 +510,12 @@ const EditTugas = async (req, res) => {
     let tenggatBaru = tugasLama.tenggat_waktu;
 
     if (tenggat_waktu !== undefined) {
-      if (tenggat_waktu === null || tenggat_waktu === "") {
+      if (
+        tenggat_waktu === null ||
+        tenggat_waktu === "" ||
+        tenggat_waktu === "null" ||
+        tenggat_waktu === "undefined"
+      ) {
         tenggatBaru = null;
       } else {
         tenggatBaru = new Date(tenggat_waktu);
@@ -475,20 +528,20 @@ const EditTugas = async (req, res) => {
       }
     }
 
-    const idFileHapus =
-      !sudahDigunakan && Array.isArray(hapus_file)
-        ? [...new Set(hapus_file)]
-        : [];
+    const idFileHapus = !sudahDigunakan
+      ? [...new Set(parseArrayInput(hapus_file))]
+      : [];
 
-    const daftarFileBaru =
-      !sudahDigunakan && Array.isArray(file_tugas)
-        ? file_tugas
-        : [];
+    const fileAkanDihapus = tugasLama.file_tugas.filter((f) =>
+      idFileHapus.includes(f.id_file)
+    );
+
+    const fileBaruValid = !sudahDigunakan ? daftarFileBaru : [];
 
     const jumlahFileAkhir =
       tugasLama.file_tugas.length -
-      idFileHapus.length +
-      daftarFileBaru.length;
+      fileAkanDihapus.length +
+      fileBaruValid.length;
 
     if (jumlahFileAkhir > MAKSIMAL_FILE) {
       return res.status(400).json({
@@ -496,10 +549,9 @@ const EditTugas = async (req, res) => {
       });
     }
 
-    const fileTerverifikasi =
-      daftarFileBaru.length > 0
-        ? await verifikasiFile(daftarFileBaru)
-        : [];
+    if (fileBaruValid.length > 0) {
+      fileBaruTerupload = await uploadDaftarFileTugas(fileBaruValid);
+    }
 
     const dataUpdate = {};
     if (judul !== undefined) dataUpdate.judul = judul.trim();
@@ -518,21 +570,24 @@ const EditTugas = async (req, res) => {
       });
 
       if (!sudahDigunakan) {
-        if (idFileHapus.length > 0) {
+        if (fileAkanDihapus.length > 0) {
           await tx.file_tugas.deleteMany({
             where: {
               id_tugas,
-              id_file: { in: idFileHapus },
+              id_file: { in: fileAkanDihapus.map((f) => f.id_file) },
             },
           });
         }
 
-        if (fileTerverifikasi.length > 0) {
+        if (fileBaruTerupload.length > 0) {
           await tx.file_tugas.createMany({
-            data: fileTerverifikasi.map((file) => ({
-              id_file: randomUUID(),
+            data: fileBaruTerupload.map((file) => ({
+              id_file: file.id_file,
               id_tugas,
-              ...file,
+              nama_file: file.nama_file,
+              alamat_file: file.alamat_file,
+              jenis_file: file.jenis_file,
+              ukuran_file: file.ukuran_file,
             })),
           });
         }
@@ -564,11 +619,28 @@ const EditTugas = async (req, res) => {
       });
     });
 
+    // Hapus file fisik lama dari Supabase Storage setelah transaksi DB sukses
+    if (fileAkanDihapus.length > 0) {
+      await hapusBanyakFileStorage(
+        BUCKET_PRIVATE,
+        fileAkanDihapus.map((f) => f.alamat_file)
+      );
+    }
+
+    const dataRespons = await lampirkanSignedUrlTugas(tugasDiperbarui);
+
     return res.status(200).json({
       message: "Tugas berhasil diperbarui.",
-      data: tugasDiperbarui,
+      data: dataRespons,
     });
   } catch (error) {
+    if (fileBaruTerupload.length > 0) {
+      await hapusBanyakFileStorage(
+        BUCKET_PRIVATE,
+        fileBaruTerupload.map((f) => f.alamat_file)
+      );
+    }
+
     console.error("ERROR EDIT TUGAS:", error);
 
     return res.status(500).json({
@@ -608,9 +680,7 @@ const AmbilTugas = async (req, res) => {
         id_guru: id_pengguna,
         ...(id_kelas && {
           sasaran_tugas: {
-            some: {
-              id_kelas,
-            },
+            some: { id_kelas },
           },
         }),
       },
@@ -620,10 +690,14 @@ const AmbilTugas = async (req, res) => {
       },
     });
 
+    const tugasDenganUrl = await Promise.all(
+      daftarTugas.map((tugas) => lampirkanSignedUrlTugas(tugas))
+    );
+
     return res.status(200).json({
       message: "Berhasil mengambil tugas.",
-      jumlah: daftarTugas.length,
-      data: daftarTugas,
+      jumlah: tugasDenganUrl.length,
+      data: tugasDenganUrl,
     });
   } catch (error) {
     console.error("ERROR AMBIL TUGAS:", error);
@@ -664,6 +738,7 @@ const HapusTugas = async (req, res) => {
         id_guru: id_pengguna,
       },
       include: {
+        file_tugas: true,
         sasaran_tugas: true,
         _count: {
           select: {
@@ -690,7 +765,6 @@ const HapusTugas = async (req, res) => {
       });
     }
 
-    // Cek apakah sudah ada siswa di kelas ini yang mengumpulkan tugas
     const pengumpulanKelasIni = await prisma.pengumpulan_tugas.count({
       where: {
         id_tugas,
@@ -709,20 +783,19 @@ const HapusTugas = async (req, res) => {
       });
     }
 
+    let tugasDihapusPermanen = false;
+
     await prisma.$transaction(async (tx) => {
-      // 1. Hapus sasaran tugas khusus untuk kelas ini
       await tx.sasaran_tugas.delete({
         where: {
           id_sasaran: sasaranKelasIni.id_sasaran,
         },
       });
 
-      // 2. Cek apakah masih ada sasaran kelas lain untuk tugas ini
       const sisaSasaran = await tx.sasaran_tugas.count({
         where: { id_tugas },
       });
 
-      // 3. Jika tidak ada kelas lain dan belum ada pengumpulan, hapus tugas induk
       if (
         sisaSasaran === 0 &&
         tugas._count.pengumpulan_tugas === 0 &&
@@ -735,8 +808,18 @@ const HapusTugas = async (req, res) => {
         await tx.tugas.delete({
           where: { id_tugas },
         });
+
+        tugasDihapusPermanen = true;
       }
     });
+
+    // Hapus semua file lampiran tugas di Supabase Storage jika tugas induk ikut terhapus
+    if (tugasDihapusPermanen && tugas.file_tugas.length > 0) {
+      await hapusBanyakFileStorage(
+        BUCKET_PRIVATE,
+        tugas.file_tugas.map((f) => f.alamat_file)
+      );
+    }
 
     return res.status(200).json({
       message: "Tugas berhasil dihapus dari kelas ini.",
@@ -797,11 +880,8 @@ const AmbilPenilaianTugas = async (req, res) => {
       });
     }
 
-    // Ambil HANYA murid yang sudah bergabung ke kelas (anggota_kelas)
     const anggotaKelas = await prisma.anggota_kelas.findMany({
-      where: {
-        id_kelas,
-      },
+      where: { id_kelas },
       include: {
         pengguna: {
           select: {
@@ -813,21 +893,16 @@ const AmbilPenilaianTugas = async (req, res) => {
         },
       },
       orderBy: {
-        pengguna: {
-          nama: "asc",
-        },
+        pengguna: { nama: "asc" },
       },
     });
 
     const idSiswaDiKelas = anggotaKelas.map((item) => item.id_siswa);
 
-    // Ambil pengumpulan tugas khusus murid yang ada di kelas ini
     const daftarPengumpulan = await prisma.pengumpulan_tugas.findMany({
       where: {
         id_tugas,
-        id_siswa: {
-          in: idSiswaDiKelas,
-        },
+        id_siswa: { in: idSiswaDiKelas },
       },
       include: {
         penilaian: true,
@@ -846,6 +921,13 @@ const AmbilPenilaianTugas = async (req, res) => {
       const siswa = anggota.pengguna;
       const pengumpulan = mapPengumpulan.get(anggota.id_siswa) || null;
 
+      let urlFileJawaban = null;
+      if (pengumpulan?.alamat_file) {
+        urlFileJawaban = pengumpulan.alamat_file.startsWith("http")
+          ? pengumpulan.alamat_file
+          : await buatSignedUrlPrivate(pengumpulan.alamat_file);
+      }
+
       const dataMurid = {
         id_siswa: siswa.id_pengguna,
         nama: siswa.nama,
@@ -855,6 +937,7 @@ const AmbilPenilaianTugas = async (req, res) => {
         pengumpulan: pengumpulan
           ? {
               ...pengumpulan,
+              url_file: urlFileJawaban,
               penilaian: pengumpulan.penilaian
                 ? {
                     ...pengumpulan.penilaian,
@@ -952,9 +1035,7 @@ const SimpanPenilaian = async (req, res) => {
 
     const hasilPenilaian = await prisma.$transaction(async (tx) => {
       const penilaian = await tx.penilaian.upsert({
-        where: {
-          id_pengumpulan,
-        },
+        where: { id_pengumpulan },
         create: {
           id_penilaian: randomUUID(),
           id_pengumpulan,
@@ -994,10 +1075,6 @@ const SimpanPenilaian = async (req, res) => {
     });
   }
 };
-
-// ==========================================
-// 7. AMBIL CHAT TUGAS PER KELAS
-// ==========================================
 
 // ==========================================
 // HELPER FORMAT & PARSE PESAN REPLY
@@ -1052,7 +1129,6 @@ const AmbilChatTugas = async (req, res) => {
       });
     }
 
-    // Pastikan tugas milik guru yang sedang login (dan sesuai kelas jika dikirim)
     const tugas = await prisma.tugas.findFirst({
       where: {
         id_tugas,
@@ -1075,7 +1151,6 @@ const AmbilChatTugas = async (req, res) => {
       });
     }
 
-    // Ambil seluruh pesan grup pada tugas ini (dari murid di kelas terkait & guru)
     const daftarPesan = await prisma.pesan_tugas.findMany({
       where: {
         pengumpulan: {
@@ -1179,7 +1254,6 @@ const KirimPesanTugas = async (req, res) => {
       });
     }
 
-    // Pastikan tugas milik guru
     const tugas = await prisma.tugas.findFirst({
       where: {
         id_tugas,
@@ -1201,8 +1275,6 @@ const KirimPesanTugas = async (req, res) => {
       });
     }
 
-    // Cari anchor pengumpulan_tugas yang sudah ada pada tugas/kelas ini,
-    // atau buat jangkar baru agar guru tetap bisa chat meski belum ada murid yang mengumpulkan
     let pengumpulan = await prisma.pengumpulan_tugas.findFirst({
       where: {
         id_tugas,
@@ -1237,7 +1309,6 @@ const KirimPesanTugas = async (req, res) => {
       });
     }
 
-    // Susun payload pesan (simpan metadata reply dalam JSON jika membalas pesan)
     const teksBersih = isi_pesan.trim();
     let formatPesan = teksBersih;
 
@@ -1325,7 +1396,6 @@ const HapusPesanTugas = async (req, res) => {
       });
     }
 
-    // Pastikan pesan ada dan berada di bawah tugas milik guru ini
     const pesan = await prisma.pesan_tugas.findUnique({
       where: { id_pesan },
       include: {

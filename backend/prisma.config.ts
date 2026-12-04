@@ -10,6 +10,6 @@ export default defineConfig({
   },
   datasource: {
     // <-- Tambahkan baris ini
-    url:env("DB_URL"),
+    url:env("DIRECT_URL"),
   },
 });

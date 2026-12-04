@@ -1,25 +1,11 @@
 const { randomUUID } = require("crypto");
 const prisma = require("../config/prisma.config");
-const cloudinary = require("../config/Cloudinary.config");
-
-// ==========================================
-// KONFIGURASI
-// ==========================================
-
-const FORMAT_FILE_DIIZINKAN = [
-  "pdf",
-  "jpg",
-  "jpeg",
-  "png",
-  "doc",
-  "docx",
-  "ppt",
-  "pptx",
-  "xls",
-  "xlsx",
-];
-
-const MAKSIMAL_UKURAN = 10 * 1024 * 1024; // 10 MB
+const { BUCKET_PRIVATE } = require("../config/Supabase.config");
+const {
+  uploadFilePrivate,
+  buatSignedUrlPrivate,
+  hapusFileStorage,
+} = require("../helpers/StorageHelper");
 
 // ==========================================
 // HELPER
@@ -58,7 +44,6 @@ const ambilIdentitasGuru = async (req) => {
   return { id_pengguna };
 };
 
-// Memastikan kelas ada dan dibuat oleh guru yang sedang login
 const cekKepemilikanKelas = async (id_pengguna, id_kelas) => {
   if (!id_kelas || typeof id_kelas !== "string") {
     return null;
@@ -76,60 +61,20 @@ const cekKepemilikanKelas = async (id_pengguna, id_kelas) => {
   });
 };
 
-// Memverifikasi file lampiran dari Cloudinary
-const verifikasiFileCloudinary = async (file) => {
-  if (!file) return null;
+// Melampirkan Signed URL sementara untuk file materi di bucket private
+const lampirkanUrlMateri = async (materi) => {
+  if (!materi) return null;
 
-  if (
-    typeof file.public_id !== "string" ||
-    !file.public_id.trim()
-  ) {
-    throw new Error("Public ID file tidak valid.");
-  }
-
-  if (!["image", "raw"].includes(file.resource_type)) {
-    throw new Error("Tipe resource file tidak valid.");
-  }
-
-  let dataCloudinary;
-
-  try {
-    dataCloudinary = await cloudinary.api.resource(
-      file.public_id.trim(),
-      {
-        resource_type: file.resource_type,
-        type: "upload",
-      }
-    );
-  } catch {
-    throw new Error(
-      "File tidak ditemukan atau tidak valid di Cloudinary."
-    );
-  }
-
-  const format = (
-    dataCloudinary.format ||
-    file.nama_file?.split(".").pop() ||
-    ""
-  ).toLowerCase();
-
-  if (!FORMAT_FILE_DIIZINKAN.includes(format)) {
-    throw new Error(
-      `Format file ${format || "tidak diketahui"} tidak diizinkan.`
-    );
-  }
-
-  if (dataCloudinary.bytes > MAKSIMAL_UKURAN) {
-    throw new Error("Ukuran file melebihi batas maksimal 10 MB.");
-  }
-
-  if (!dataCloudinary.secure_url) {
-    throw new Error("URL file Cloudinary tidak tersedia.");
+  let url_file = null;
+  if (materi.alamat_file) {
+    url_file = materi.alamat_file.startsWith("http")
+      ? materi.alamat_file
+      : await buatSignedUrlPrivate(materi.alamat_file);
   }
 
   return {
-    alamat_file: dataCloudinary.secure_url,
-    jenis_file: format.slice(0, 30),
+    ...materi,
+    url_file,
   };
 };
 
@@ -156,7 +101,6 @@ const AmbilMateri = async (req, res) => {
       });
     }
 
-    // Pastikan kelas dibuat oleh guru ini
     const kelasValid = await cekKepemilikanKelas(id_pengguna, id_kelas);
 
     if (!kelasValid) {
@@ -169,9 +113,7 @@ const AmbilMateri = async (req, res) => {
       where: {
         id_guru: id_pengguna,
         sasaran_materi: {
-          some: {
-            id_kelas,
-          },
+          some: { id_kelas },
         },
       },
       orderBy: {
@@ -179,12 +121,16 @@ const AmbilMateri = async (req, res) => {
       },
     });
 
+    const materiDenganUrl = await Promise.all(
+      daftarMateri.map((item) => lampirkanUrlMateri(item))
+    );
+
     return res.status(200).json({
       status: "success",
       message: "Berhasil mengambil daftar materi.",
       kelas: kelasValid,
-      jumlah: daftarMateri.length,
-      data: daftarMateri,
+      jumlah: materiDenganUrl.length,
+      data: materiDenganUrl,
     });
   } catch (error) {
     console.error("Error AmbilMateri:", error);
@@ -200,6 +146,8 @@ const AmbilMateri = async (req, res) => {
 // ==========================================
 
 const BuatMateri = async (req, res) => {
+  let pathFileTerupload = null;
+
   try {
     const identitas = await ambilIdentitasGuru(req);
 
@@ -218,7 +166,6 @@ const BuatMateri = async (req, res) => {
       });
     }
 
-    // Pastikan kelas dibuat oleh guru ini
     const kelasValid = await cekKepemilikanKelas(id_pengguna, id_kelas);
 
     if (!kelasValid) {
@@ -227,7 +174,8 @@ const BuatMateri = async (req, res) => {
       });
     }
 
-    const { judul, deskripsi, file_materi } = req.body;
+    const { judul, deskripsi } = req.body;
+    const fileMateri = req.file;
 
     // Validasi judul
     if (!judul || typeof judul !== "string" || !judul.trim()) {
@@ -249,8 +197,12 @@ const BuatMateri = async (req, res) => {
       });
     }
 
-    // Verifikasi file jika guru melampirkan file
-    const dataFile = await verifikasiFileCloudinary(file_materi);
+    // Upload file ke Supabase bucket private jika guru melampirkan file
+    let dataFile = null;
+    if (fileMateri) {
+      dataFile = await uploadFilePrivate(fileMateri, "materi");
+      pathFileTerupload = dataFile.path;
+    }
 
     // Simpan materi dan sasaran_materi dalam satu transaksi
     const materiBaru = await prisma.$transaction(async (tx) => {
@@ -260,7 +212,7 @@ const BuatMateri = async (req, res) => {
           id_guru: id_pengguna,
           judul: judul.trim(),
           deskripsi: deskripsi.trim(),
-          alamat_file: dataFile?.alamat_file || null,
+          alamat_file: dataFile?.path || null,
           jenis_file: dataFile?.jenis_file || null,
           dibuat_pada: new Date(),
         },
@@ -277,12 +229,19 @@ const BuatMateri = async (req, res) => {
       return materiCreated;
     });
 
+    const dataRespons = await lampirkanUrlMateri(materiBaru);
+
     return res.status(201).json({
       status: "success",
       message: "Materi berhasil ditambahkan.",
-      data: materiBaru,
+      data: dataRespons,
     });
   } catch (error) {
+    // Hapus file dari Supabase jika transaksi database gagal
+    if (pathFileTerupload) {
+      await hapusFileStorage(BUCKET_PRIVATE, pathFileTerupload);
+    }
+
     console.error("Error BuatMateri:", error);
 
     return res.status(500).json({
@@ -296,6 +255,8 @@ const BuatMateri = async (req, res) => {
 // ==========================================
 
 const EditMateri = async (req, res) => {
+  let pathFileBaru = null;
+
   try {
     const identitas = await ambilIdentitasGuru(req);
 
@@ -314,7 +275,6 @@ const EditMateri = async (req, res) => {
       });
     }
 
-    // Pastikan kelas dibuat oleh guru ini
     const kelasValid = await cekKepemilikanKelas(id_pengguna, id_kelas);
 
     if (!kelasValid) {
@@ -323,15 +283,12 @@ const EditMateri = async (req, res) => {
       });
     }
 
-    // Pastikan materi ada di kelas tersebut dan milik guru ini
     const materiLama = await prisma.materi.findFirst({
       where: {
         id_materi,
         id_guru: id_pengguna,
         sasaran_materi: {
-          some: {
-            id_kelas,
-          },
+          some: { id_kelas },
         },
       },
     });
@@ -342,13 +299,15 @@ const EditMateri = async (req, res) => {
       });
     }
 
-    const { judul, deskripsi, file_materi, hapus_file } = req.body;
+    const { judul, deskripsi, hapus_file } = req.body;
+    const fileMateriBaru = req.file;
+    const inginHapusFile = hapus_file === true || hapus_file === "true";
 
     if (
       judul === undefined &&
       deskripsi === undefined &&
-      file_materi === undefined &&
-      !hapus_file
+      !fileMateriBaru &&
+      !inginHapusFile
     ) {
       return res.status(400).json({
         message: "Tidak ada data yang ingin diperbarui.",
@@ -388,29 +347,38 @@ const EditMateri = async (req, res) => {
     }
 
     // Jika guru mengganti file dengan file baru
-    if (file_materi) {
-      const dataFileBaru = await verifikasiFileCloudinary(file_materi);
-      dataUpdate.alamat_file = dataFileBaru.alamat_file;
+    if (fileMateriBaru) {
+      const dataFileBaru = await uploadFilePrivate(fileMateriBaru, "materi");
+      pathFileBaru = dataFileBaru.path;
+      dataUpdate.alamat_file = dataFileBaru.path;
       dataUpdate.jenis_file = dataFileBaru.jenis_file;
-    } else if (hapus_file === true) {
-      // Jika guru menghapus lampiran lama tanpa mengganti file baru
+    } else if (inginHapusFile) {
       dataUpdate.alamat_file = null;
       dataUpdate.jenis_file = null;
     }
 
     const materiDiperbarui = await prisma.materi.update({
-      where: {
-        id_materi,
-      },
+      where: { id_materi },
       data: dataUpdate,
     });
+
+    // Hapus file lama dari Supabase Storage jika diganti atau dihapus
+    if ((fileMateriBaru || inginHapusFile) && materiLama.alamat_file) {
+      await hapusFileStorage(BUCKET_PRIVATE, materiLama.alamat_file);
+    }
+
+    const dataRespons = await lampirkanUrlMateri(materiDiperbarui);
 
     return res.status(200).json({
       status: "success",
       message: "Materi berhasil diperbarui.",
-      data: materiDiperbarui,
+      data: dataRespons,
     });
   } catch (error) {
+    if (pathFileBaru) {
+      await hapusFileStorage(BUCKET_PRIVATE, pathFileBaru);
+    }
+
     console.error("Error EditMateri:", error);
 
     return res.status(500).json({
@@ -442,7 +410,6 @@ const HapusMateri = async (req, res) => {
       });
     }
 
-    // Pastikan kelas dibuat oleh guru ini
     const kelasValid = await cekKepemilikanKelas(id_pengguna, id_kelas);
 
     if (!kelasValid) {
@@ -451,15 +418,12 @@ const HapusMateri = async (req, res) => {
       });
     }
 
-    // Pastikan materi ada pada kelas ini dan milik guru ini
     const materi = await prisma.materi.findFirst({
       where: {
         id_materi,
         id_guru: id_pengguna,
         sasaran_materi: {
-          some: {
-            id_kelas,
-          },
+          some: { id_kelas },
         },
       },
     });
@@ -469,6 +433,8 @@ const HapusMateri = async (req, res) => {
         message: "Materi tidak ditemukan pada kelas ini atau bukan milik Anda.",
       });
     }
+
+    let materiDihapusPermanen = false;
 
     await prisma.$transaction(async (tx) => {
       // 1. Hapus relasi sasaran_materi untuk kelas ini terlebih dahulu
@@ -481,20 +447,22 @@ const HapusMateri = async (req, res) => {
 
       // 2. Cek apakah materi masih tertaut ke kelas lain
       const sisaSasaran = await tx.sasaran_materi.count({
-        where: {
-          id_materi,
-        },
+        where: { id_materi },
       });
 
       // 3. Jika tidak ada kelas lain, hapus data materi
       if (sisaSasaran === 0) {
         await tx.materi.delete({
-          where: {
-            id_materi,
-          },
+          where: { id_materi },
         });
+        materiDihapusPermanen = true;
       }
     });
+
+    // Hapus file fisik di Supabase Storage jika materi sudah tidak dipakai kelas mana pun
+    if (materiDihapusPermanen && materi.alamat_file) {
+      await hapusFileStorage(BUCKET_PRIVATE, materi.alamat_file);
+    }
 
     return res.status(200).json({
       status: "success",

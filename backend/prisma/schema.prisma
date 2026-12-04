@@ -3,19 +3,25 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider  = "postgresql"
+
+}
+
+enum Peran {
+  GURU
+  MURID
 }
 
 model anggota_kelas {
   id_anggota     String    @id @db.Char(36)
   id_kelas       String    @db.Char(36)
   id_siswa       String    @db.Char(36)
-  bergabung_pada DateTime? @default(now()) @db.DateTime(0)
-  kelas          kelas     @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "anggota_kelas_ibfk_1")
-  pengguna       pengguna  @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "anggota_kelas_ibfk_2")
+  bergabung_pada DateTime? @default(now())
+  kelas          kelas     @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction)
+  pengguna       pengguna  @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([id_kelas, id_siswa], map: "id_kelas")
-  @@index([id_siswa], map: "id_siswa")
+  @@unique([id_kelas, id_siswa])
+  @@index([id_siswa])
 }
 
 model jawaban_soal {
@@ -25,9 +31,9 @@ model jawaban_soal {
   jawaban        Json?
   benar          Boolean?
   poin_diperoleh Decimal?       @default(0.00) @db.Decimal(6, 2)
-  percobaan_kuis percobaan_kuis @relation(fields: [id_percobaan], references: [id_percobaan], onDelete: NoAction, onUpdate: NoAction, map: "jawaban_soal_ibfk_1")
+  percobaan_kuis percobaan_kuis @relation(fields: [id_percobaan], references: [id_percobaan], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([id_percobaan, id_soal], map: "id_percobaan")
+  @@unique([id_percobaan, id_soal])
 }
 
 model kelas {
@@ -35,15 +41,15 @@ model kelas {
   id_guru        String           @db.Char(36)
   nama_kelas     String           @db.VarChar(100)
   deskripsi      String?          @db.Text
-  kode_gabung    String           @unique(map: "kode_gabung") @db.VarChar(20)
-  dibuat_pada    DateTime?        @default(now()) @db.DateTime(0)
+  kode_gabung    String           @unique @db.VarChar(20)
+  dibuat_pada    DateTime?        @default(now())
   maksimal_murid Int              @default(200)
   anggota_kelas  anggota_kelas[]
-  pengguna       pengguna         @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "kelas_ibfk_1")
+  pengguna       pengguna         @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
   sasaran_materi sasaran_materi[]
   sasaran_tugas  sasaran_tugas[]
 
-  @@index([id_guru], map: "id_guru")
+  @@index([id_guru])
 }
 
 model materi {
@@ -52,12 +58,12 @@ model materi {
   judul          String           @db.VarChar(150)
   deskripsi      String?          @db.Text
   alamat_file    String?          @db.VarChar(500)
-  jenis_file     String?          @db.VarChar(30)
-  dibuat_pada    DateTime?        @default(now()) @db.DateTime(0)
-  pengguna       pengguna         @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "materi_ibfk_1")
+  jenis_file     String?          @db.VarChar(100)
+  dibuat_pada    DateTime?        @default(now())
+  pengguna       pengguna         @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
   sasaran_materi sasaran_materi[]
 
-  @@index([id_guru], map: "id_guru")
+  @@index([id_guru])
 }
 
 model modul_belajar {
@@ -65,18 +71,18 @@ model modul_belajar {
   judul       String      @db.VarChar(100)
   deskripsi   String?     @db.Text
   gambar      String?     @db.VarChar(500)
-  dibuat_pada DateTime?   @default(now()) @db.DateTime(0)
+  dibuat_pada DateTime?   @default(now())
   pelajaran   pelajaran[]
 }
 
 model paket_soal {
   id_paket_soal String    @id @db.Char(36)
-  id_tugas      String    @unique(map: "id_tugas") @db.Char(36)
+  id_tugas      String    @unique @db.Char(36)
   versi_skema   Int?      @default(1)
   konten_soal   Json
   kunci_jawaban Json
-  dibuat_pada   DateTime? @default(now()) @db.DateTime(0)
-  tugas         tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "paket_soal_ibfk_1")
+  dibuat_pada   DateTime? @default(now())
+  tugas         tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model pelajaran {
@@ -86,28 +92,23 @@ model pelajaran {
   deskripsi            String?                @db.Text
   urutan               Int?                   @default(1)
   konten               Json?
-  modul_belajar        modul_belajar          @relation(fields: [id_modul], references: [id_modul], onDelete: NoAction, onUpdate: NoAction, map: "pelajaran_ibfk_1")
+  modul_belajar        modul_belajar          @relation(fields: [id_modul], references: [id_modul], onDelete: NoAction, onUpdate: NoAction)
   perkembangan_belajar perkembangan_belajar[]
 
-  @@index([id_modul], map: "id_modul")
-}
-
-enum Peran {
-  GURU
-  MURID
+  @@index([id_modul])
 }
 
 model pengguna {
   id_pengguna          String                 @id @default(uuid()) @db.Char(36)
   nama                 String                 @db.VarChar(100)
-  email                String                 @unique(map: "email") @db.VarChar(150)
-  id_google            String?                @unique(map: "id_google") @db.VarChar(255)
+  email                String                 @unique @db.VarChar(150)
+  id_google            String?                @unique @db.VarChar(255)
   alamat               String?                @db.Text
-   foto_profil   String?       @db.VarChar(255)
+  foto_profil          String?                @db.VarChar(500)
   umur                 Int?
-   peran       Peran
+  peran                Peran
   nomor_telepon        String?                @db.VarChar(20)
-  dibuat_pada          DateTime?              @default(now()) @db.DateTime(0)
+  dibuat_pada          DateTime?              @default(now())
   password             String?                @db.VarChar(255)
   anggota_kelas        anggota_kelas[]
   kelas                kelas[]
@@ -120,53 +121,53 @@ model pengguna {
   sasaran_materi       sasaran_materi[]
   sasaran_tugas        sasaran_tugas[]
   tugas                tugas[]
-  refresh_sessions RefreshSession[]
-  pesan_tugas pesan_tugas[] @relation("PengirimPesanTugas")
+  refresh_sessions     RefreshSession[]
+  pesan_tugas          pesan_tugas[]          @relation("PengirimPesanTugas")
 }
 
 model pengguna_peran {
   id_pengguna String   @db.Char(36)
   id_peran    Int
-  pengguna    pengguna @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "pengguna_peran_ibfk_1")
-  peran       peran    @relation(fields: [id_peran], references: [id_peran], onDelete: NoAction, onUpdate: NoAction, map: "pengguna_peran_ibfk_2")
+  pengguna    pengguna @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
+  peran       peran    @relation(fields: [id_peran], references: [id_peran], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([id_pengguna, id_peran])
-  @@index([id_peran], map: "id_peran")
+  @@index([id_peran])
 }
 
 model pengumpulan_tugas {
-  id_pengumpulan   String     @id @db.Char(36)
-  id_tugas         String     @db.Char(36)
-  id_siswa         String     @db.Char(36)
-  jawaban_teks     String?    @db.Text
-  alamat_file      String?    @db.VarChar(500)
-  status           String?    @default("DIKUMPULKAN") @db.VarChar(30)
-  pesan_tugas pesan_tugas[]
-  dikumpulkan_pada DateTime?  @default(now()) @db.DateTime(0)
-  tugas            tugas      @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "pengumpulan_tugas_ibfk_1")
-  pengguna         pengguna   @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "pengumpulan_tugas_ibfk_2")
+  id_pengumpulan   String        @id @db.Char(36)
+  id_tugas         String        @db.Char(36)
+  id_siswa         String        @db.Char(36)
+  jawaban_teks     String?       @db.Text
+  alamat_file      String?       @db.VarChar(500)
+  status           String?       @default("DIKUMPULKAN") @db.VarChar(30)
+  pesan_tugas      pesan_tugas[]
+  dikumpulkan_pada DateTime?     @default(now())
+  tugas            tugas         @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction)
+  pengguna         pengguna      @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
   penilaian        penilaian?
 
-  @@unique([id_tugas, id_siswa], map: "id_tugas")
-  @@index([id_siswa], map: "id_siswa")
+  @@unique([id_tugas, id_siswa])
+  @@index([id_siswa])
 }
 
 model penilaian {
   id_penilaian      String            @id @db.Char(36)
-  id_pengumpulan    String            @unique(map: "id_pengumpulan") @db.Char(36)
+  id_pengumpulan    String            @unique @db.Char(36)
   id_guru           String            @db.Char(36)
   nilai             Decimal           @db.Decimal(6, 2)
   umpan_balik       String?           @db.Text
-  dinilai_pada      DateTime?         @default(now()) @db.DateTime(0)
-  pengumpulan_tugas pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: NoAction, onUpdate: NoAction, map: "penilaian_ibfk_1")
-  pengguna          pengguna          @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "penilaian_ibfk_2")
+  dinilai_pada      DateTime?         @default(now())
+  pengumpulan_tugas pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: NoAction, onUpdate: NoAction)
+  pengguna          pengguna          @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([id_guru], map: "id_guru")
+  @@index([id_guru])
 }
 
 model peran {
   id_peran       Int              @id @default(autoincrement())
-  nama_peran     String           @unique(map: "nama_peran") @db.VarChar(30)
+  nama_peran     String           @unique @db.VarChar(30)
   pengguna_peran pengguna_peran[]
 }
 
@@ -176,14 +177,14 @@ model percobaan_kuis {
   id_siswa      String         @db.Char(36)
   status        String?        @default("BERLANGSUNG") @db.VarChar(30)
   nilai         Decimal?       @db.Decimal(6, 2)
-  waktu_mulai   DateTime?      @default(now()) @db.DateTime(0)
-  waktu_selesai DateTime?      @db.DateTime(0)
+  waktu_mulai   DateTime?      @default(now())
+  waktu_selesai DateTime?
   jawaban_soal  jawaban_soal[]
-  tugas         tugas          @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "percobaan_kuis_ibfk_1")
-  pengguna      pengguna       @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "percobaan_kuis_ibfk_2")
+  tugas         tugas          @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction)
+  pengguna      pengguna       @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([id_siswa], map: "id_siswa")
-  @@index([id_tugas], map: "id_tugas")
+  @@index([id_siswa])
+  @@index([id_tugas])
 }
 
 model perkembangan_belajar {
@@ -191,53 +192,48 @@ model perkembangan_belajar {
   id_siswa          String    @db.Char(36)
   id_pelajaran      String    @db.Char(36)
   status            String?   @default("BELUM_DIMULAI") @db.VarChar(30)
-  diselesaikan_pada DateTime? @db.DateTime(0)
-  pengguna          pengguna  @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "perkembangan_belajar_ibfk_1")
-  pelajaran         pelajaran @relation(fields: [id_pelajaran], references: [id_pelajaran], onDelete: NoAction, onUpdate: NoAction, map: "perkembangan_belajar_ibfk_2")
+  diselesaikan_pada DateTime?
+  pengguna          pengguna  @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
+  pelajaran         pelajaran @relation(fields: [id_pelajaran], references: [id_pelajaran], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([id_siswa, id_pelajaran], map: "id_siswa")
-  @@index([id_pelajaran], map: "id_pelajaran")
+  @@unique([id_siswa, id_pelajaran])
+  @@index([id_pelajaran])
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sasaran_materi {
   id_sasaran_materi String    @id @db.Char(36)
   id_materi         String    @db.Char(36)
   id_kelas          String?   @db.Char(36)
   id_siswa          String?   @db.Char(36)
-  materi            materi    @relation(fields: [id_materi], references: [id_materi], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_1")
-  kelas             kelas?    @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_2")
-  pengguna          pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_3")
+  materi            materi    @relation(fields: [id_materi], references: [id_materi], onDelete: NoAction, onUpdate: NoAction)
+  kelas             kelas?    @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction)
+  pengguna          pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([id_kelas], map: "id_kelas")
-  @@index([id_materi], map: "id_materi")
-  @@index([id_siswa], map: "id_siswa")
+  @@index([id_kelas])
+  @@index([id_materi])
+  @@index([id_siswa])
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sasaran_tugas {
   id_sasaran String    @id @db.Char(36)
   id_tugas   String    @db.Char(36)
   id_kelas   String?   @db.Char(36)
   id_siswa   String?   @db.Char(36)
-  tugas      tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_1")
-  kelas      kelas?    @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_2")
-  pengguna   pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_3")
+  tugas      tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction)
+  kelas      kelas?    @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction)
+  pengguna   pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([id_kelas], map: "id_kelas")
-  @@index([id_siswa], map: "id_siswa")
-  @@index([id_tugas], map: "id_tugas")
+  @@index([id_kelas])
+  @@index([id_siswa])
+  @@index([id_tugas])
 }
-
-
 
 model pesan_tugas {
   id_pesan       String            @id @default(uuid()) @db.Char(36)
   id_pengumpulan String            @db.Char(36)
   id_pengirim    String            @db.Char(36)
   isi_pesan      String            @db.Text
-  dikirim_pada   DateTime?         @default(now()) @db.DateTime(0)
-
+  dikirim_pada   DateTime?         @default(now())
   pengumpulan    pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: Cascade)
   pengirim       pengguna          @relation("PengirimPesanTugas", fields: [id_pengirim], references: [id_pengguna], onDelete: NoAction)
 
@@ -251,72 +247,53 @@ model tugas {
   judul             String              @db.VarChar(150)
   deskripsi         String?             @db.Text
   jenis_tugas       String              @db.VarChar(30)
-  tenggat_waktu     DateTime?           @db.DateTime(0)
+  tenggat_waktu     DateTime?
   status            String?             @default("DRAF") @db.VarChar(20)
-  dibuat_pada       DateTime?            @default(now()) @db.DateTime(0)
-
+  dibuat_pada       DateTime?           @default(now())
   paket_soal        paket_soal?
   pengumpulan_tugas pengumpulan_tugas[]
   percobaan_kuis    percobaan_kuis[]
   sasaran_tugas     sasaran_tugas[]
-
-  // Relasi tambahan
   file_tugas        file_tugas[]
   link_kuis         link_kuis?
+  pengguna          pengguna            @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction)
 
-  pengguna          pengguna            @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "tugas_ibfk_1")
-
-  @@index([id_guru], map: "id_guru")
+  @@index([id_guru])
 }
 
 model file_tugas {
-  id_file      String   @id @default(uuid()) @db.Char(36)
-  id_tugas     String   @db.Char(36)
-  nama_file    String   @db.VarChar(255)
-  alamat_file  String   @db.VarChar(500)
-  jenis_file   String?  @db.VarChar(50)
-  ukuran_file  Int?
-  dibuat_pada  DateTime? @default(now()) @db.DateTime(0)
-
-  tugas        tugas    @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
+  id_file     String    @id @default(uuid()) @db.Char(36)
+  id_tugas    String    @db.Char(36)
+  nama_file   String    @db.VarChar(255)
+  alamat_file String    @db.VarChar(500)
+  jenis_file  String?   @db.VarChar(100)
+  ukuran_file Int?
+  dibuat_pada DateTime? @default(now())
+  tugas       tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([id_tugas])
 }
-
-
-
-
 
 model link_kuis {
   id_link_kuis String    @id @default(uuid()) @db.Char(36)
   id_tugas     String    @unique @db.Char(36)
   url_kuis     String    @db.VarChar(1000)
-  dibuat_pada  DateTime? @default(now()) @db.DateTime(0)
-
+  dibuat_pada  DateTime? @default(now())
   tugas        tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
 }
 
-
 model RefreshSession {
-  id            String    @id @default(uuid()) @db.Char(36)
-  id_pengguna   String    @db.Char(36)
-
-  // SHA-256 hash dari refresh token
-  token_hash    String    @unique @db.VarChar(64)
-
-  // Identitas kelompok sesi untuk mendeteksi reuse token
-  family_id     String    @db.Char(36)
-
-  expires_at    DateTime  @db.DateTime(0)
-  revoked_at    DateTime? @db.DateTime(0)
-
-  created_at    DateTime  @default(now()) @db.DateTime(0)
-  last_used_at  DateTime? @db.DateTime(0)
-
-  user_agent    String?   @db.VarChar(500)
-  ip_address    String?   @db.VarChar(45)
-
-  pengguna pengguna @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: Cascade)
+  id           String    @id @default(uuid()) @db.Char(36)
+  id_pengguna  String    @db.Char(36)
+  token_hash   String    @unique @db.VarChar(64)
+  family_id    String    @db.Char(36)
+  expires_at   DateTime
+  revoked_at   DateTime?
+  created_at   DateTime  @default(now())
+  last_used_at DateTime?
+  user_agent   String?   @db.VarChar(500)
+  ip_address   String?   @db.VarChar(45)
+  pengguna     pengguna  @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: Cascade)
 
   @@index([id_pengguna])
   @@index([family_id])

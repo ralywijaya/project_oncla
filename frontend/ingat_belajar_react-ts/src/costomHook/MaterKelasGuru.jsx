@@ -1,4 +1,5 @@
 import api from "../api";
+import { simpanMateriService } from "../config/uploadService";
 
 import {
   useQuery,
@@ -25,7 +26,9 @@ export const useAmbilMateri = (id_kelas) => {
     enabled: Boolean(id_kelas),
 
     queryFn: async () => {
-      const response = await api.get(`/MateriGuru/${id_kelas}`);
+      const response = await api.get(
+        `/MateriGuru/${encodeURIComponent(id_kelas)}`
+      );
 
       return response.data;
     },
@@ -33,7 +36,7 @@ export const useAmbilMateri = (id_kelas) => {
 };
 
 // ==========================================
-// 2. BUAT MATERI BARU
+// 2. BUAT MATERI BARU (MULTIPART SUPABASE)
 // ==========================================
 
 export const useBuatMateri = (id_kelas) => {
@@ -41,24 +44,29 @@ export const useBuatMateri = (id_kelas) => {
 
   return useMutation({
     mutationFn: async (data) => {
-      const response = await api.post(
-        `/MateriGuru/BuatMateri/${id_kelas}`,
-        data
-      );
+      const { file_materi = null, file = null, ...payloadTeks } = data;
 
-      return response.data;
+      return simpanMateriService(
+        `/MateriGuru/BuatMateri/${encodeURIComponent(id_kelas)}`,
+        "post",
+        payloadTeks,
+        file_materi || file
+      );
     },
 
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: materiKeys.byKelas(id_kelas),
       });
+      queryClient.invalidateQueries({
+        queryKey: ["semua-materi-guru"],
+      });
     },
   });
 };
 
 // ==========================================
-// 3. EDIT MATERI
+// 3. EDIT MATERI (MULTIPART SUPABASE)
 // ==========================================
 
 export const useEditMateri = (id_kelas) => {
@@ -66,17 +74,22 @@ export const useEditMateri = (id_kelas) => {
 
   return useMutation({
     mutationFn: async ({ id_materi, data }) => {
-      const response = await api.put(
-        `/MateriGuru/EditMateri/${id_kelas}/${id_materi}`,
-        data
-      );
+      const { file_materi = null, file = null, ...payloadTeks } = data;
 
-      return response.data;
+      return simpanMateriService(
+        `/MateriGuru/EditMateri/${encodeURIComponent(id_kelas)}/${encodeURIComponent(id_materi)}`,
+        "put",
+        payloadTeks,
+        file_materi || file
+      );
     },
 
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: materiKeys.byKelas(id_kelas),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["semua-materi-guru"],
       });
     },
   });
@@ -92,7 +105,7 @@ export const useHapusMateri = (id_kelas) => {
   return useMutation({
     mutationFn: async (id_materi) => {
       const response = await api.delete(
-        `/MateriGuru/HapusMateri/${id_kelas}/${id_materi}`
+        `/MateriGuru/HapusMateri/${encodeURIComponent(id_kelas)}/${encodeURIComponent(id_materi)}`
       );
 
       return response.data;
@@ -101,6 +114,9 @@ export const useHapusMateri = (id_kelas) => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: materiKeys.byKelas(id_kelas),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["semua-materi-guru"],
       });
     },
   });

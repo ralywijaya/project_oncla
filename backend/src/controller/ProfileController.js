@@ -2,6 +2,11 @@ const prisma = require("../config/prisma.config");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const sendEmail = require("../utils/sendEmail");
+const { BUCKET_PUBLIC } = require("../config/Supabase.config");
+const {
+  uploadFilePublic,
+  hapusFileStorage,
+} = require("../helpers/StorageHelper");
 
 // ==========================================
 // HELPER
@@ -10,6 +15,15 @@ const sendEmail = require("../utils/sendEmail");
 const validasiFormatEmail = (email) => {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return regex.test(email);
+};
+
+const escapeHtml = (teks = "") => {
+  return String(teks)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 };
 
 // ==========================================
@@ -27,9 +41,7 @@ const AmbilProfile = async (req, res) => {
     }
 
     const pengguna = await prisma.pengguna.findUnique({
-      where: {
-        id_pengguna,
-      },
+      where: { id_pengguna },
       select: {
         id_pengguna: true,
         nama: true,
@@ -68,6 +80,8 @@ const AmbilProfile = async (req, res) => {
 // ==========================================
 
 const EditProfile = async (req, res) => {
+  let urlFotoBaru = null;
+
   try {
     const id_pengguna = req.user?.id_pengguna;
 
@@ -78,16 +92,30 @@ const EditProfile = async (req, res) => {
     }
 
     const { nama, umur, alamat, nomor_telepon, foto_profil } = req.body;
+    const fileFoto =
+      req.file || req.files?.foto_profil?.[0] || req.files?.foto?.[0];
 
     if (
       nama === undefined &&
       umur === undefined &&
       alamat === undefined &&
       nomor_telepon === undefined &&
-      foto_profil === undefined
+      foto_profil === undefined &&
+      !fileFoto
     ) {
       return res.status(400).json({
         message: "Tidak ada data yang ingin diperbarui.",
+      });
+    }
+
+    const penggunaLama = await prisma.pengguna.findUnique({
+      where: { id_pengguna },
+      select: { foto_profil: true },
+    });
+
+    if (!penggunaLama) {
+      return res.status(404).json({
+        message: "Data pengguna tidak ditemukan.",
       });
     }
 
@@ -157,38 +185,44 @@ const EditProfile = async (req, res) => {
       }
     }
 
-    // Validasi URL foto profil
-    if (foto_profil !== undefined) {
-      if (typeof foto_profil !== "string" || !foto_profil.trim()) {
-        return res.status(400).json({
-          message: "URL foto profil tidak valid.",
-        });
-      }
-
-      if (foto_profil.trim().length > 255) {
-        return res.status(400).json({
-          message: "URL foto profil maksimal 255 karakter.",
-        });
-      }
-
-      try {
-        const url = new URL(foto_profil.trim());
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error();
+    // Upload file foto profil baru ke Supabase bucket public jika ada file foto
+    if (fileFoto) {
+      const hasilUpload = await uploadFilePublic(fileFoto, "avatars");
+      urlFotoBaru = hasilUpload.url;
+      dataUpdate.foto_profil = urlFotoBaru;
+    } else if (foto_profil !== undefined) {
+      if (foto_profil === null || foto_profil === "") {
+        dataUpdate.foto_profil = null;
+      } else {
+        if (typeof foto_profil !== "string" || !foto_profil.trim()) {
+          return res.status(400).json({
+            message: "URL foto profil tidak valid.",
+          });
         }
-      } catch {
-        return res.status(400).json({
-          message: "Format URL foto profil tidak valid.",
-        });
-      }
 
-      dataUpdate.foto_profil = foto_profil.trim();
+        if (foto_profil.trim().length > 500) {
+          return res.status(400).json({
+            message: "URL foto profil maksimal 500 karakter.",
+          });
+        }
+
+        try {
+          const url = new URL(foto_profil.trim());
+          if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error();
+          }
+        } catch {
+          return res.status(400).json({
+            message: "Format URL foto profil tidak valid.",
+          });
+        }
+
+        dataUpdate.foto_profil = foto_profil.trim();
+      }
     }
 
     const penggunaDiperbarui = await prisma.pengguna.update({
-      where: {
-        id_pengguna,
-      },
+      where: { id_pengguna },
       data: dataUpdate,
       select: {
         id_pengguna: true,
@@ -203,16 +237,31 @@ const EditProfile = async (req, res) => {
       },
     });
 
+    // Hapus foto lama dari Supabase Storage jika diganti atau dihapus
+    if (
+      dataUpdate.foto_profil !== undefined &&
+      penggunaLama.foto_profil &&
+      penggunaLama.foto_profil !== dataUpdate.foto_profil &&
+      penggunaLama.foto_profil.includes(BUCKET_PUBLIC)
+    ) {
+      await hapusFileStorage(BUCKET_PUBLIC, penggunaLama.foto_profil);
+    }
+
     return res.status(200).json({
       status: "success",
       message: "Profil berhasil diperbarui.",
       data: penggunaDiperbarui,
     });
   } catch (error) {
+    // Batalkan file baru di Supabase jika update database gagal
+    if (urlFotoBaru) {
+      await hapusFileStorage(BUCKET_PUBLIC, urlFotoBaru);
+    }
+
     console.error("Error EditProfile:", error);
 
     return res.status(500).json({
-      message: "Terjadi kesalahan saat memperbarui profil.",
+      message: error.message || "Terjadi kesalahan saat memperbarui profil.",
     });
   }
 };
@@ -252,9 +301,7 @@ const GantiEmail = async (req, res) => {
     }
 
     const pengguna = await prisma.pengguna.findUnique({
-      where: {
-        id_pengguna,
-      },
+      where: { id_pengguna },
     });
 
     if (!pengguna) {
@@ -263,7 +310,6 @@ const GantiEmail = async (req, res) => {
       });
     }
 
-    // Pastikan email lama cocok dengan akun yang sedang login
     if (pengguna.email.toLowerCase() !== email_lama.trim().toLowerCase()) {
       return res.status(400).json({
         message: "Email saat ini tidak sesuai dengan akun Anda.",
@@ -283,7 +329,6 @@ const GantiEmail = async (req, res) => {
       });
     }
 
-    // Verifikasi password
     const passwordCocok = await bcrypt.compare(password, pengguna.password);
 
     if (!passwordCocok) {
@@ -292,7 +337,6 @@ const GantiEmail = async (req, res) => {
       });
     }
 
-    // Cek apakah email baru sudah digunakan pengguna lain
     const cekEmailTerpakai = await prisma.pengguna.findUnique({
       where: {
         email: email_baru.trim().toLowerCase(),
@@ -306,9 +350,7 @@ const GantiEmail = async (req, res) => {
     }
 
     await prisma.pengguna.update({
-      where: {
-        id_pengguna,
-      },
+      where: { id_pengguna },
       data: {
         email: email_baru.trim().toLowerCase(),
       },
@@ -362,9 +404,7 @@ const GantiPassword = async (req, res) => {
     }
 
     const pengguna = await prisma.pengguna.findUnique({
-      where: {
-        id_pengguna,
-      },
+      where: { id_pengguna },
     });
 
     if (!pengguna) {
@@ -408,9 +448,7 @@ const GantiPassword = async (req, res) => {
     const hashPasswordBaru = await bcrypt.hash(password_baru, 10);
 
     await prisma.pengguna.update({
-      where: {
-        id_pengguna,
-      },
+      where: { id_pengguna },
       data: {
         password: hashPasswordBaru,
       },
@@ -474,6 +512,7 @@ const LupaPassword = async (req, res) => {
 
     const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
     const linkReset = `${frontendUrl}/reset-password-konfirmasi?token=${token}`;
+    const namaAman = escapeHtml(pengguna.nama);
 
     await sendEmail({
       to: pengguna.email,
@@ -481,7 +520,7 @@ const LupaPassword = async (req, res) => {
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
           <h2 style="color: #1d4ed8;">Permintaan Reset Password</h2>
-          <p>Halo <strong>${pengguna.nama}</strong>,</p>
+          <p>Halo <strong>${namaAman}</strong>,</p>
           <p>Kami menerima permintaan untuk mengatur ulang password akun Anda. Klik tombol di bawah ini untuk membuat password baru (berlaku selama 15 menit):</p>
           <p style="margin: 24px 0;">
             <a href="${linkReset}" style="background-color: #1d4ed8; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 8px; font-weight: bold;">

@@ -14,8 +14,6 @@ import {
   useEditProfile,
 } from "../../costomHook/Profile";
 
-import { uploadFileCloudinary } from "../../config/Cloudinary.Config";
-
 // ==========================================
 // HELPER ERROR & INISIAL
 // ==========================================
@@ -181,7 +179,7 @@ function ProfileGuru() {
     setActiveEdit(null);
   };
 
-  // Upload foto ke Cloudinary lalu simpan URL ke database
+  // Kirim file foto langsung ke backend (Supabase Storage)
   const handleEditFoto = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -204,17 +202,10 @@ function ProfileGuru() {
     setPesanSukses("");
 
     try {
-      const hasil = await uploadFileCloudinary(file);
-      const metadata = hasil?.data || hasil;
-      const urlFoto = metadata?.secure_url || metadata?.url;
+      const formDataFoto = new FormData();
+      formDataFoto.append("foto_profil", file);
 
-      if (!urlFoto) {
-        throw new Error("Gagal mendapatkan URL foto dari Cloudinary.");
-      }
-
-      await editProfileMutation.mutateAsync({
-        foto_profil: urlFoto,
-      });
+      await editProfileMutation.mutateAsync(formDataFoto);
 
       setPesanSukses("Foto profil berhasil diperbarui.");
     } catch (err) {

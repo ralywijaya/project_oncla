@@ -1,6 +1,6 @@
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api";
+import { simpanTugasService } from "../config/uploadService";
 
 export const tugasKelasKeys = {
   all: ["tugas-kelas"],
@@ -8,25 +8,56 @@ export const tugasKelasKeys = {
 };
 
 const ambilTugasKelas = async (id_kelas) => {
-  const response = await api.get(`/KelasGuru/${id_kelas}/Tugas`);
+  const response = await api.get(
+    `/KelasGuru/${encodeURIComponent(id_kelas)}/Tugas`
+  );
   return response.data.data;
 };
 
 const buatTugas = async ({ id_kelas, data }) => {
-  const response = await api.post(
-    `/KelasGuru/${id_kelas}/Tugas`,
-    data
+  if (data instanceof FormData) {
+    const response = await api.post(
+      `/KelasGuru/${encodeURIComponent(id_kelas)}/Tugas`,
+      data,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return response.data;
+  }
+
+  const { file_tugas = [], ...payloadTeks } = data;
+
+  return simpanTugasService(
+    `/KelasGuru/${encodeURIComponent(id_kelas)}/Tugas`,
+    "post",
+    payloadTeks,
+    file_tugas
   );
-  return response.data;
 };
 
 const editTugas = async ({ id_tugas, data }) => {
-  const response = await api.put(`/Tugas/${id_tugas}`, data);
-  return response.data;
+  if (data instanceof FormData) {
+    const response = await api.put(
+      `/Tugas/${encodeURIComponent(id_tugas)}`,
+      data,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return response.data;
+  }
+
+  const { file_tugas = [], ...payloadTeks } = data;
+
+  return simpanTugasService(
+    `/Tugas/${encodeURIComponent(id_tugas)}`,
+    "put",
+    payloadTeks,
+    file_tugas
+  );
 };
 
 const hapusTugas = async (id_tugas) => {
-  const response = await api.delete(`/Tugas/${id_tugas}`);
+  const response = await api.delete(
+    `/Tugas/${encodeURIComponent(id_tugas)}`
+  );
   return response.data;
 };
 
@@ -44,7 +75,10 @@ const useTugasKelas = (id_kelas) => {
     mutationFn: buatTugas,
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: tugasKelasKeys.detail(variables.id_kelas),
+        queryKey: tugasKelasKeys.detail(variables?.id_kelas || id_kelas),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["semua-tugas-guru"],
       });
     },
   });
@@ -55,6 +89,9 @@ const useTugasKelas = (id_kelas) => {
       queryClient.invalidateQueries({
         queryKey: tugasKelasKeys.detail(id_kelas),
       });
+      queryClient.invalidateQueries({
+        queryKey: ["semua-tugas-guru"],
+      });
     },
   });
 
@@ -63,6 +100,9 @@ const useTugasKelas = (id_kelas) => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: tugasKelasKeys.detail(id_kelas),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["semua-tugas-guru"],
       });
     },
   });
@@ -86,4 +126,3 @@ const useTugasKelas = (id_kelas) => {
 };
 
 export default useTugasKelas;
-

@@ -38,7 +38,14 @@ export const useEditProfile = () => {
 
   return useMutation({
     mutationFn: async (data) => {
-      const response = await api.put("/Profile/EditProfile", data);
+      const isFormData = data instanceof FormData;
+      const response = await api.put(
+        "/Profile/EditProfile",
+        data,
+        isFormData
+          ? { headers: { "Content-Type": "multipart/form-data" } }
+          : undefined
+      );
       return response.data;
     },
 

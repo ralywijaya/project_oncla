@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import { FiX } from "react-icons/fi";
 
 import {
   useAmbilPenilaianTugas,
@@ -122,6 +123,13 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
     }
   };
 
+  // Link file jawaban murid dari Supabase Signed URL
+  const linkFileJawaban =
+    muridDipilih?.pengumpulan?.url_file ||
+    (muridDipilih?.pengumpulan?.alamat_file?.startsWith("http")
+      ? muridDipilih.pengumpulan.alamat_file
+      : "");
+
   // ==========================================
   // RENDER
   // ==========================================
@@ -136,7 +144,6 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* HEADER */}
-
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
@@ -150,17 +157,16 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Tutup modal"
             className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
           >
-            X
+            <FiX className="h-5 w-5" />
           </button>
         </div>
 
         {/* BODY */}
-
         <div className="max-h-[75vh] space-y-6 overflow-y-auto p-5">
           {/* RINGKASAN */}
-
           {!isLoading && !isError && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
@@ -193,10 +199,7 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
             </div>
           )}
 
-          {/* ================================= */}
           {/* FORM PENILAIAN MURID TERPILIH */}
-          {/* ================================= */}
-
           {muridDipilih && (
             <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-5">
               <div className="mb-4 flex items-center justify-between border-b border-blue-100 pb-3">
@@ -223,7 +226,6 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
               </div>
 
               {/* DESKRIPSI / JAWABAN MURID */}
-
               <div className="mb-4 rounded-lg border border-gray-200 bg-white p-4">
                 <p className="text-xs font-semibold uppercase text-gray-400">
                   Deskripsi / Jawaban Murid
@@ -234,15 +236,14 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
                 </p>
 
                 {/* FILE YANG DIKIRIM MURID */}
-
                 <div className="mt-4 border-t border-gray-100 pt-3">
                   <p className="text-xs font-semibold uppercase text-gray-400">
                     File Kiriman Murid
                   </p>
 
-                  {muridDipilih.pengumpulan?.alamat_file ? (
+                  {linkFileJawaban ? (
                     <a
-                      href={muridDipilih.pengumpulan.alamat_file}
+                      href={linkFileJawaban}
                       target="_blank"
                       rel="noreferrer"
                       className="mt-2 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100"
@@ -258,7 +259,6 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
               </div>
 
               {/* INPUT NILAI & UMPAN BALIK GURU */}
-
               <form onSubmit={handleSimpanNilai} className="space-y-4">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -318,7 +318,6 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
           )}
 
           {/* LOADING & ERROR */}
-
           {isLoading ? (
             <div className="py-10 text-center text-sm text-gray-500">
               Memuat data murid di kelas...
@@ -336,10 +335,7 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
             </div>
           ) : (
             <div className="space-y-6">
-              {/* ================================= */}
-              {/* 1. BAGIAN ATAS: SUDAH DINILAI */}
-              {/* ================================= */}
-
+              {/* 1. SUDAH DINILAI */}
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-green-800">
                   <span className="h-2.5 w-2.5 rounded-full bg-green-600" />
@@ -391,10 +387,7 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
                 )}
               </div>
 
-              {/* ================================= */}
-              {/* 2. BAGIAN TENGAH: SUDAH MENGUMPULKAN */}
-              {/* ================================= */}
-
+              {/* 2. SUDAH MENGUMPULKAN */}
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-blue-800">
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
@@ -435,10 +428,7 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
                 )}
               </div>
 
-              {/* ================================= */}
-              {/* 3. BAGIAN BAWAH: BELUM MENGUMPULKAN */}
-              {/* ================================= */}
-
+              {/* 3. BELUM MENGUMPULKAN */}
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-amber-800">
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
@@ -476,7 +466,6 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
         </div>
 
         {/* FOOTER */}
-
         <div className="flex justify-end border-t border-gray-100 px-5 py-4">
           <button
             type="button"

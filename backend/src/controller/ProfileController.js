@@ -1,7 +1,19 @@
 const prisma = require("../config/prisma.config");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { randomInt } = require("crypto");
 const sendEmail = require("../utils/sendEmail");
+const { hapusFileCloudinary } = require("./HapusFileCloudinary");
+
+// ==========================================
+// KONFIGURASI & PENYIMPANAN SEMENTARA OTP
+// ==========================================
+
+const COOLDOWN_KIRIM_OTP_MS = 60 * 1000; // 60 detik jeda kirim ulang OTP
+const MAKSIMAL_PERCOBAAN_OTP = 5; // Maksimal 5 kali salah input OTP
+
+// Menyimpan status rate-limit & percobaan salah berdasarkan email
+const catatanOtpMap = new Map();
 
 // ==========================================
 // HELPER
@@ -10,6 +22,10 @@ const sendEmail = require("../utils/sendEmail");
 const validasiFormatEmail = (email) => {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return regex.test(email);
+};
+
+const buatKodeOtp6Digit = () => {
+  return randomInt(100000, 1000000).toString();
 };
 
 // ==========================================
@@ -93,7 +109,6 @@ const EditProfile = async (req, res) => {
 
     const dataUpdate = {};
 
-    // Validasi nama
     if (nama !== undefined) {
       if (typeof nama !== "string" || !nama.trim()) {
         return res.status(400).json({
@@ -110,7 +125,6 @@ const EditProfile = async (req, res) => {
       dataUpdate.nama = nama.trim();
     }
 
-    // Validasi umur
     if (umur !== undefined) {
       if (umur === null || umur === "") {
         dataUpdate.umur = null;
@@ -127,7 +141,6 @@ const EditProfile = async (req, res) => {
       }
     }
 
-    // Validasi alamat
     if (alamat !== undefined) {
       if (alamat === null || alamat === "") {
         dataUpdate.alamat = null;
@@ -140,7 +153,6 @@ const EditProfile = async (req, res) => {
       }
     }
 
-    // Validasi nomor telepon
     if (nomor_telepon !== undefined) {
       if (nomor_telepon === null || nomor_telepon === "") {
         dataUpdate.nomor_telepon = null;
@@ -157,7 +169,6 @@ const EditProfile = async (req, res) => {
       }
     }
 
-    // Validasi URL foto profil
     if (foto_profil !== undefined) {
       if (typeof foto_profil !== "string" || !foto_profil.trim()) {
         return res.status(400).json({
@@ -185,6 +196,16 @@ const EditProfile = async (req, res) => {
       dataUpdate.foto_profil = foto_profil.trim();
     }
 
+    let fotoProfilLama = null;
+    if (dataUpdate.foto_profil !== undefined) {
+      const penggunaLama = await prisma.pengguna.findUnique({
+        where: { id_pengguna },
+        select: { foto_profil: true },
+      });
+
+      fotoProfilLama = penggunaLama?.foto_profil || null;
+    }
+
     const penggunaDiperbarui = await prisma.pengguna.update({
       where: {
         id_pengguna,
@@ -202,6 +223,14 @@ const EditProfile = async (req, res) => {
         dibuat_pada: true,
       },
     });
+
+    if (
+      fotoProfilLama &&
+      dataUpdate.foto_profil !== undefined &&
+      fotoProfilLama !== dataUpdate.foto_profil
+    ) {
+      await hapusFileCloudinary(fotoProfilLama);
+    }
 
     return res.status(200).json({
       status: "success",
@@ -263,7 +292,6 @@ const GantiEmail = async (req, res) => {
       });
     }
 
-    // Pastikan email lama cocok dengan akun yang sedang login
     if (pengguna.email.toLowerCase() !== email_lama.trim().toLowerCase()) {
       return res.status(400).json({
         message: "Email saat ini tidak sesuai dengan akun Anda.",
@@ -283,7 +311,6 @@ const GantiEmail = async (req, res) => {
       });
     }
 
-    // Verifikasi password
     const passwordCocok = await bcrypt.compare(password, pengguna.password);
 
     if (!passwordCocok) {
@@ -292,7 +319,6 @@ const GantiEmail = async (req, res) => {
       });
     }
 
-    // Cek apakah email baru sudah digunakan pengguna lain
     const cekEmailTerpakai = await prisma.pengguna.findUnique({
       where: {
         email: email_baru.trim().toLowerCase(),
@@ -430,7 +456,7 @@ const GantiPassword = async (req, res) => {
 };
 
 // ==========================================
-// 5. LUPA PASSWORD (KIRIM EMAIL RESET)
+// 5. LUPA PASSWORD TAHAP 1: KIRIM KODE OTP KE EMAIL GOOGLE
 // ==========================================
 
 const LupaPassword = async (req, res) => {
@@ -443,15 +469,31 @@ const LupaPassword = async (req, res) => {
       });
     }
 
-    if (!validasiFormatEmail(email.trim())) {
+    const emailBersih = email.trim().toLowerCase();
+
+    if (!validasiFormatEmail(emailBersih)) {
       return res.status(400).json({
         message: "Format email tidak valid.",
       });
     }
 
+    // Cek jeda pengiriman ulang OTP agar tidak spam email
+    const catatanSebelumnya = catatanOtpMap.get(emailBersih);
+    if (catatanSebelumnya) {
+      const selisihWaktu = Date.now() - catatanSebelumnya.terkirimPada;
+      if (selisihWaktu < COOLDOWN_KIRIM_OTP_MS) {
+        const sisaDetik = Math.ceil(
+          (COOLDOWN_KIRIM_OTP_MS - selisihWaktu) / 1000
+        );
+        return res.status(429).json({
+          message: `Tunggu ${sisaDetik} detik sebelum meminta kode OTP baru.`,
+        });
+      }
+    }
+
     const pengguna = await prisma.pengguna.findUnique({
       where: {
-        email: email.trim().toLowerCase(),
+        email: emailBersih,
       },
     });
 
@@ -461,66 +503,192 @@ const LupaPassword = async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
+    if (!pengguna.password) {
+      return res.status(400).json({
+        message:
+          "Akun ini terdaftar menggunakan Google Login dan tidak menggunakan password.",
+      });
+    }
+
+    // Buat 6 digit kode OTP & hash untuk disimpan aman di dalam JWT
+    const kodeOtp = buatKodeOtp6Digit();
+    const otpHash = await bcrypt.hash(kodeOtp, 10);
+
+    const otpToken = jwt.sign(
       {
         id_pengguna: pengguna.id_pengguna,
-        tipe: "reset_password",
+        email: pengguna.email,
+        otp_hash: otpHash,
+        tipe: "otp_reset_password",
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "15m",
+        expiresIn: "5m",
       }
     );
 
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-    const linkReset = `${frontendUrl}/reset-password-konfirmasi?token=${token}`;
-
+    // Kirim kode OTP ke email melalui Google SMTP
     await sendEmail({
       to: pengguna.email,
-      subject: "Reset Password Akun",
+      subject: "Kode OTP Reset Password Akun",
       html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
-          <h2 style="color: #1d4ed8;">Permintaan Reset Password</h2>
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; color: #1f2937;">
+          <h2 style="color: #1d4ed8; margin-top: 0;">Kode Verifikasi Reset Password</h2>
           <p>Halo <strong>${pengguna.nama}</strong>,</p>
-          <p>Kami menerima permintaan untuk mengatur ulang password akun Anda. Klik tombol di bawah ini untuk membuat password baru (berlaku selama 15 menit):</p>
-          <p style="margin: 24px 0;">
-            <a href="${linkReset}" style="background-color: #1d4ed8; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 8px; font-weight: bold;">
-              Atur Ulang Password
-            </a>
-          </p>
-          <p>Atau salin kode token berikut jika diminta:</p>
-          <p style="background-color: #f3f4f6; padding: 10px; border-radius: 6px; word-break: break-all; font-size: 12px;">
-            ${token}
-          </p>
-          <p style="font-size: 12px; color: #6b7280;">Abaikan email ini jika Anda tidak merasa melakukan permintaan reset password.</p>
+          <p>Gunakan kode OTP berikut untuk mengatur ulang password akun Anda. Kode ini berlaku selama <strong>5 menit</strong>:</p>
+          <div style="margin: 24px 0; text-align: center;">
+            <span style="display: inline-block; background-color: #eff6ff; color: #1d4ed8; border: 1px dashed #93c5fd; font-size: 32px; font-weight: bold; letter-spacing: 8px; padding: 14px 24px; border-radius: 10px;">
+              ${kodeOtp}
+            </span>
+          </div>
+          <p style="font-size: 13px; color: #4b5563;">Jangan bagikan kode OTP ini kepada siapa pun, termasuk pihak yang mengaku sebagai admin.</p>
+          <p style="font-size: 12px; color: #9ca3af; margin-bottom: 0;">Abaikan email ini jika Anda tidak merasa meminta reset password.</p>
         </div>
       `,
     });
 
+    // Reset hitungan salah & catat waktu kirim OTP
+    catatanOtpMap.set(emailBersih, {
+      terkirimPada: Date.now(),
+      jumlahSalah: 0,
+      aktif: true,
+    });
+
     return res.status(200).json({
       status: "success",
-      message: "Tautan reset password berhasil dikirim. Silakan periksa email Anda.",
+      message: "Kode OTP 6 digit telah dikirim ke email Anda.",
+      otp_token: otpToken,
     });
   } catch (error) {
     console.error("Error LupaPassword:", error);
 
     return res.status(500).json({
-      message: "Gagal mengirim email reset password. Silakan coba kembali.",
+      message: "Gagal mengirim kode OTP ke email. Silakan coba kembali.",
     });
   }
 };
 
 // ==========================================
-// 6. SIMPAN PASSWORD BARU DARI TOKEN EMAIL
+// 6. LUPA PASSWORD TAHAP 2: VERIFIKASI KODE OTP
 // ==========================================
 
-const ResetPasswordDariToken = async (req, res) => {
+const VerifikasiOtpPassword = async (req, res) => {
   try {
-    const { token, password_baru } = req.body;
+    const { otp_token, kode_otp } = req.body;
 
-    if (!token || !password_baru) {
+    if (!otp_token || !kode_otp) {
       return res.status(400).json({
-        message: "Token dan password baru wajib diisi.",
+        message: "Token OTP dan kode OTP wajib diisi.",
+      });
+    }
+
+    const otpBersih = String(kode_otp).trim();
+
+    if (!/^\d{6}$/.test(otpBersih)) {
+      return res.status(400).json({
+        message: "Kode OTP harus terdiri dari 6 digit angka.",
+      });
+    }
+
+    let decoded;
+
+    try {
+      decoded = jwt.verify(otp_token, process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({
+        message:
+          "Kode OTP sudah kedaluwarsa atau tidak valid. Silakan minta kode baru.",
+      });
+    }
+
+    if (
+      decoded.tipe !== "otp_reset_password" ||
+      !decoded.id_pengguna ||
+      !decoded.email ||
+      !decoded.otp_hash
+    ) {
+      return res.status(401).json({
+        message: "Token verifikasi OTP tidak sah.",
+      });
+    }
+
+    const emailBersih = decoded.email.toLowerCase();
+    const catatan = catatanOtpMap.get(emailBersih);
+
+    if (catatan && !catatan.aktif) {
+      return res.status(429).json({
+        message:
+          "Kode OTP sudah tidak berlaku karena terlalu banyak percobaan salah. Silakan kirim ulang kode OTP.",
+      });
+    }
+
+    // Bandingkan input OTP dengan hash di dalam token
+    const otpCocok = await bcrypt.compare(otpBersih, decoded.otp_hash);
+
+    if (!otpCocok) {
+      const jumlahSalahBaru = (catatan?.jumlahSalah || 0) + 1;
+      const masihAktif = jumlahSalahBaru < MAKSIMAL_PERCOBAAN_OTP;
+
+      catatanOtpMap.set(emailBersih, {
+        terkirimPada: catatan?.terkirimPada || Date.now(),
+        jumlahSalah: jumlahSalahBaru,
+        aktif: masihAktif,
+      });
+
+      if (!masihAktif) {
+        return res.status(429).json({
+          message:
+            "Terlalu banyak percobaan salah (5x). Silakan minta kode OTP baru.",
+        });
+      }
+
+      const sisaPercobaan = MAKSIMAL_PERCOBAAN_OTP - jumlahSalahBaru;
+
+      return res.status(400).json({
+        message: `Kode OTP salah. Sisa percobaan: ${sisaPercobaan} kali.`,
+      });
+    }
+
+    // Hapus catatan rate-limit karena OTP sudah terverifikasi
+    catatanOtpMap.delete(emailBersih);
+
+    // Terbitkan reset_token untuk tahap akhir ubah password
+    const resetToken = jwt.sign(
+      {
+        id_pengguna: decoded.id_pengguna,
+        tipe: "verified_reset_password",
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
+
+    return res.status(200).json({
+      status: "success",
+      message: "Kode OTP berhasil diverifikasi. Silakan buat password baru.",
+      reset_token: resetToken,
+    });
+  } catch (error) {
+    console.error("Error VerifikasiOtpPassword:", error);
+
+    return res.status(500).json({
+      message: "Terjadi kesalahan saat memverifikasi kode OTP.",
+    });
+  }
+};
+
+// ==========================================
+// 7. LUPA PASSWORD TAHAP 3: SIMPAN PASSWORD BARU
+// ==========================================
+
+const ResetPasswordBaru = async (req, res) => {
+  try {
+    const { reset_token, password_baru, konfirmasi_password } = req.body;
+
+    if (!reset_token || !password_baru) {
+      return res.status(400).json({
+        message: "Token reset dan password baru wajib diisi.",
       });
     }
 
@@ -530,20 +698,59 @@ const ResetPasswordDariToken = async (req, res) => {
       });
     }
 
-    let decoded;
-
-    try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET);
-    } catch {
-      return res.status(401).json({
-        message: "Token tidak valid atau sudah kedaluwarsa. Silakan ajukan ulang.",
+    if (
+      konfirmasi_password !== undefined &&
+      password_baru !== konfirmasi_password
+    ) {
+      return res.status(400).json({
+        message: "Konfirmasi password tidak cocok dengan password baru.",
       });
     }
 
-    if (decoded.tipe !== "reset_password" || !decoded.id_pengguna) {
+    let decoded;
+
+    try {
+      decoded = jwt.verify(reset_token, process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({
+        message:
+          "Sesi reset password telah kedaluwarsa. Silakan ulangi proses lupa password.",
+      });
+    }
+
+    if (decoded.tipe !== "verified_reset_password" || !decoded.id_pengguna) {
       return res.status(401).json({
         message: "Token reset password tidak sah.",
       });
+    }
+
+    const pengguna = await prisma.pengguna.findUnique({
+      where: {
+        id_pengguna: decoded.id_pengguna,
+      },
+      select: {
+        id_pengguna: true,
+        password: true,
+      },
+    });
+
+    if (!pengguna) {
+      return res.status(404).json({
+        message: "Akun pengguna tidak ditemukan.",
+      });
+    }
+
+    if (pengguna.password) {
+      const samaPasswordLama = await bcrypt.compare(
+        password_baru,
+        pengguna.password
+      );
+
+      if (samaPasswordLama) {
+        return res.status(400).json({
+          message: "Password baru tidak boleh sama dengan password sebelumnya.",
+        });
+      }
     }
 
     const hashPasswordBaru = await bcrypt.hash(password_baru, 10);
@@ -562,7 +769,7 @@ const ResetPasswordDariToken = async (req, res) => {
       message: "Password berhasil diatur ulang. Silakan login dengan password baru.",
     });
   } catch (error) {
-    console.error("Error ResetPasswordDariToken:", error);
+    console.error("Error ResetPasswordBaru:", error);
 
     return res.status(500).json({
       message: "Terjadi kesalahan saat mengatur ulang password.",
@@ -576,5 +783,6 @@ module.exports = {
   GantiEmail,
   GantiPassword,
   LupaPassword,
-  ResetPasswordDariToken,
+  VerifikasiOtpPassword,
+  ResetPasswordBaru,
 };

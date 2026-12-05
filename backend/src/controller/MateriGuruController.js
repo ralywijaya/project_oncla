@@ -1,6 +1,7 @@
 const { randomUUID } = require("crypto");
 const prisma = require("../config/prisma.config");
 const cloudinary = require("../config/Cloudinary.config");
+const { hapusFileCloudinary } = require("./HapusFileCloudinary");
 
 // ==========================================
 // KONFIGURASI
@@ -378,6 +379,7 @@ const EditMateri = async (req, res) => {
     }
 
     const dataUpdate = {};
+    let fileLamaUntukDihapus = null;
 
     if (judul !== undefined) {
       dataUpdate.judul = judul.trim();
@@ -392,10 +394,21 @@ const EditMateri = async (req, res) => {
       const dataFileBaru = await verifikasiFileCloudinary(file_materi);
       dataUpdate.alamat_file = dataFileBaru.alamat_file;
       dataUpdate.jenis_file = dataFileBaru.jenis_file;
+
+      if (
+        materiLama.alamat_file &&
+        materiLama.alamat_file !== dataFileBaru.alamat_file
+      ) {
+        fileLamaUntukDihapus = materiLama.alamat_file;
+      }
     } else if (hapus_file === true) {
       // Jika guru menghapus lampiran lama tanpa mengganti file baru
       dataUpdate.alamat_file = null;
       dataUpdate.jenis_file = null;
+
+      if (materiLama.alamat_file) {
+        fileLamaUntukDihapus = materiLama.alamat_file;
+      }
     }
 
     const materiDiperbarui = await prisma.materi.update({
@@ -404,6 +417,11 @@ const EditMateri = async (req, res) => {
       },
       data: dataUpdate,
     });
+
+    // Hapus file lama di Cloudinary setelah DB berhasil diperbarui
+    if (fileLamaUntukDihapus) {
+      await hapusFileCloudinary(fileLamaUntukDihapus);
+    }
 
     return res.status(200).json({
       status: "success",
@@ -470,6 +488,8 @@ const HapusMateri = async (req, res) => {
       });
     }
 
+    let materiDihapus = false;
+
     await prisma.$transaction(async (tx) => {
       // 1. Hapus relasi sasaran_materi untuk kelas ini terlebih dahulu
       await tx.sasaran_materi.deleteMany({
@@ -493,8 +513,15 @@ const HapusMateri = async (req, res) => {
             id_materi,
           },
         });
+
+        materiDihapus = true;
       }
     });
+
+    // Hapus file materi di Cloudinary jika materi induk ikut terhapus
+    if (materiDihapus && materi.alamat_file) {
+      await hapusFileCloudinary(materi.alamat_file);
+    }
 
     return res.status(200).json({
       status: "success",

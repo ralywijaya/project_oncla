@@ -130,7 +130,7 @@ function MenuGuru() {
       title: "Buat Materi",
       description: "Buat materi pembelajaran baru",
       icon: FiBookOpen,
-      to: "/guru/materi",
+      to: "/DashBoardGuru/KelasGuru",
     },
     {
       id: 2,
@@ -148,7 +148,7 @@ function MenuGuru() {
       title: "Buat Tugas",
       description: "Buat tugas untuk murid",
       icon: FiFileText,
-      to: "/guru/tugas",
+      to: "/DashBoardGuru/KelasGuru",
     },
   ];
 

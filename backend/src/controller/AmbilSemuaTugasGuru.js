@@ -176,15 +176,19 @@ const AmbilSemuaTugasGuru = async (req, res) => {
         }
       });
 
+      const daftarKelas = Array.from(mapKelas.values());
+
       return {
         id_tugas: item.id_tugas,
+        id_kelas: daftarKelas[0]?.id_kelas || null,
+        daftar_id_kelas: daftarKelas.map((kelas) => kelas.id_kelas),
         judul: item.judul,
         deskripsi: item.deskripsi,
         jenis_tugas: item.jenis_tugas,
         tenggat_waktu: item.tenggat_waktu,
         status: item.status || "DRAF",
         dibuat_pada: item.dibuat_pada,
-        daftar_kelas: Array.from(mapKelas.values()),
+        daftar_kelas: daftarKelas,
         daftar_siswa_khusus: Array.from(mapSiswa.values()),
         file_tugas: item.file_tugas || [],
         link_kuis: item.link_kuis || null,

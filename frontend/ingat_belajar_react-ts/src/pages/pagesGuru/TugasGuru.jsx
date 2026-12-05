@@ -85,15 +85,15 @@ const SemuaTugasGuru = () => {
   // NAVIGASI AMAN KE HALAMAN KELOLA TUGAS
   // ==========================================
 
-  const handleKelolaTugas = (id_tugas) => {
+  const handleKelolaTugas = (item) => {
     setActionError("");
 
-    if (typeof id_tugas !== "string" || !id_tugas.trim()) {
-      setActionError("ID tugas tidak valid. Silakan muat ulang halaman.");
-      return;
-    }
+    // if (typeof id_Kelas !== "string" || !id_Kelas.trim()) {
+    //   setActionError("ID Kelas tidak valid. Silakan muat ulang halaman.");
+    //   return;
+    // }
 
-    navigate(`/DashboardGuru/Tugas/${encodeURIComponent(id_tugas.trim())}`);
+    navigate(`/DashboardGuru/MenuKelas/${item.id_kelas}/PageTugasKelas`);
   };
 
   // ==========================================
@@ -269,7 +269,7 @@ const SemuaTugasGuru = () => {
                 <div className="mt-4 grid grid-cols-2 gap-2 border-t border-gray-100 pt-4">
                   <button
                     type="button"
-                    onClick={() => handleKelolaTugas(item.id_tugas)}
+                    onClick={() => handleKelolaTugas(item)}
                     className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800"
                   >
                     Kelola
@@ -305,7 +305,7 @@ const SemuaTugasGuru = () => {
                 onClick={() => setDetail(null)}
                 className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
               >
-                âœ•
+               X
               </button>
             </div>
 
@@ -332,7 +332,7 @@ const SemuaTugasGuru = () => {
 
             <h4 className="mt-3 font-semibold text-gray-900">{detail.judul}</h4>
             <p className="mt-1 text-xs text-gray-400">
-              Dibuat: {formatTanggal(detail.dibuat_pada)} â€¢ Tenggat:{" "}
+              Dibuat: {formatTanggal(detail.dibuat_pada)}  Tenggat:{" "}
               {formatTanggal(detail.tenggat_waktu)}
             </p>
 

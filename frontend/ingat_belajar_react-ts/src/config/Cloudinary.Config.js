@@ -25,11 +25,11 @@ export const uploadFileCloudinary = async (file) => {
   formData.append("signature", signature);
   formData.append("upload_preset", upload_preset);
 
-  console.log("CLOUD NAME:", cloud_name);
-console.log("API KEY:", api_key);
-console.log("TIMESTAMP:", timestamp);
-console.log("UPLOAD PRESET:", upload_preset);
-console.log("SIGNATURE:", signature);
+//   console.log("CLOUD NAME:", cloud_name);
+// console.log("API KEY:", api_key);
+// console.log("TIMESTAMP:", timestamp);
+// console.log("UPLOAD PRESET:", upload_preset);
+// console.log("SIGNATURE:", signature);
   // 3. Upload ke Cloudinary
   const response = await axios.post(
     `https://api.cloudinary.com/v1_1/${cloud_name}/auto/upload`,

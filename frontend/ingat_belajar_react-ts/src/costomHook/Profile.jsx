@@ -77,7 +77,7 @@ export const useGantiPassword = () => {
 };
 
 // ==========================================
-// 5. LUPA PASSWORD (KIRIM EMAIL)
+// 5. LUPA PASSWORD (KIRIM KODE OTP KE EMAIL)
 // ==========================================
 
 export const useLupaPassword = () => {
@@ -90,7 +90,20 @@ export const useLupaPassword = () => {
 };
 
 // ==========================================
-// 6. RESET PASSWORD DARI TOKEN EMAIL
+// 6. VERIFIKASI KODE OTP LUPA PASSWORD
+// ==========================================
+
+export const useVerifikasiOtp = () => {
+  return useMutation({
+    mutationFn: async (data) => {
+      const response = await api.post("/Profile/VerifikasiOtp", data);
+      return response.data;
+    },
+  });
+};
+
+// ==========================================
+// 7. RESET PASSWORD DARI TOKEN OTP
 // ==========================================
 
 export const useResetPasswordToken = () => {

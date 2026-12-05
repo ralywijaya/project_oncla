@@ -545,7 +545,7 @@ function SemuaTugasMurid() {
                 onClick={() => setTugasDetail(null)}
                 className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
               >
-                âœ•
+                X
               </button>
             </div>
 

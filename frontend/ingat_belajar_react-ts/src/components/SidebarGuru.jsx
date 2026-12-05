@@ -1,29 +1,58 @@
-
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
-import { Link } from "react-router-dom";
-import { FiBookOpen, FiGrid, FiUsers, FiFileText, FiUser, FiMenu } from "react-icons/fi";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import {
+  FiBookOpen,
+  FiFileText,
+  FiGrid,
+  FiLifeBuoy,
+  FiMenu,
+  FiPlayCircle,
+  FiUser,
+  FiUsers,
+  FiX,
+} from "react-icons/fi";
+import OnclaLogo from "./OnclaLogo";
+
+// ==========================================
+// MENU NAVIGASI GURU
+// ==========================================
+
+const MENU_GURU = [
+  { name: "Dashboard", icon: FiGrid, path: "/DashboardGuru/MenuGuru" },
+  { name: "Kelas", icon: FiUsers, path: "/DashboardGuru/KelasGuru" },
+  { name: "Tugas", icon: FiFileText, path: "/DashboardGuru/SemuaTugasGuru" },
+  { name: "Materi", icon: FiBookOpen, path: "/DashboardGuru/SemuaMateriGuru" },
+  { name: "Profile", icon: FiUser, path: "/DashboardGuru/ProfileGuru" },
+  { name: "Tutorial", icon: FiPlayCircle, path: "/DashboardGuru/TutorialGuru" },
+  { name: "Bantuan", icon: FiLifeBuoy, path: "/DashboardGuru/PusatBantuan" },
+];
+
+// ==========================================
+// COMPONENT
+// ==========================================
+
 function SidebarGuru() {
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
-  const menu = [
-    { name: "Dashboard", icon: FiGrid,Link:"/DashboardGuru/MenuGuru" },
-    { name: "Kelas", icon: FiUsers,Link:"/DashboardGuru/KelasGuru" },
-    { name: "Tugas", icon: FiFileText,Link:"/DashboardGuru/SemuaTugasGuru" },
-    { name: "Materi", icon: FiBookOpen,Link:"/DashboardGuru/SemuaMateriGuru"},
-    { name: "Profile", icon: FiUser,Link:"/DashboardGuru/ProfileGuru" },
-  ];
+  const isMenuActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <>
-      {/* Tombol buka sidebar mobile */}
+      {/* Tombol buka/tutup sidebar mobile */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
         type="button"
-        className="fixed top-3 left-3 z-50 p-2 rounded-lg 
-        bg-gray-100 sm:hidden"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label={isOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+        aria-expanded={isOpen}
+        className="fixed top-3 left-3 z-50 rounded-lg border border-gray-200 bg-white p-2 text-gray-700 shadow-sm hover:bg-gray-100 sm:hidden"
       >
-        <FiMenu aria-hidden="true" className="h-5 w-5" />
+        {isOpen ? (
+          <FiX aria-hidden="true" className="h-5 w-5" />
+        ) : (
+          <FiMenu aria-hidden="true" className="h-5 w-5" />
+        )}
       </button>
 
       {/* Overlay mobile */}
@@ -36,45 +65,61 @@ function SidebarGuru() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-40 w-64 h-screen
-        transition-transform duration-300
-        ${isOpen ? "translate-x-0" : "-translate-x-full"}
-        sm:translate-x-0`}
+        className={`fixed top-0 left-0 z-40 h-screen w-64 transition-transform duration-300 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        } sm:translate-x-0`}
       >
-        <div className="h-full px-3 py-4 overflow-y-auto
-          bg-white border-r border-gray-200">
+        <div className="h-full overflow-y-auto border-r border-gray-200 bg-white px-3 py-4">
+          {/* Brand Logo & Nama */}
+          <div className="mb-5 border-b border-gray-100 px-2 pb-4">
+            <Link
+              to="/DashboardGuru/MenuGuru"
+              onClick={() => setIsOpen(false)}
+              className="inline-flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <OnclaLogo className="h-9 w-10" />
 
-          <h2 className="px-2 mb-6 text-xl font-bold">
-            Dashboard
-          </h2>
+              <div className="flex flex-col">
+                <span className="text-2xl font-bold leading-none tracking-[-0.03em] text-[#23284A]">
+                  oncla
+                </span>
+                <span className="mt-1 text-[11px] font-medium text-gray-500">
+                  Panel Guru
+                </span>
+              </div>
+            </Link>
+          </div>
 
-          <ul className="space-y-2 font-medium">
-            {menu.map((item) => (
-              <li key={item.name}>
-           <Link
-  to={item.Link}
-  onClick={() => setIsOpen(false)}
-  className="flex items-center gap-3 px-3 py-2
-  rounded-lg text-gray-700
-  hover:bg-gray-100 hover:text-blue-600"
->
-  <item.icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+          <ul className="space-y-1.5 font-medium">
+            {MENU_GURU.map((item) => {
+              const Icon = item.icon;
+              const active = isMenuActive(item.path);
 
-  <span className="flex-1">
-    {item.name}
-  </span>
-</Link>
-              </li>
-            ))}
+              return (
+                <li key={item.name}>
+                  <Link
+                    to={item.path}
+                    onClick={() => setIsOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 transition ${
+                      active
+                        ? "bg-blue-50 text-blue-600"
+                        : "text-gray-700 hover:bg-gray-100 hover:text-blue-600"
+                    }`}
+                  >
+                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+                    <span className="flex-1">{item.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </aside>
 
       {/* Content */}
-      <main className="p-4 sm:ml-64">
-      
-      <Outlet/>
-        
+      <main className="p-4 pt-16 sm:ml-64 sm:pt-4">
+        <Outlet />
       </main>
     </>
   );

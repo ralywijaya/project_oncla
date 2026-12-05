@@ -8,14 +8,15 @@ const {
   EditProfile,
   GantiEmail,
   GantiPassword,
-  LupaPassword,
-  ResetPasswordDariToken,
+  LupaPassword,VerifikasiOtpPassword,
+  ResetPasswordBaru,
 } = require("../controller/ProfileController");
 
 // Route Publik (tanpa login untuk lupa password)
 router.post("/LupaPassword", LupaPassword);
-router.post("/ResetPassword", ResetPasswordDariToken);
 
+router.post("/VerifikasiOtp", VerifikasiOtpPassword);
+router.post("/ResetPassword", ResetPasswordBaru);
 // Route Terproteksi (wajib login / middleware JWT)
 router.get("/", middleware, AmbilProfile);
 router.put("/EditProfile", middleware, EditProfile);
@@ -23,3 +24,6 @@ router.put("/GantiEmail", middleware, GantiEmail);
 router.put("/GantiPassword", middleware, GantiPassword);
 
 module.exports = router;
+
+
+

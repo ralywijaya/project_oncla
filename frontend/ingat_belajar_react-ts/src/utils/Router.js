@@ -19,8 +19,8 @@ import LupaPassword from "../pages/LupaPassword.jsx";
 import HalamanDetailPengguna from "../components/DetailPenggunaComponent.jsx";
 import SemuaMateriGuru from "../pages/pagesGuru/MateriGuru.jsx";
 import SemuaTugasGuru from "../pages/pagesGuru/TugasGuru.jsx";
-
-
+import TutorialTugasMateriGuru from "../components/TutorialGuru.jsx";
+import PusatBantuan from "../components/PusatBantuan.jsx";
 
 import MenuMurid from "../pages/PageMurid/MenuMurid.jsx";
 import SemuaTugasMurid from "../pages/PageMurid/SemuaTugasMurid.jsx";
@@ -30,7 +30,7 @@ import MenuKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/MenuKelas.jsx"
 import TugasKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/PageKelasMuridTugas.jsx";
 import MateriKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/PageKelasMuridMateri.jsx";
 import MuridKelasMurid from "../pages/PageMurid/PageInfoKelasMurid/PageDataMurid.jsx";
-
+import TutorialMurid from "../components/TutorialMurid.jsx";
 import SidebarMurid from "../components/SidebarMurid.jsx";
 
 import KelasMurid from "../pages/PageMurid/KelasMurid.jsx";
@@ -47,6 +47,17 @@ export const Router = createBrowserRouter([
         path: "ProfileGuru",
       Component: ProfileGuru,
       },
+            {
+    path: "TutorialGuru",
+    Component: TutorialTugasMateriGuru,
+  },
+      
+            {
+    path: "PusatBantuan",
+    Component: PusatBantuan,
+  },
+      
+           
       {
         path: "MenuGuru",
         Component: MenuGuru,
@@ -75,6 +86,7 @@ export const Router = createBrowserRouter([
         path: "PageDaftarMurid",
         Component: PageDaftarMurid,
       },
+  
         {
    
         path: "PageTugasKelas",
@@ -122,6 +134,16 @@ export const Router = createBrowserRouter([
         path: "TugasMurid",
         Component: SemuaTugasMurid,
       },
+       {
+   
+        path: "TutorialMurid",
+        Component: TutorialMurid,
+      },
+        
+            {
+    path: "PusatBantuan",
+    Component: PusatBantuan,
+  },
      {
    
         path: "DetailPenggunaHalamanMurid/:id_pengguna",
@@ -148,6 +170,7 @@ export const Router = createBrowserRouter([
         path: "PageMateriKelas",
         Component: MateriKelasMurid,
       },
+       
 
     ]
 ,
@@ -195,14 +218,11 @@ export const Router = createBrowserRouter([
     path: "/LupaPassword",
     Component: LupaPassword,
   },
-  // {
-  //   path: "/Menu",
-  //   Component: Masuk,
-  // },
-  // {
-  //   path: "/Register",
-  //   Component: Register,
-  // },
+  
+  {
+    path: "Panduan",
+    Component: TutorialTugasMateriGuru,
+  },
   // {
   //   path: "/LupaPassword",
   //   Component: LupaPassword,

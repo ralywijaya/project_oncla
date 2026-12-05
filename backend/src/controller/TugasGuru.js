@@ -1,6 +1,7 @@
 const { randomUUID } = require("crypto");
 const prisma = require("../config/prisma.config");
 const cloudinary = require("../config/Cloudinary.config");
+const { hapusBanyakFileCloudinary } = require("./HapusFileCloudinary");
 
 // ==========================================
 // KONFIGURASI
@@ -501,6 +502,14 @@ const EditTugas = async (req, res) => {
         ? await verifikasiFile(daftarFileBaru)
         : [];
 
+    // Simpan daftar URL file lama yang akan dihapus dari Cloudinary setelah DB berhasil diupdate
+    const urlFileDihapus =
+      idFileHapus.length > 0
+        ? tugasLama.file_tugas
+            .filter((file) => idFileHapus.includes(file.id_file))
+            .map((file) => file.alamat_file)
+        : [];
+
     const dataUpdate = {};
     if (judul !== undefined) dataUpdate.judul = judul.trim();
     if (deskripsi !== undefined) dataUpdate.deskripsi = deskripsi.trim();
@@ -563,6 +572,11 @@ const EditTugas = async (req, res) => {
         include: includeTugas,
       });
     });
+
+    // Hapus file lama dari Cloudinary setelah transaksi DB sukses
+    if (urlFileDihapus.length > 0) {
+      await hapusBanyakFileCloudinary(urlFileDihapus);
+    }
 
     return res.status(200).json({
       message: "Tugas berhasil diperbarui.",
@@ -665,6 +679,7 @@ const HapusTugas = async (req, res) => {
       },
       include: {
         sasaran_tugas: true,
+        file_tugas: true,
         _count: {
           select: {
             pengumpulan_tugas: true,
@@ -709,6 +724,8 @@ const HapusTugas = async (req, res) => {
       });
     }
 
+    let tugasIndukDihapus = false;
+
     await prisma.$transaction(async (tx) => {
       // 1. Hapus sasaran tugas khusus untuk kelas ini
       await tx.sasaran_tugas.delete({
@@ -735,8 +752,17 @@ const HapusTugas = async (req, res) => {
         await tx.tugas.delete({
           where: { id_tugas },
         });
+
+        tugasIndukDihapus = true;
       }
     });
+
+    // Hapus file lampiran tugas di Cloudinary jika tugas induk ikut terhapus
+    if (tugasIndukDihapus && tugas.file_tugas.length > 0) {
+      await hapusBanyakFileCloudinary(
+        tugas.file_tugas.map((file) => file.alamat_file)
+      );
+    }
 
     return res.status(200).json({
       message: "Tugas berhasil dihapus dari kelas ini.",
@@ -994,10 +1020,6 @@ const SimpanPenilaian = async (req, res) => {
     });
   }
 };
-
-// ==========================================
-// 7. AMBIL CHAT TUGAS PER KELAS
-// ==========================================
 
 // ==========================================
 // HELPER FORMAT & PARSE PESAN REPLY

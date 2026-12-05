@@ -6,6 +6,7 @@ const {
   cekKeanggotaanKelas,
   errorServer,
 } = require("./ValidasiMurid");
+const { hapusBanyakFileCloudinary } = require("../HapusFileCloudinary");
 
 // =====================================================
 // 1. AMBIL TUGAS BERDASARKAN SATU KELAS
@@ -455,6 +456,16 @@ const HapusPengumpulanTugasMurid = async (req, res) => {
       },
     });
 
+    // Hapus file lampiran murid di Cloudinary setelah data di DB dihapus
+    if (pengumpulan.alamat_file) {
+      const daftarUrl = pengumpulan.alamat_file
+        .split("|")
+        .map((url) => url.trim())
+        .filter(Boolean);
+
+      await hapusBanyakFileCloudinary(daftarUrl);
+    }
+
     return res.status(200).json({
       status: "success",
       message: "Pengumpulan tugas berhasil dihapus.",
@@ -525,7 +536,7 @@ const AmbilPesanTugasGrup = async (req, res) => {
           text = parsed.text;
           replyData = parsed.replyTo; // { id_pesan, pengirim, text }
         }
-      } catch  {
+      } catch {
         // Fallback jika parsing gagal, anggap sebagai teks biasa
         text = pesan.isi_pesan;
       }
@@ -600,7 +611,7 @@ const KirimPesanTugas = async (req, res) => {
           id_pengumpulan: randomUUID(),
           id_tugas,
           id_siswa: id_pengguna,
-          status: "BELUM_KUMPUL", 
+          status: "BELUM_KUMPUL",
           jawaban_teks: null,
           alamat_file: null,
           dikumpulkan_pada: null, // Kosongkan karena belum disubmit
@@ -666,6 +677,7 @@ const KirimPesanTugas = async (req, res) => {
     );
   }
 };
+
 // =====================================================
 // 7. HAPUS PESAN CHAT TUGAS OLEH PENGIRIM
 // =====================================================

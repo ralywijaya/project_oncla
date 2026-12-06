@@ -26,12 +26,11 @@
 
 
 
-import { GoogleOAuthProvider } from "@react-oauth/google";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Provider } from "react-redux";
-import StoreRedux from "../src/setupRedux/storeRedux/StoreRedux";
+
 import queryClient from "../src/config/QueryClient";
 import { Router } from "../src/utils/Router";
 // import Masuk from './Masuk/Masuk.jsx'
@@ -43,15 +42,13 @@ const element = document.getElementById("root");
 const root = createRoot(element);
 
 root.render(
-  <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-    <Provider store={StoreRedux}>
+ 
       <QueryClientProvider client={queryClient}>
           <StrictMode>
         <RouterProvider router={Router} />
       </StrictMode>
       </QueryClientProvider>
     
-    </Provider>
-  </GoogleOAuthProvider>
+ 
 );
 

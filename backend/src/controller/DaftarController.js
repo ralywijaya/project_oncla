@@ -1,30 +1,17 @@
-const prisma = require("../config/prisma.config");
-const bcrypt = require("bcrypt");
 
-// ==========================================
-// 1. AMBIL SEMUA PENGGUNA
-// ==========================================
+const prisma = require('../config/prisma.config');
+const bcrypt = require('bcrypt');
+
 const getAllPengguna = async (req, res) => {
   try {
-    const pengguna = await prisma.pengguna.findMany({
-      select: {
-        id_pengguna: true,
-        nama: true,
-        email: true,
-        foto_profil: true,
-        peran: true,
-        umur: true,
-        nomor_telepon: true,
-        alamat: true,
-        dibuat_pada: true,
-      },
-    });
+    const pengguna = await prisma.pengguna.findMany();
 
     return res.status(200).json({
       success: true,
-      message: "Berhasil mengambil data pengguna",
+      message: 'Berhasil mengambil data pengguna',
       data: pengguna,
     });
+
   } catch (error) {
     console.error("Error mengambil pengguna:", error);
 
@@ -35,39 +22,35 @@ const getAllPengguna = async (req, res) => {
   }
 };
 
-// ==========================================
-// 2. TAMBAH USER / REGISTER
-// ==========================================
 const tambahUser = async (req, res) => {
   try {
-    const { email, password, peran, nama } = req.body;
+    const { email, password, peran,nama } = req.body;
 
-    // 1. Validasi input kosong
-    if (!nama || !email || !password || !peran) {
+    // Validasi input kosong
+    if (!nama||!email || !password || !peran) {
       return res.status(400).json({
         success: false,
-        message: "Nama, email, password, dan peran wajib diisi",
+        message: "Email, password, dan peran wajib diisi",
       });
     }
 
-    // 2. Validasi input hanya spasi
-    if (!email.trim() || !password.trim() || !nama.trim()) {
+    // Validasi input hanya spasi
+    if (!email.trim() || !password.trim()||!nama.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Nama, email, dan password tidak boleh kosong",
+        message: "Email dan password tidak boleh kosong",
       });
     }
 
-    // 3. Validasi format email & rapikan ke huruf kecil
-    const emailBersih = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih)) {
+    // Validasi format email
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({
         success: false,
         message: "Format email tidak valid",
       });
     }
 
-    // 4. Validasi huruf besar pada password
+    // Validasi huruf besar
     if (!/[A-Z]/.test(password)) {
       return res.status(400).json({
         success: false,
@@ -75,7 +58,7 @@ const tambahUser = async (req, res) => {
       });
     }
 
-    // 5. Validasi angka pada password
+    // Validasi angka
     if (!/[0-9]/.test(password)) {
       return res.status(400).json({
         success: false,
@@ -83,7 +66,7 @@ const tambahUser = async (req, res) => {
       });
     }
 
-    // 6. Validasi role
+    // Validasi role
     if (!["GURU", "MURID"].includes(peran)) {
       return res.status(400).json({
         success: false,
@@ -91,23 +74,17 @@ const tambahUser = async (req, res) => {
       });
     }
 
-    // 7. Hash password
+    // Hash password
     const hash = await bcrypt.hash(password, 10);
 
-    // 8. Simpan pengguna ke Supabase PostgreSQL (tanpa mengembalikan password)
+    // Simpan pengguna
     const postUser = await prisma.pengguna.create({
       data: {
-        nama: nama.trim(),
-        email: emailBersih,
-        peran: peran,
+        nama:nama,
+        email: email,
+        peran:peran,
         password: hash,
-      },
-      select: {
-        id_pengguna: true,
-        nama: true,
-        email: true,
-        peran: true,
-        dibuat_pada: true,
+
       },
     });
 
@@ -116,6 +93,7 @@ const tambahUser = async (req, res) => {
       message: "Pendaftaran berhasil",
       data: postUser,
     });
+
   } catch (error) {
     console.error("Error tambah pengguna:", error);
 

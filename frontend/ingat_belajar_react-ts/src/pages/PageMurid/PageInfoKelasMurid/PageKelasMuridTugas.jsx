@@ -6,7 +6,6 @@ import {
 } from "../../../costomHook/CostomhookMurid/KelasMuridTugas";
 import { uploadFileCloudinary } from "../../../config/Cloudinary.Config";
 import ResourceLink from "../../../components/ResourceLink";
-import ModalPreviewPdf from "../../../components/ModalPriviewPdf";
 import {
   FiX,
   FiMessageSquare,
@@ -14,7 +13,6 @@ import {
   FiCornerUpLeft,
   FiTrash2,
   FiClock,
-  FiEye,
 } from "react-icons/fi";
 
 // ==========================================
@@ -68,12 +66,6 @@ const parseDaftarLampiran = (alamatFile) => {
     .filter(Boolean);
 };
 
-const isFilePdf = (teks = "") => {
-  if (!teks || typeof teks !== "string") return false;
-  const bersih = teks.split("?")[0].toLowerCase();
-  return bersih.endsWith(".pdf");
-};
-
 // ==========================================
 // KOMPONEN UTAMA TUGAS KELAS MURID
 // ==========================================
@@ -86,7 +78,6 @@ function TugasKelasMurid() {
   const [tugasKerjakan, setTugasKerjakan] = useState(null);
   const [jawabanTeks, setJawabanTeks] = useState("");
   const [lampiranBaru, setLampiranBaru] = useState([]);
-  const [pdfPreview, setPdfPreview] = useState(null);
 
   // State Khusus Chat
   const [tugasChat, setTugasChat] = useState(null);
@@ -861,32 +852,14 @@ function TugasKelasMurid() {
                         <span className="truncate font-medium text-gray-700">
                           {file.name}
                         </span>
-
-                        <div className="ml-3 flex shrink-0 items-center gap-3">
-                          {isFilePdf(file.name) && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPdfPreview({
-                                  nama_file: file.name,
-                                  sumber: file,
-                                })
-                              }
-                              className="text-xs font-semibold text-blue-600 hover:underline"
-                            >
-                              Preview
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => hapusFileDipilih(idx)}
-                            disabled={sedangMemproses}
-                            className="text-xs font-semibold text-red-600 hover:underline"
-                          >
-                            Hapus
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => hapusFileDipilih(idx)}
+                          disabled={sedangMemproses}
+                          className="ml-3 text-xs font-semibold text-red-600 hover:underline"
+                        >
+                          Hapus
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -1013,33 +986,12 @@ function TugasKelasMurid() {
                 {tugasDetail.file_tugas?.length > 0 ? (
                   <div className="mt-2 space-y-2">
                     {tugasDetail.file_tugas.map((file) => (
-                      <div key={file.id_file} className="flex items-center gap-2">
-                        <div className="min-w-0 flex-1">
-                          <ResourceLink
-                            href={file.alamat_file}
-                            name={file.nama_file}
-                            className="w-full justify-between"
-                          />
-                        </div>
-
-                        {(isFilePdf(file.nama_file) ||
-                          isFilePdf(file.alamat_file)) && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPdfPreview({
-                                nama_file: file.nama_file,
-                                sumber: file.alamat_file,
-                              })
-                            }
-                            title="Preview PDF"
-                            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                          >
-                            <FiEye className="h-4 w-4" />
-                            <span>Preview</span>
-                          </button>
-                        )}
-                      </div>
+                      <ResourceLink
+                        key={file.id_file}
+                        href={file.alamat_file}
+                        name={file.nama_file}
+                        className="w-full justify-between"
+                      />
                     ))}
                   </div>
                 ) : (
@@ -1075,32 +1027,12 @@ function TugasKelasMurid() {
                       {parseDaftarLampiran(
                         tugasDetail.pengumpulan.alamat_file
                       ).map((url, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <div className="min-w-0 flex-1">
-                            <ResourceLink
-                              href={url}
-                              name={`Lampiran jawaban ${idx + 1}`}
-                              className="w-full justify-between bg-white/80"
-                            />
-                          </div>
-
-                          {isFilePdf(url) && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPdfPreview({
-                                  nama_file: `Lampiran jawaban ${idx + 1}.pdf`,
-                                  sumber: url,
-                                })
-                              }
-                              title="Preview PDF"
-                              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                            >
-                              <FiEye className="h-4 w-4" />
-                              <span>Preview</span>
-                            </button>
-                          )}
-                        </div>
+                        <ResourceLink
+                          key={idx}
+                          href={url}
+                          name={`Lampiran jawaban ${idx + 1}`}
+                          className="w-full justify-between bg-white/80"
+                        />
                       ))}
                     </div>
                   )}
@@ -1148,16 +1080,6 @@ function TugasKelasMurid() {
             </div>
           </div>
         </div>
-      )}
-
-      {/* ================================= */}
-      {/* MODAL PREVIEW PDF */}
-      {/* ================================= */}
-      {pdfPreview && (
-        <ModalPreviewPdf
-          file={pdfPreview}
-          onClose={() => setPdfPreview(null)}
-        />
       )}
     </div>
   );

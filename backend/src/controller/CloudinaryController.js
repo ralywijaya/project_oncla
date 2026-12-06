@@ -43,14 +43,14 @@ const buatSignatureUpload = async (req, res) => {
 
 
 // DEBUG WAKTU SERVER
-console.log("========== DEBUG CLOUDINARY ==========");
-console.log("WAKTU SERVER:", new Date().toISOString());
-console.log("TIMESTAMP:", timestamp);
-console.log(
-  "WAKTU SIGNATURE:",
-  new Date(timestamp * 1000).toISOString()
-);
-console.log("UPLOAD PRESET:", upload_preset);
+// console.log("========== DEBUG CLOUDINARY ==========");
+// console.log("WAKTU SERVER:", new Date().toISOString());
+// console.log("TIMESTAMP:", timestamp);
+// console.log(
+//   "WAKTU SIGNATURE:",
+//   new Date(timestamp * 1000).toISOString()
+// );
+// console.log("UPLOAD PRESET:", upload_preset);
     // 5. Parameter signature
     const params = {
       timestamp,

@@ -1,26 +1,30 @@
+
 const prisma = require("../config/prisma.config");
 const { randomUUID, randomBytes } = require("crypto");
-const { validasiGuru } = require("./ValidasiGuru");
 
 // ==========================================
-// 1. CONTROLLER BUAT KELAS (KHUSUS GURU)
+// 1. CONTROLLER BUAT KELAS
 // ==========================================
 
 const BuatKelas = async (req, res) => {
   try {
-    // 1. Validasi autentikasi & pastikan peran pengguna adalah Guru
-    const cekGuru = await validasiGuru(req.user?.id_pengguna);
-    if (!cekGuru.valid) {
-      return res.status(cekGuru.status).json({
-        message: cekGuru.message,
+    // 1. Ambil ID pengguna dari JWT
+    const id_pengguna = req.user?.id_pengguna;
+
+    if (!id_pengguna) {
+      return res.status(401).json({
+        message: "Pengguna tidak teridentifikasi. Silakan login kembali.",
       });
     }
-
-    const id_pengguna = cekGuru.guru.id_pengguna;
 
     // 2. Ambil data dari req.body
     const { nama_kelas, deskripsi, maksimal_murid } = req.body;
 
+    if(maksimal_murid>200){
+      return res.status(400).json({
+        message: "maksimal kelas adalah 200.",
+      });
+    }
     // 3. Validasi nama kelas
     if (!nama_kelas || typeof nama_kelas !== "string" || !nama_kelas.trim()) {
       return res.status(400).json({
@@ -53,12 +57,6 @@ const BuatKelas = async (req, res) => {
     ) {
       return res.status(400).json({
         message: "Maksimal murid harus berupa angka bulat lebih dari 0.",
-      });
-    }
-
-    if (Number(maksimal_murid) > 200) {
-      return res.status(400).json({
-        message: "Maksimal murid dalam satu kelas adalah 200.",
       });
     }
 
@@ -106,6 +104,7 @@ const BuatKelas = async (req, res) => {
       message: "Kelas berhasil dibuat.",
       data: kelasBaru,
     });
+
   } catch (error) {
     console.error("Error BuatKelas:", error);
 
@@ -121,21 +120,21 @@ const BuatKelas = async (req, res) => {
   }
 };
 
+
 // ==========================================
-// 2. CONTROLLER EDIT KELAS (KHUSUS GURU)
+// 2. CONTROLLER EDIT KELAS
 // ==========================================
 
 const EditKelas = async (req, res) => {
   try {
-    // 1. Validasi autentikasi & pastikan peran pengguna adalah Guru
-    const cekGuru = await validasiGuru(req.user?.id_pengguna);
-    if (!cekGuru.valid) {
-      return res.status(cekGuru.status).json({
-        message: cekGuru.message,
+    // 1. Ambil ID pengguna dari JWT
+    const id_pengguna = req.user?.id_pengguna;
+
+    if (!id_pengguna) {
+      return res.status(401).json({
+        message: "Pengguna tidak teridentifikasi. Silakan login kembali.",
       });
     }
-
-    const id_pengguna = cekGuru.guru.id_pengguna;
 
     // 2. Ambil ID kelas dari params
     const { id_kelas } = req.params;
@@ -162,7 +161,10 @@ const EditKelas = async (req, res) => {
 
     // 5. Validasi nama kelas jika dikirim
     if (nama_kelas !== undefined) {
-      if (typeof nama_kelas !== "string" || !nama_kelas.trim()) {
+      if (
+        typeof nama_kelas !== "string" ||
+        !nama_kelas.trim()
+      ) {
         return res.status(400).json({
           message: "Nama kelas tidak boleh kosong.",
         });
@@ -196,15 +198,9 @@ const EditKelas = async (req, res) => {
           message: "Maksimal murid harus berupa angka bulat lebih dari 0.",
         });
       }
-
-      if (Number(maksimal_murid) > 200) {
-        return res.status(400).json({
-          message: "Maksimal murid dalam satu kelas adalah 200.",
-        });
-      }
     }
 
-    // 8. Cari kelas berdasarkan ID kelas dan kepemilikan Guru
+    // 8. Cari kelas berdasarkan ID kelas dan ID guru
     const cekKelas = await prisma.kelas.findFirst({
       where: {
         id_kelas,
@@ -265,6 +261,7 @@ const EditKelas = async (req, res) => {
       message: "Kelas berhasil diperbarui.",
       data: kelasDiperbarui,
     });
+
   } catch (error) {
     console.error("Error EditKelas:", error);
 
@@ -274,10 +271,12 @@ const EditKelas = async (req, res) => {
   }
 };
 
-// ==========================================
-// 3. CONTROLLER AMBIL KELAS GURU
-// ==========================================
 
+
+
+
+
+//Ambil Kelas
 const AmbilKelasGuru = async (req, res) => {
   try {
     // 1. Ambil ID pengguna dari middleware JWT
@@ -286,34 +285,37 @@ const AmbilKelasGuru = async (req, res) => {
     // 2. Validasi ID pengguna
     if (!id_pengguna) {
       return res.status(401).json({
-        message: "Pengguna tidak terautentikasi",
+        message: "Pengguna tidak terautentikasi"
       });
     }
 
     // 3. Ambil semua kelas berdasarkan ID guru
     const dataKelas = await prisma.kelas.findMany({
       where: {
-        id_guru: id_pengguna,
-      },
+        id_guru: id_pengguna
+      }
     });
 
     // 4. Kirim response
     return res.status(200).json({
       message: "Berhasil mengambil data kelas",
       jumlah: dataKelas.length,
-      data: dataKelas,
+      data: dataKelas
     });
+
   } catch (error) {
     console.error("Error get kelas guru:", error);
 
     return res.status(500).json({
-      message: "Terjadi kesalahan pada server",
+      message: "Terjadi kesalahan pada server"
     });
   }
 };
 
+
+
+
 module.exports = {
   BuatKelas,
-  EditKelas,
-  AmbilKelasGuru,
+  EditKelas,AmbilKelasGuru
 };

@@ -112,7 +112,7 @@ const SemuaMateriMurid = () => {
                 onClick={() => setDetail(null)}
                 className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
               >
-                âœ•
+                X
               </button>
             </div>
 

@@ -1,62 +1,12 @@
 const prisma = require("../../config/prisma.config");
 const { randomUUID } = require("crypto");
-const { BUCKET_PUBLIC } = require("../../config/Supabase.config");
-const {
-  buatSignedUrlPrivate,
-  hapusFileStorage,
-} = require("../../helpers/StorageHelper");
 const {
   isValidUUID,
   validasiAksesMurid,
   cekKeanggotaanKelas,
   errorServer,
 } = require("./ValidasiMurid");
-
-// =====================================================
-// HELPER RESOLVE URL FILE TUGAS & JAWABAN MURID
-// =====================================================
-
-const lampirkanUrlFileTugas = async (daftarTugas) => {
-  return Promise.all(
-    daftarTugas.map(async (tugas) => {
-      // 1. Resolve file soal dari guru (bucket private -> Signed URL)
-      const fileDenganUrl = await Promise.all(
-        (tugas.file_tugas || []).map(async (file) => ({
-          ...file,
-          url_file: file.alamat_file?.startsWith("http")
-            ? file.alamat_file
-            : await buatSignedUrlPrivate(file.alamat_file),
-        }))
-      );
-
-      // 2. Resolve file jawaban murid jika tersimpan sebagai path privat
-      let pengumpulanFix = tugas.pengumpulan;
-      if (pengumpulanFix?.alamat_file) {
-        const daftarBagian = pengumpulanFix.alamat_file
-          .split("|")
-          .map((u) => u.trim())
-          .filter(Boolean);
-
-        const daftarUrl = await Promise.all(
-          daftarBagian.map((item) =>
-            item.startsWith("http") ? item : buatSignedUrlPrivate(item)
-          )
-        );
-
-        pengumpulanFix = {
-          ...pengumpulanFix,
-          alamat_file: daftarUrl.filter(Boolean).join(" | "),
-        };
-      }
-
-      return {
-        ...tugas,
-        file_tugas: fileDenganUrl,
-        pengumpulan: pengumpulanFix,
-      };
-    })
-  );
-};
+const { hapusBanyakFileCloudinary } = require("../HapusFileCloudinary");
 
 // =====================================================
 // 1. AMBIL TUGAS BERDASARKAN SATU KELAS
@@ -127,9 +77,6 @@ const AmbilTugasKelasMurid = async (req, res) => {
       if (!t) return;
 
       const pengumpulanSiswa = t.pengumpulan_tugas?.[0] || null;
-      const sudahSubmit = Boolean(
-        pengumpulanSiswa && pengumpulanSiswa.status !== "BELUM_KUMPUL"
-      );
 
       if (!mapTugas.has(t.id_tugas)) {
         mapTugas.set(t.id_tugas, {
@@ -144,15 +91,13 @@ const AmbilTugasKelasMurid = async (req, res) => {
           file_tugas: t.file_tugas || [],
           link_kuis: t.link_kuis || null,
           daftar_kelas: item.kelas ? [item.kelas.nama_kelas] : [],
-          sudah_dikerjakan: sudahSubmit,
-          pengumpulan: sudahSubmit ? pengumpulanSiswa : null,
+          sudah_dikerjakan: Boolean(pengumpulanSiswa),
+          pengumpulan: pengumpulanSiswa,
         });
       }
     });
 
-    const dataTugas = await lampirkanUrlFileTugas(
-      Array.from(mapTugas.values())
-    );
+    const dataTugas = Array.from(mapTugas.values());
 
     return res.status(200).json({
       status: "success",
@@ -241,9 +186,6 @@ const AmbilSemuaTugasMurid = async (req, res) => {
       if (!t) return;
 
       const pengumpulanSiswa = t.pengumpulan_tugas?.[0] || null;
-      const sudahSubmit = Boolean(
-        pengumpulanSiswa && pengumpulanSiswa.status !== "BELUM_KUMPUL"
-      );
       const namaKelas = item.kelas?.nama_kelas;
 
       if (!mapTugas.has(t.id_tugas)) {
@@ -259,8 +201,8 @@ const AmbilSemuaTugasMurid = async (req, res) => {
           file_tugas: t.file_tugas || [],
           link_kuis: t.link_kuis || null,
           daftar_kelas: namaKelas ? [namaKelas] : [],
-          sudah_dikerjakan: sudahSubmit,
-          pengumpulan: sudahSubmit ? pengumpulanSiswa : null,
+          sudah_dikerjakan: Boolean(pengumpulanSiswa),
+          pengumpulan: pengumpulanSiswa,
         });
       } else if (namaKelas) {
         const existing = mapTugas.get(t.id_tugas);
@@ -270,9 +212,7 @@ const AmbilSemuaTugasMurid = async (req, res) => {
       }
     });
 
-    const semuaTugas = await lampirkanUrlFileTugas(
-      Array.from(mapTugas.values())
-    );
+    const semuaTugas = Array.from(mapTugas.values());
     const tugasBelumDikerjakan = semuaTugas.filter((t) => !t.sudah_dikerjakan);
     const tugasSudahDikerjakan = semuaTugas.filter((t) => t.sudah_dikerjakan);
 
@@ -413,7 +353,7 @@ const KumpulkanTugasMurid = async (req, res) => {
       },
     });
 
-    if (sudahAda && sudahAda.status !== "BELUM_KUMPUL") {
+    if (sudahAda) {
       return res.status(409).json({
         message:
           "Tugas ini sudah dikumpulkan. Hapus pengumpulan sebelumnya jika ingin mengirim ulang.",
@@ -427,34 +367,21 @@ const KumpulkanTugasMurid = async (req, res) => {
 
     const statusPengumpulan = melewatiTenggat ? "TERLAMBAT" : "DIKUMPULKAN";
 
-    // 7. Simpan atau perbarui data pengumpulan ke database
-    const dataPengumpulan = sudahAda
-      ? await prisma.pengumpulan_tugas.update({
-          where: { id_pengumpulan: sudahAda.id_pengumpulan },
-          data: {
-            jawaban_teks: teksBersih || null,
-            alamat_file: fileBersih || null,
-            status: statusPengumpulan,
-            dikumpulkan_pada: sekarang,
-          },
-          include: {
-            penilaian: true,
-          },
-        })
-      : await prisma.pengumpulan_tugas.create({
-          data: {
-            id_pengumpulan: randomUUID(),
-            id_tugas,
-            id_siswa: id_pengguna,
-            jawaban_teks: teksBersih || null,
-            alamat_file: fileBersih || null,
-            status: statusPengumpulan,
-            dikumpulkan_pada: sekarang,
-          },
-          include: {
-            penilaian: true,
-          },
-        });
+    // 7. Simpan data pengumpulan ke database
+    const dataPengumpulan = await prisma.pengumpulan_tugas.create({
+      data: {
+        id_pengumpulan: randomUUID(),
+        id_tugas,
+        id_siswa: id_pengguna,
+        jawaban_teks: teksBersih || null,
+        alamat_file: fileBersih || null,
+        status: statusPengumpulan,
+        dikumpulkan_pada: sekarang,
+      },
+      include: {
+        penilaian: true,
+      },
+    });
 
     return res.status(201).json({
       status: "success",
@@ -506,15 +433,10 @@ const HapusPengumpulanTugasMurid = async (req, res) => {
       },
       include: {
         penilaian: true,
-        _count: {
-          select: {
-            pesan_tugas: true,
-          },
-        },
       },
     });
 
-    if (!pengumpulan || pengumpulan.status === "BELUM_KUMPUL") {
+    if (!pengumpulan) {
       return res.status(404).json({
         message: "Data pengumpulan tugas tidak ditemukan.",
       });
@@ -528,37 +450,20 @@ const HapusPengumpulanTugasMurid = async (req, res) => {
       });
     }
 
-    const fileLama = pengumpulan.alamat_file;
+    await prisma.pengumpulan_tugas.delete({
+      where: {
+        id_pengumpulan: pengumpulan.id_pengumpulan,
+      },
+    });
 
-    // Jika murid punya pesan chat di tugas ini, reset ke BELUM_KUMPUL agar chat tidak ikut terhapus
-    if (pengumpulan._count?.pesan_tugas > 0) {
-      await prisma.pengumpulan_tugas.update({
-        where: { id_pengumpulan: pengumpulan.id_pengumpulan },
-        data: {
-          status: "BELUM_KUMPUL",
-          jawaban_teks: null,
-          alamat_file: null,
-          dikumpulkan_pada: null,
-        },
-      });
-    } else {
-      await prisma.pengumpulan_tugas.delete({
-        where: {
-          id_pengumpulan: pengumpulan.id_pengumpulan,
-        },
-      });
-    }
-
-    // Hapus file lampiran jawaban dari bucket public Supabase
-    if (fileLama) {
-      const daftarUrl = fileLama
+    // Hapus file lampiran murid di Cloudinary setelah data di DB dihapus
+    if (pengumpulan.alamat_file) {
+      const daftarUrl = pengumpulan.alamat_file
         .split("|")
-        .map((u) => u.trim())
+        .map((url) => url.trim())
         .filter(Boolean);
 
-      for (const url of daftarUrl) {
-        await hapusFileStorage(BUCKET_PUBLIC, url);
-      }
+      await hapusBanyakFileCloudinary(daftarUrl);
     }
 
     return res.status(200).json({
@@ -591,6 +496,8 @@ const AmbilPesanTugasGrup = async (req, res) => {
       return res.status(400).json({ message: "Format ID tugas tidak valid." });
     }
 
+    // Ambil seluruh pesan chat yang terkait dengan tugas tersebut
+    // (diperoleh lewat relasi pengumpulan_tugas yang memiliki id_tugas)
     const daftarPesan = await prisma.pesan_tugas.findMany({
       where: {
         pengumpulan: {
@@ -613,21 +520,24 @@ const AmbilPesanTugasGrup = async (req, res) => {
         },
       },
       orderBy: {
-        dikirim_pada: "asc",
+        dikirim_pada: "asc", // Berurutan dari lama ke baru agar chat mengalir ke bawah
       },
     });
 
+    // Proses untuk parsing data reply (jika isi_pesan merupakan JSON)
     const pesanFormatted = daftarPesan.map((pesan) => {
       let text = pesan.isi_pesan;
       let replyData = null;
 
       try {
+        // Cek apakah pesan tersebut adalah stringified JSON (fitur reply)
         if (pesan.isi_pesan.startsWith("{") && pesan.isi_pesan.endsWith("}")) {
           const parsed = JSON.parse(pesan.isi_pesan);
           text = parsed.text;
-          replyData = parsed.replyTo;
+          replyData = parsed.replyTo; // { id_pesan, pengirim, text }
         }
       } catch {
+        // Fallback jika parsing gagal, anggap sebagai teks biasa
         text = pesan.isi_pesan;
       }
 
@@ -673,7 +583,7 @@ const KirimPesanTugas = async (req, res) => {
 
     const { id_pengguna } = akses;
     const { id_tugas } = req.params;
-    const { isi_pesan, reply } = req.body;
+    const { isi_pesan, reply } = req.body; // reply: { id_pesan, pengirim, text }
 
     if (!isValidUUID(id_tugas)) {
       return res.status(400).json({ message: "Format ID tugas tidak valid." });
@@ -683,6 +593,8 @@ const KirimPesanTugas = async (req, res) => {
       return res.status(400).json({ message: "Pesan tidak boleh kosong." });
     }
 
+    // 1. Dapatkan atau buat data pengumpulan_tugas untuk menjamin foreign key id_pengumpulan
+    // (supaya siswa yang belum mengumpulkan tugas tetap bisa berpartisipasi dalam chat)
     let pengumpulan = await prisma.pengumpulan_tugas.findUnique({
       where: {
         id_tugas_id_siswa: {
@@ -693,6 +605,7 @@ const KirimPesanTugas = async (req, res) => {
     });
 
     if (!pengumpulan) {
+      // Inisialisasi status "BELUM_KUMPUL" agar terdaftar aman di DB
       pengumpulan = await prisma.pengumpulan_tugas.create({
         data: {
           id_pengumpulan: randomUUID(),
@@ -701,11 +614,12 @@ const KirimPesanTugas = async (req, res) => {
           status: "BELUM_KUMPUL",
           jawaban_teks: null,
           alamat_file: null,
-          dikumpulkan_pada: null,
+          dikumpulkan_pada: null, // Kosongkan karena belum disubmit
         },
       });
     }
 
+    // 2. Format payload (Gunakan JSON jika ada metadata reply)
     let formatPesan = isi_pesan.trim();
     if (reply && reply.id_pesan) {
       formatPesan = JSON.stringify({
@@ -718,6 +632,7 @@ const KirimPesanTugas = async (req, res) => {
       });
     }
 
+    // 3. Simpan Pesan Baru
     const pesanBaru = await prisma.pesan_tugas.create({
       data: {
         id_pesan: randomUUID(),
@@ -769,6 +684,7 @@ const KirimPesanTugas = async (req, res) => {
 
 const HapusPesanTugas = async (req, res) => {
   try {
+    // 1. Validasi sesi & peran MURID
     const akses = await validasiAksesMurid(req);
     if (!akses.valid) {
       return res.status(akses.status).json({ message: akses.message });
@@ -777,12 +693,14 @@ const HapusPesanTugas = async (req, res) => {
     const { id_pengguna } = akses;
     const { id_tugas, id_pesan } = req.params;
 
+    // 2. Validasi format UUID parameter
     if (!isValidUUID(id_tugas) || !isValidUUID(id_pesan)) {
       return res.status(400).json({
         message: "Format ID tugas atau ID pesan tidak valid.",
       });
     }
 
+    // 3. Cek keberadaan pesan beserta relasi tugasnya
     const pesan = await prisma.pesan_tugas.findUnique({
       where: { id_pesan },
       include: {
@@ -800,12 +718,14 @@ const HapusPesanTugas = async (req, res) => {
       });
     }
 
+    // 4. Pastikan hanya pemilik pesan yang bisa menghapus
     if (pesan.id_pengirim !== id_pengguna) {
       return res.status(403).json({
         message: "Anda tidak memiliki izin untuk menghapus pesan ini.",
       });
     }
 
+    // 5. Hapus pesan dari database
     await prisma.pesan_tugas.delete({
       where: { id_pesan },
     });

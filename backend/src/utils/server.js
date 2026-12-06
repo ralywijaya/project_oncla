@@ -37,7 +37,7 @@ app.use(
   })
 );
 app.use(cookieParser());
-const PORT = process.env.DB_POR || 3000;
+const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use("/DaftarPengguna",getAllPengguna)
 app.use("/tambahUser",tambahUser

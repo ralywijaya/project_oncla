@@ -38,14 +38,7 @@ export const useEditProfile = () => {
 
   return useMutation({
     mutationFn: async (data) => {
-      const isFormData = data instanceof FormData;
-      const response = await api.put(
-        "/Profile/EditProfile",
-        data,
-        isFormData
-          ? { headers: { "Content-Type": "multipart/form-data" } }
-          : undefined
-      );
+      const response = await api.put("/Profile/EditProfile", data);
       return response.data;
     },
 
@@ -84,7 +77,7 @@ export const useGantiPassword = () => {
 };
 
 // ==========================================
-// 5. LUPA PASSWORD (KIRIM EMAIL)
+// 5. LUPA PASSWORD (KIRIM KODE OTP KE EMAIL)
 // ==========================================
 
 export const useLupaPassword = () => {
@@ -97,7 +90,20 @@ export const useLupaPassword = () => {
 };
 
 // ==========================================
-// 6. RESET PASSWORD DARI TOKEN EMAIL
+// 6. VERIFIKASI KODE OTP LUPA PASSWORD
+// ==========================================
+
+export const useVerifikasiOtp = () => {
+  return useMutation({
+    mutationFn: async (data) => {
+      const response = await api.post("/Profile/VerifikasiOtp", data);
+      return response.data;
+    },
+  });
+};
+
+// ==========================================
+// 7. RESET PASSWORD DARI TOKEN OTP
 // ==========================================
 
 export const useResetPasswordToken = () => {

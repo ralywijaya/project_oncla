@@ -1,15 +1,7 @@
 ﻿import { useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-  FiX,
-  FiTrash2,
-  FiEdit2,
-  FiEye,
-  FiCheckSquare,
-  FiMessageCircle,
-} from "react-icons/fi";
+import { FiX, FiArrowLeft, FiChevronDown, FiChevronRight, FiFileText, FiCalendar, FiClock, FiUsers, FiBookOpen, FiPlus, FiTrash2, FiEdit2, FiExternalLink, FiUploadCloud, FiEye, FiCheckSquare, FiMessageCircle } from "react-icons/fi";
 import ResourceLink from "../../../components/ResourceLink";
-import ModalPreviewPdf from "../../../components/ModalPriviewPdf";
 
 import {
   useAmbilTugas,
@@ -18,6 +10,8 @@ import {
   useHapusTugas,
 } from "../../../costomHook/TugasGuru";
 
+import { uploadFileCloudinary } from "../../../config/Cloudinary.Config";
+
 import ModalPenilaianTugas from "./PagePenilaianTugas";
 import ModalChatTugas from "./PageChatTugas";
 
@@ -25,7 +19,12 @@ import ModalChatTugas from "./PageChatTugas";
 // KONFIGURASI
 // ==========================================
 
-const jenisTugas = ["Kuis", "Esai", "Jawaban Teks", "Berkas"];
+const jenisTugas = [
+  "Kuis",
+  "Esai",
+  "Jawaban Teks",
+  "Berkas",
+];
 
 const formKosong = {
   judul: "",
@@ -60,18 +59,6 @@ const formatTanggalInput = (tanggal) => {
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const isFilePdf = (namaFile = "") => {
-  return namaFile.toLowerCase().endsWith(".pdf");
-};
-
-const getLinkFile = (file) => {
-  if (!file) return "";
-  return (
-    file.url_file ||
-    (file.alamat_file?.startsWith("http") ? file.alamat_file : "")
-  );
-};
-
 const getErrorMessage = (error) => {
   return (
     error?.response?.data?.message ||
@@ -104,7 +91,6 @@ function TugasGuru() {
   const [tugasEdit, setTugasEdit] = useState(null);
   const [tugasPenilaian, setTugasPenilaian] = useState(null);
   const [tugasChat, setTugasChat] = useState(null);
-  const [pdfPreview, setPdfPreview] = useState(null);
 
   // ----------------------------------------
   // REACT QUERY
@@ -122,7 +108,9 @@ function TugasGuru() {
   const editMutation = useEditTugas(id_kelas);
   const hapusMutation = useHapusTugas(id_kelas);
 
-  const loading = buatMutation.isPending || editMutation.isPending;
+  const loading =
+    buatMutation.isPending ||
+    editMutation.isPending;
 
   // ----------------------------------------
   // DATA
@@ -149,7 +137,7 @@ function TugasGuru() {
   };
 
   // ----------------------------------------
-  // PILIH FILE BARU (DISIMPAN SEBAGAI FILE ASLI)
+  // PILIH FILE BARU
   // ----------------------------------------
 
   const handleLampiran = (e) => {
@@ -167,13 +155,8 @@ function TugasGuru() {
       "jpg",
       "jpeg",
       "png",
-      "webp",
       "doc",
       "docx",
-      "xls",
-      "xlsx",
-      "ppt",
-      "pptx",
     ];
 
     const fileValid = [];
@@ -187,8 +170,8 @@ function TugasGuru() {
         return;
       }
 
-      if (file.size > 15 * 1024 * 1024) {
-        setPesanError(`${file.name}: ukuran file maksimal 15 MB.`);
+      if (file.size > 10 * 1024 * 1024) {
+        setPesanError(`${file.name}: ukuran file maksimal 10 MB.`);
         e.target.value = "";
         return;
       }
@@ -324,7 +307,36 @@ function TugasGuru() {
   };
 
   // ----------------------------------------
-  // SUBMIT FORM (BUAT & EDIT KE SUPABASE VIA BACKEND)
+  // UPLOAD FILE CLOUDINARY
+  // ----------------------------------------
+
+  const uploadLampiran = async () => {
+    const fileTugas = [];
+
+    for (const file of form.lampiran) {
+      const hasil = await uploadFileCloudinary(file);
+      const metadata = hasil?.data || hasil;
+
+      if (!metadata?.public_id) {
+        throw new Error(
+          `Upload ${file.name} gagal: public_id tidak ditemukan.`
+        );
+      }
+
+      fileTugas.push({
+        public_id: metadata.public_id,
+        resource_type:
+          metadata.resource_type ||
+          (file.type.startsWith("image/") ? "image" : "raw"),
+        nama_file: file.name,
+      });
+    }
+
+    return fileTugas;
+  };
+
+  // ----------------------------------------
+  // SUBMIT FORM (BUAT & EDIT)
   // ----------------------------------------
 
   const handleSubmit = async (e) => {
@@ -336,6 +348,8 @@ function TugasGuru() {
     setPesanError("");
 
     try {
+      const fileTugas = await uploadLampiran();
+
       const dataTugas = {
         judul: form.judul.trim(),
         deskripsi: form.deskripsi.trim(),
@@ -343,8 +357,8 @@ function TugasGuru() {
         link_kuis: form.link_kuis.trim(),
         tenggat_waktu: form.tenggat_waktu
           ? new Date(form.tenggat_waktu).toISOString()
-          : "",
-        file_tugas: form.lampiran, // Array objek File asli untuk FormData Multer
+          : null,
+        file_tugas: fileTugas,
       };
 
       if (tugasEdit) {
@@ -356,6 +370,7 @@ function TugasGuru() {
           },
         });
       } else {
+        // Sasaran kelas otomatis diambil dari useParams
         await buatMutation.mutateAsync({
           ...dataTugas,
           penerima: [id_kelas],
@@ -413,6 +428,7 @@ function TugasGuru() {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
         {/* HEADER */}
+
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Tugas</h1>
@@ -431,7 +447,7 @@ function TugasGuru() {
         </div>
 
         {/* ================================= */}
-        {/* FORM BUAT / EDIT */}
+        {/* FORM BUAT / EDIT (TANPA PILIH SASARAN) */}
         {/* ================================= */}
 
         {formTerbuka && (
@@ -450,15 +466,15 @@ function TugasGuru() {
                 type="button"
                 onClick={resetForm}
                 disabled={loading}
-                aria-label="Tutup form"
                 className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
               >
-                <FiX className="h-5 w-5" />
+                X
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* JUDUL */}
+
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Judul Tugas *
@@ -484,6 +500,7 @@ function TugasGuru() {
               </div>
 
               {/* DESKRIPSI */}
+
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Deskripsi *
@@ -506,6 +523,7 @@ function TugasGuru() {
               </div>
 
               {/* JENIS TUGAS */}
+
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Jenis Tugas *
@@ -541,6 +559,7 @@ function TugasGuru() {
               </div>
 
               {/* LINK */}
+
               {form.jenis_tugas && (
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -573,6 +592,7 @@ function TugasGuru() {
               )}
 
               {/* TENGGAT */}
+
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Batas Waktu
@@ -594,6 +614,7 @@ function TugasGuru() {
               </div>
 
               {/* FILE LAMA */}
+
               {form.fileLama.length > 0 && (
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -601,62 +622,36 @@ function TugasGuru() {
                   </label>
 
                   <div className="space-y-2">
-                    {form.fileLama.map((file) => {
-                      const linkAkses = getLinkFile(file);
-
-                      return (
-                        <div
-                          key={file.id_file}
-                          className="flex items-center justify-between rounded-lg border border-gray-200 p-3"
+                    {form.fileLama.map((file) => (
+                      <div
+                        key={file.id_file}
+                        className="flex items-center justify-between rounded-lg border border-gray-200 p-3"
+                      >
+                        <a
+                          href={file.alamat_file}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="min-w-0 truncate text-sm text-blue-600 hover:underline"
                         >
-                          {linkAkses ? (
-                            <a
-                              href={linkAkses}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="min-w-0 truncate text-sm text-blue-600 hover:underline"
-                            >
-                              {file.nama_file}
-                            </a>
-                          ) : (
-                            <span className="min-w-0 truncate text-sm text-gray-700">
-                              {file.nama_file}
-                            </span>
-                          )}
+                          {file.nama_file}
+                        </a>
 
-                          <div className="ml-3 flex shrink-0 items-center gap-3">
-                            {isFilePdf(file.nama_file) && linkAkses && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setPdfPreview({
-                                    nama_file: file.nama_file,
-                                    sumber: linkAkses,
-                                  })
-                                }
-                                className="text-sm font-medium text-blue-600 hover:underline"
-                              >
-                                Preview
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => hapusLampiranLama(file.id_file)}
-                              disabled={loading}
-                              className="text-sm text-red-600"
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
+                        <button
+                          type="button"
+                          onClick={() => hapusLampiranLama(file.id_file)}
+                          disabled={loading}
+                          className="ml-3 text-sm text-red-600"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
 
               {/* FILE BARU */}
+
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Tambah Lampiran
@@ -665,14 +660,14 @@ function TugasGuru() {
                 <input
                   type="file"
                   multiple
-                  accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                   onChange={handleLampiran}
                   disabled={loading}
                   className="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm file:mr-4 file:border-0 file:bg-blue-50 file:px-4 file:py-2.5 file:font-medium file:text-blue-700"
                 />
 
                 <p className="mt-1 text-xs text-gray-400">
-                  Maksimal 5 file keseluruhan, masing-masing 15 MB.
+                  Maksimal 5 file keseluruhan, masing-masing 10 MB.
                 </p>
 
                 {form.lampiran.length > 0 && (
@@ -691,31 +686,14 @@ function TugasGuru() {
                           </p>
                         </div>
 
-                        <div className="ml-3 flex shrink-0 items-center gap-3">
-                          {isFilePdf(file.name) && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPdfPreview({
-                                  nama_file: file.name,
-                                  sumber: file,
-                                })
-                              }
-                              className="text-sm font-medium text-blue-600 hover:underline"
-                            >
-                              Preview
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => hapusLampiranBaru(index)}
-                            disabled={loading}
-                            className="text-sm text-red-600"
-                          >
-                            Hapus
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => hapusLampiranBaru(index)}
+                          disabled={loading}
+                          className="ml-3 text-sm text-red-600"
+                        >
+                          Hapus
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -723,6 +701,7 @@ function TugasGuru() {
               </div>
 
               {/* ERROR */}
+
               {pesanError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                   {pesanError}
@@ -730,6 +709,7 @@ function TugasGuru() {
               )}
 
               {/* BUTTON */}
+
               <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
@@ -816,6 +796,7 @@ function TugasGuru() {
                 <div key={tugas.id_tugas} className="px-5 py-5">
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     {/* INFORMASI CARD */}
+
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-semibold text-gray-900">
@@ -829,15 +810,6 @@ function TugasGuru() {
                         <span className="rounded-md bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
                           {tugas.status || "DRAF"}
                         </span>
-
-                        {getNamaKelas(tugas).map((namaKelas, idx) => (
-                          <span
-                            key={idx}
-                            className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
-                          >
-                            {namaKelas}
-                          </span>
-                        ))}
                       </div>
 
                       <p className="mt-2 line-clamp-2 text-sm text-gray-500">
@@ -845,6 +817,7 @@ function TugasGuru() {
                       </p>
 
                       {/* DETAIL SINGKAT */}
+
                       <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-gray-500 sm:grid-cols-2">
                         <p>
                           <span className="font-medium text-gray-700">
@@ -876,8 +849,12 @@ function TugasGuru() {
                       </div>
                     </div>
 
-                    {/* TOMBOL ICON AKSI */}
+                    {/* ================================= */}
+                    {/* TOMBOL ICON AKSI (DETAIL, PENILAIAN, CHAT, EDIT, HAPUS) */}
+                    {/* ================================= */}
+
                     <div className="flex shrink-0 items-center gap-2">
+                      {/* ICON DETAIL */}
                       <button
                         type="button"
                         onClick={() => handleDetail(tugas)}
@@ -888,6 +865,7 @@ function TugasGuru() {
                         <FiEye aria-hidden="true" className="h-5 w-5" />
                       </button>
 
+                      {/* ICON PENILAIAN */}
                       <button
                         type="button"
                         onClick={() => setTugasPenilaian(tugas)}
@@ -898,6 +876,7 @@ function TugasGuru() {
                         <FiCheckSquare aria-hidden="true" className="h-5 w-5" />
                       </button>
 
+                      {/* ICON CHAT */}
                       <button
                         type="button"
                         onClick={() => setTugasChat(tugas)}
@@ -905,12 +884,10 @@ function TugasGuru() {
                         aria-label="Chat Tugas"
                         className="rounded-lg border border-gray-200 p-2 text-indigo-700 hover:bg-indigo-50"
                       >
-                        <FiMessageCircle
-                          aria-hidden="true"
-                          className="h-5 w-5"
-                        />
+                        <FiMessageCircle aria-hidden="true" className="h-5 w-5" />
                       </button>
 
+                      {/* ICON EDIT */}
                       <button
                         type="button"
                         onClick={() => bukaEdit(tugas)}
@@ -921,6 +898,7 @@ function TugasGuru() {
                         <FiEdit2 aria-hidden="true" className="h-5 w-5" />
                       </button>
 
+                      {/* ICON HAPUS */}
                       <button
                         type="button"
                         onClick={() => handleHapus(tugas)}
@@ -966,10 +944,9 @@ function TugasGuru() {
               <button
                 type="button"
                 onClick={() => setTugasDetail(null)}
-                aria-label="Tutup modal"
                 className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
               >
-                <FiX className="h-5 w-5" />
+                X
               </button>
             </div>
 
@@ -1025,11 +1002,7 @@ function TugasGuru() {
               <div>
                 <p className="text-xs font-medium text-gray-400">LINK TUGAS</p>
                 {tugasDetail.link_kuis?.url_kuis ? (
-                  <ResourceLink
-                    href={tugasDetail.link_kuis.url_kuis}
-                    label="Buka tautan tugas"
-                    className="mt-2"
-                  />
+                  <ResourceLink href={tugasDetail.link_kuis.url_kuis} label="Buka tautan tugas" className="mt-2" />
                 ) : (
                   <p className="mt-1 text-sm text-gray-700">
                     Tidak ada link tugas.
@@ -1061,55 +1034,9 @@ function TugasGuru() {
                 <p className="text-xs font-medium text-gray-400">LAMPIRAN</p>
                 {tugasDetail.file_tugas?.length > 0 ? (
                   <div className="mt-2 space-y-2">
-                    {tugasDetail.file_tugas.map((file) => {
-                      const linkAkses = getLinkFile(file);
-
-                      return (
-                        <div
-                          key={file.id_file}
-                          className="flex items-center gap-2"
-                        >
-                          <div className="min-w-0 flex-1">
-                            {linkAkses ? (
-                              <ResourceLink
-                                href={linkAkses}
-                                name={`${file.nama_file}${
-                                  file.ukuran_file
-                                    ? ` (${(
-                                        file.ukuran_file /
-                                        1024 /
-                                        1024
-                                      ).toFixed(2)} MB)`
-                                    : ""
-                                }`}
-                                className="w-full justify-between"
-                              />
-                            ) : (
-                              <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
-                                {file.nama_file} (Tautan file belum tersedia)
-                              </p>
-                            )}
-                          </div>
-
-                          {isFilePdf(file.nama_file) && linkAkses && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPdfPreview({
-                                  nama_file: file.nama_file,
-                                  sumber: linkAkses,
-                                })
-                              }
-                              title="Preview PDF"
-                              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100"
-                            >
-                              <FiEye className="h-4 w-4" />
-                              <span>Preview</span>
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
+                    {tugasDetail.file_tugas.map((file) => (
+                      <ResourceLink key={file.id_file} href={file.alamat_file} name={`${file.nama_file}${file.ukuran_file ? ` (${(file.ukuran_file / 1024 / 1024).toFixed(2)} MB)` : ""}`} className="w-full justify-between" />
+                    ))}
                   </div>
                 ) : (
                   <p className="mt-1 text-sm text-gray-700">
@@ -1143,7 +1070,10 @@ function TugasGuru() {
         </div>
       )}
 
+      {/* ================================= */}
       {/* MODAL PENILAIAN TUGAS */}
+      {/* ================================= */}
+
       {tugasPenilaian && (
         <ModalPenilaianTugas
           tugas={tugasPenilaian}
@@ -1152,20 +1082,15 @@ function TugasGuru() {
         />
       )}
 
+      {/* ================================= */}
       {/* MODAL CHAT TUGAS */}
+      {/* ================================= */}
+
       {tugasChat && (
         <ModalChatTugas
           tugas={tugasChat}
           id_kelas={id_kelas}
           onClose={() => setTugasChat(null)}
-        />
-      )}
-
-      {/* MODAL PREVIEW PDF */}
-      {pdfPreview && (
-        <ModalPreviewPdf
-          file={pdfPreview}
-          onClose={() => setPdfPreview(null)}
         />
       )}
     </div>

@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSemuaMateriGuru } from "../../costomHook/SemuaMateriGuru";
 
 import LoadingData from "../../components/Loading";
@@ -8,7 +9,7 @@ import ResourceLink from "../../components/ResourceLink";
 import { FiBookOpen, FiX } from "react-icons/fi";
 
 // ==========================================
-// HELPER INTERNAL
+// HELPER INTERNAL (LANGSUNG DI FILE INI)
 // ==========================================
 
 const formatTanggal = (tanggal) => {
@@ -20,8 +21,6 @@ const formatTanggal = (tanggal) => {
     day: "2-digit",
     month: "short",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 };
 
@@ -30,6 +29,8 @@ const formatTanggal = (tanggal) => {
 // ==========================================
 
 const SemuaMateriGuru = () => {
+  const navigate = useNavigate();
+
   // Custom Hook
   const { semuaMateri, isLoading, isError, error, refetch } =
     useSemuaMateriGuru();
@@ -84,16 +85,13 @@ const SemuaMateriGuru = () => {
   // MAIN UI
   // ==========================================
 
-  const linkFileDetail =
-    detail?.url_file ||
-    (detail?.alamat_file?.startsWith("http") ? detail.alamat_file : "");
-
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* HEADER */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
+          
             <h1 className="text-2xl font-bold text-gray-900">
               Semua Materi Pembelajaran
             </h1>
@@ -174,7 +172,7 @@ const SemuaMateriGuru = () => {
 
                   <p className="mt-1 text-xs font-medium text-gray-400">
                     Dibuat: {formatTanggal(item.dibuat_pada)}
-                    {item.jenis_file ? ` • Format: ${item.jenis_file}` : ""}
+                    {item.jenis_file ? ` â€¢ Format: ${item.jenis_file}` : ""}
                   </p>
 
                   <p className="mt-2 line-clamp-3 min-h-16 text-sm leading-relaxed text-gray-500">
@@ -212,10 +210,9 @@ const SemuaMateriGuru = () => {
               <button
                 type="button"
                 onClick={() => setDetail(null)}
-                aria-label="Tutup modal"
                 className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
               >
-                <FiX className="h-5 w-5" />
+                X
               </button>
             </div>
 
@@ -244,15 +241,7 @@ const SemuaMateriGuru = () => {
               {detail.deskripsi || "Tidak ada deskripsi."}
             </p>
 
-            {linkFileDetail && (
-              <div className="mt-4">
-                <ResourceLink
-                  href={linkFileDetail}
-                  name={detail.nama_file || detail.judul}
-                  label="Buka file materi"
-                />
-              </div>
-            )}
+            <div className="mt-4"><ResourceLink href={detail.alamat_file} name={detail.nama_file} label="Buka file materi" /></div>
 
             <button
               type="button"

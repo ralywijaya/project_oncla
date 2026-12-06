@@ -95,10 +95,10 @@ function GantiPassword() {
       <div className="w-full max-w-md rounded-xl border border-blue-100 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6">
           <Link
-            to="/profile-guru"
+            to={-1}
             className="text-xs font-medium text-blue-600 hover:underline"
           >
-            â† Kembali ke Profil
+            Kembali 
           </Link>
 
           <h1 className="mt-3 text-xl font-bold text-gray-900">
@@ -213,10 +213,10 @@ function GantiPassword() {
           <div className="flex items-center justify-between text-xs">
             <span className="text-gray-500">Lupa password saat ini?</span>
             <Link
-              to="/lupa-password"
+              to="/LupaPassword"
               className="font-semibold text-blue-600 hover:underline"
             >
-              Reset via Email â†’
+             Lupa Password
             </Link>
           </div>
 

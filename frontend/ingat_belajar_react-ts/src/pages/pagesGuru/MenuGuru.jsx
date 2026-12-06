@@ -1,10 +1,17 @@
 ﻿import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBookOpen, FiFileText, FiClock, FiCheckCircle, FiUsers, FiChevronRight } from "react-icons/fi";
-
+import {
+  FiBookOpen,
+  FiFileText,
+  FiClock,
+  FiCheckCircle,
+  FiUsers,
+  FiChevronRight,
+  FiClipboard,
+} from "react-icons/fi";
 import {
   useAmbilDashboardGuru,
-useBuatKelas,
+  useBuatKelas,
 } from "../../costomHook/DashBoardGuru";
 
 // ==========================================
@@ -48,11 +55,10 @@ const getErrorMessage = (error) => {
 };
 
 // ==========================================
-// KOMPONEN UTAMA
+// KOMPONEN UTAMA DASHBOARD GURU
 // ==========================================
 
 function MenuGuru() {
-  // Ambil data dashboard guru dari backend
   const {
     data: responseDashboard,
     isLoading,
@@ -84,11 +90,11 @@ function MenuGuru() {
     ? dataDashboard.aktivitas_murid
     : [];
 
-  // Data kartu statistik (5 metrik sesuai kebutuhan)
+  // Data kartu statistik (key backend tetap jumlah_siswa)
   const statistik = [
     {
       id: 1,
-      title: "Jumlah Siswa",
+      title: "Jumlah Murid",
       jumlah: Number(dataStatistik.jumlah_siswa) || 0,
       icon: FiUsers,
       color: "bg-blue-50 text-blue-600",
@@ -130,7 +136,7 @@ function MenuGuru() {
       title: "Buat Materi",
       description: "Buat materi pembelajaran baru",
       icon: FiBookOpen,
-      to: "/guru/materi",
+      to: "/DashBoardGuru/KelasGuru",
     },
     {
       id: 2,
@@ -148,7 +154,7 @@ function MenuGuru() {
       title: "Buat Tugas",
       description: "Buat tugas untuk murid",
       icon: FiFileText,
-      to: "/guru/tugas",
+      to: "/DashBoardGuru/KelasGuru",
     },
   ];
 
@@ -193,14 +199,15 @@ function MenuGuru() {
         maksimal_murid: 40,
       });
       setBukaModalKelas(false);
-      setPesanSukses("Kelas baru berhasil dibuat dan langsung diperbarui!");
+      setPesanSukses("Kelas baru berhasil dibuat dan langsung diperbarui.");
     } catch (err) {
       setPesanErrorModal(getErrorMessage(err));
     }
   };
 
-  // Icon detail
-  const DetailIcon = () => <FiChevronRight aria-hidden="true" className="h-5 w-5" />;
+  const DetailIcon = () => (
+    <FiChevronRight aria-hidden="true" className="h-5 w-5" />
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6">
@@ -336,7 +343,7 @@ function MenuGuru() {
                     Kelas yang Dibuat
                   </h2>
                   <p className="mt-1 text-xs text-gray-500">
-                    Daftar kelas milik kamu (terbaru di atas).
+                    Daftar kelas milik kamu, diurutkan dari yang terbaru.
                   </p>
                 </div>
 
@@ -361,33 +368,34 @@ function MenuGuru() {
                       className="flex items-center justify-between gap-3 p-5 transition hover:bg-gray-50"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-
-                        <FiFileText        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xl" />
-                       
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                          <FiUsers aria-hidden="true" className="h-5 w-5" />
+                        </div>
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <h3 className="truncate text-sm font-semibold text-gray-900">
-                              {item.nama_kelas}
+                              {item.nama_kelas || "Kelas tanpa nama"}
                             </h3>
                             <span className="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
-                              {item.kode_gabung}
+                              {item.kode_gabung || "-"}
                             </span>
                           </div>
 
                           <p className="mt-1 line-clamp-1 text-xs text-gray-500">
-                            {item.deskripsi || "Tidak ada deskripsi kelas"}
+                            {item.deskripsi || "Tidak ada deskripsi kelas."}
                           </p>
 
                           <p className="mt-1 text-xs text-gray-400">
-                            {item.jumlah_murid} / {item.maksimal_murid} Murid
+                            {item.jumlah_murid ?? 0} /{" "}
+                            {item.maksimal_murid ?? 0} murid
                           </p>
                         </div>
                       </div>
 
                       <Link
                         to={`/DashBoardGuru/Menukelas/${item.id_kelas}/PageTugasKelas`}
-                        aria-label={`Detail ${item.nama_kelas}`}
+                        aria-label={`Detail ${item.nama_kelas || "kelas"}`}
                         className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
                       >
                         <DetailIcon />
@@ -396,10 +404,8 @@ function MenuGuru() {
                   ))
                 ) : (
                   <div className="px-5 py-12 text-center">
-
-                    
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl">
-                      
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                      <FiUsers aria-hidden="true" className="h-6 w-6" />
                     </div>
 
                     <h3 className="mt-3 text-sm font-semibold text-gray-700">
@@ -422,7 +428,7 @@ function MenuGuru() {
                     Aktivitas Pengumpulan Tugas
                   </h2>
                   <p className="mt-1 text-xs text-gray-500">
-                    Diurutkan berdasarkan waktu pengumpulan terbaru.
+                    Pengumpulan tugas terbaru dari murid.
                   </p>
                 </div>
 
@@ -441,71 +447,79 @@ function MenuGuru() {
                     Memuat aktivitas pengumpulan tugas...
                   </div>
                 ) : aktivitasMurid.length > 0 ? (
-                  aktivitasMurid.map((item) => (
-                    <div
-                      key={item.id_pengumpulan}
-                      className="flex items-center justify-between gap-3 p-5 transition hover:bg-gray-50"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                         <div className="flex items-center gap-3">
+                  aktivitasMurid.map((item) => {
+                    const namaMurid = item.nama_siswa || "Murid";
+                    const judulTugas = item.judul_tugas || "Tugas tanpa judul";
+                    const sudahDinilai =
+                      String(item.status_penilaian || "")
+                        .trim()
+                        .toUpperCase() === "SUDAH_DINILAI";
+
+                    return (
+                      <div
+                        key={item.id_pengumpulan}
+                        className="flex items-center justify-between gap-3 p-5 transition hover:bg-gray-50"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
                           {item.foto_profil ? (
                             <img
                               src={item.foto_profil}
-                              alt=   {item.nama_siswa?.charAt(0)?.toUpperCase() || "M"}
-                              className="h-10 w-10 rounded-full object-cover"
+                              alt={`Foto profil ${namaMurid}`}
+                              className="h-10 w-10 shrink-0 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700">
-                              {item.nama_siswa?.charAt(0)?.toUpperCase() || "M"}
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700">
+                              {namaMurid.charAt(0).toUpperCase()}
                             </div>
                           )}
 
-                       
-                        </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="truncate text-sm font-semibold text-gray-900">
+                                {namaMurid}
+                              </h3>
 
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="truncate text-sm font-semibold text-gray-900">
-                              {item.nama_siswa}
-                            </h3>
+                              {sudahDinilai ? (
+                                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                                  Sudah Dinilai ({item.nilai ?? "-"})
+                                </span>
+                              ) : (
+                                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+                                  Belum Dinilai
+                                </span>
+                              )}
+                            </div>
 
-                            {item.status_penilaian === "SUDAH_DINILAI" ? (
-                              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                                Sudah Dinilai ({item.nilai ?? "-"})
+                            <p
+                              title={judulTugas}
+                              className="mt-1 truncate text-xs text-gray-600"
+                            >
+                              Mengumpulkan tugas{" "}
+                              <span className="font-medium text-gray-900">
+                                {judulTugas}
                               </span>
-                            ) : (
-                              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
-                                Belum Dinilai
-                              </span>
-                            )}
+                            </p>
+
+                            <p className="mt-1 text-xs text-gray-400">
+                              {formatWaktuRelatif(item.dikumpulkan_pada)}
+                            </p>
                           </div>
-
-                          <p className="mt-1 truncate text-xs text-gray-600">
-                            Mengumpulkan tugas{" "}
-                            <span className="font-medium text-gray-900">
-                              {item.judul_tugas}
-                            </span>
-                          </p>
-
-                          <p className="mt-1 text-xs text-gray-400">
-                            {formatWaktuRelatif(item.dikumpulkan_pada)}
-                          </p>
                         </div>
-                      </div>
 
-                      <Link
-                        to={`/DashBoardGuru/Menukelas/${item.id_kelas}/PageTugasKelas`}
-                        aria-label={`Detail tugas ${item.judul_tugas}`}
-                        className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
-                      >
-                        <DetailIcon />
-                      </Link>
-                    </div>
-                  ))
+                        <Link
+                          to={`/DashBoardGuru/Menukelas/${item.id_kelas}/PageTugasKelas`}
+                          aria-label={`Detail tugas ${judulTugas}`}
+                          className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          <DetailIcon />
+                        </Link>
+                      </div>
+                    );
+                  })
                 ) : (
                   <div className="px-5 py-12 text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl">
-                      ðŸ‘¨â€ðŸŽ“
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                      <FiClipboard aria-hidden="true" className="h-6 w-6" />
                     </div>
 
                     <h3 className="mt-3 text-sm font-semibold text-gray-700">
@@ -536,7 +550,7 @@ function MenuGuru() {
             <h3 className="text-lg font-bold text-gray-900">Buat Kelas Baru</h3>
             <p className="mt-1 text-xs text-gray-500">
               Kelas yang dibuat akan langsung tampil di dashboard tanpa perlu
-              refresh halaman.
+              memuat ulang halaman.
             </p>
 
             {pesanErrorModal && (

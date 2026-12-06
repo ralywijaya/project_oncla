@@ -98,14 +98,15 @@ function GantiPassword() {
             to={-1}
             className="text-xs font-medium text-blue-600 hover:underline"
           >
-            Kembali 
+            Kembali
           </Link>
 
           <h1 className="mt-3 text-xl font-bold text-gray-900">
             Ganti Password
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Verifikasi email dan password lama Anda sebelum membuat password baru.
+            Verifikasi email dan password lama Anda sebelum membuat password
+            baru.
           </p>
         </div>
 
@@ -216,7 +217,7 @@ function GantiPassword() {
               to="/LupaPassword"
               className="font-semibold text-blue-600 hover:underline"
             >
-             Lupa Password
+              Lupa Password
             </Link>
           </div>
 

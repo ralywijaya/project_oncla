@@ -4,7 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 
 // Aset (Sesuaikan path-nya jika ada yang berbeda)
 import Warning from "../assets/beranda/Warning.png";
-import foto from"../assets/fotoprofil.png"
+import foto from "../assets/fotoprofil.png";
 
 import "./Profil.css";
 import { GoogleLogin } from "@react-oauth/google";
@@ -22,26 +22,21 @@ import {
 import { useSelector } from "react-redux";
 
 export default function Profil() {
-    
   const Navigate = useNavigate();
   const Fotoref = useRef(null);
-const [loadingGoogle, setLoadingGoogle] = useState(false);
+  const [loadingGoogle, setLoadingGoogle] = useState(false);
   const { UserPaket } = useSelector((state) => state.Akun);
   const token = localStorage.getItem("token");
 
   const decoded = token ? jwtDecode(token) : null;
 
- const [Foto, setFoto] = useState(
-  decoded?.foto_profil || foto
-);
+  const [Foto, setFoto] = useState(decoded?.foto_profil || foto);
 
-  const [Nama, setNama] = useState(
-  decoded?.user_nama || ""
-);
+  const [Nama, setNama] = useState(decoded?.user_nama || "");
 
   const [Ubah, setUbah] = useState(false);
   const [ErrorBE, setErrorBE] = useState("");
-const [ErrorNama, setErrorNama] = useState("");
+  const [ErrorNama, setErrorNama] = useState("");
   // 1. Ambil token dan periksa keamanannya
 
   if (!token || typeof token !== "string") {
@@ -80,37 +75,36 @@ const [ErrorNama, setErrorNama] = useState("");
   }
 
   // Fungsi Simpan (Update User)
- async function Handlesimpan() {
-  if (!Nama.trim()) {
-    setErrorNama("Nama pengguna tidak boleh kosong.");
-    return;
-  }
+  async function Handlesimpan() {
+    if (!Nama.trim()) {
+      setErrorNama("Nama pengguna tidak boleh kosong.");
+      return;
+    }
 
-  const setuju = window.confirm("Apakah kamu mau mengganti Nama?");
+    const setuju = window.confirm("Apakah kamu mau mengganti Nama?");
 
-  if (setuju) {
-    try {
-      setErrorNama("");
-      setErrorBE("");
+    if (setuju) {
+      try {
+        setErrorNama("");
+        setErrorBE("");
 
-      await UbahUser({
-        user_nama: Nama,
-      });
+        await UbahUser({
+          user_nama: Nama,
+        });
 
-      // console.log(data);
+        // console.log(data);
 
-      alert("Nama berhasil diubah. Silakan login kembali dengan nama baru.");
+        alert("Nama berhasil diubah. Silakan login kembali dengan nama baru.");
 
-      localStorage.removeItem("token");
-      Navigate("/Masuk");
-    } catch (error) {
-      setErrorBE(
-        error.response?.data?.message ||
-        "Nama pengguna gagal diubah."
-      );
+        localStorage.removeItem("token");
+        Navigate("/Masuk");
+      } catch (error) {
+        setErrorBE(
+          error.response?.data?.message || "Nama pengguna gagal diubah."
+        );
+      }
     }
   }
-}
 
   // Fungsi Hapus Akun (Belum ada isinya, tapi saya rapikan)
   async function HandleHapus() {
@@ -133,7 +127,7 @@ const [ErrorNama, setErrorNama] = useState("");
     }
   }
   const handleGoogleLogin = async (response) => {
-     setLoadingGoogle(true)
+    setLoadingGoogle(true);
     try {
       const googleToken = response.credential;
 
@@ -150,9 +144,8 @@ const [ErrorNama, setErrorNama] = useState("");
     } catch (error) {
       console.error(error.response?.data?.message || error.message);
       setErrorBE(error.response?.data?.message || error.message);
-    }
-      finally{
-      setLoadingGoogle(false)
+    } finally {
+      setLoadingGoogle(false);
     }
   };
 
@@ -188,7 +181,6 @@ const [ErrorNama, setErrorNama] = useState("");
         )} */}
 
         <div className="box-profildata">
-          
           <div>
             <h2>Profil Saya</h2>
           </div>
@@ -213,51 +205,47 @@ const [ErrorNama, setErrorNama] = useState("");
                 ref={Fotoref}
               />
               <div className="max-file">
-               
                 <div>Maksimal 2MB</div>
               </div>
             </div>
           </div>
 
-       <div className="pengguna">
-  <div className="input-pengguna">
-    <p>Nama pengguna</p>
+          <div className="pengguna">
+            <div className="input-pengguna">
+              <p>Nama pengguna</p>
 
-    <input
-      className={ErrorNama || ErrorBE ? "input-error" : ""}
-      value={Nama}
-      onChange={(e) => {
-        setNama(e.target.value);
-        setErrorNama("");
-        setErrorBE("");
-      }}
-      type="text"
-      placeholder="Nama pengguna"
-      readOnly={!Ubah}
-    />
-
-    {(ErrorNama || ErrorBE) && (
-      <p className="error-message">
-        {ErrorNama || ErrorBE}
-      </p>
-    )}
-  </div>
-
-  <div>
-    <button onClick={Handleclik}>edit</button>
-   
-  </div>
-</div>
-
-         <div className="email">
-              <p>Email</p>
               <input
-                type="email"
-                placeholder="Email"
-                value={decoded.email}
-                readOnly
+                className={ErrorNama || ErrorBE ? "input-error" : ""}
+                value={Nama}
+                onChange={(e) => {
+                  setNama(e.target.value);
+                  setErrorNama("");
+                  setErrorBE("");
+                }}
+                type="text"
+                placeholder="Nama pengguna"
+                readOnly={!Ubah}
               />
+
+              {(ErrorNama || ErrorBE) && (
+                <p className="error-message">{ErrorNama || ErrorBE}</p>
+              )}
             </div>
+
+            <div>
+              <button onClick={Handleclik}>edit</button>
+            </div>
+          </div>
+
+          <div className="email">
+            <p>Email</p>
+            <input
+              type="email"
+              placeholder="Email"
+              value={decoded.email}
+              readOnly
+            />
+          </div>
 
           <div>
             <Link to={"/LupaPassword"}>Ganti Password</Link>
@@ -273,7 +261,6 @@ const [ErrorNama, setErrorNama] = useState("");
             </button>
           </div>
         </div>
-       
       </section>
 
       <div>

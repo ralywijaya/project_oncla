@@ -1,5 +1,4 @@
-﻿
-import { useState } from "react";
+﻿import { useState } from "react";
 import "./css/form.css";
 import { Link } from "react-router-dom";
 
@@ -40,13 +39,11 @@ export default function Form({
 
       {/* PASSWORD */}
       <div className="box-konfirmasi-password">
-         <label className="label-daftar" htmlFor="password">
-            Masukan Sandi
-          </label>
-      
-        <div className="input-konfirmasi-password">
-       
+        <label className="label-daftar" htmlFor="password">
+          Masukan Sandi
+        </label>
 
+        <div className="input-konfirmasi-password">
           <input
             className="input-userpassword"
             style={Error.password ? { border: "1px solid red" } : {}}
@@ -58,33 +55,28 @@ export default function Form({
             placeholder="Masukan Kata Sandi"
           />
 
-         
-             <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked) } />
-
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(e) => setShowPassword(e.target.checked)}
+          />
         </div>
         <div>
-           {Error.password && <span style={{ color: "red" }}>Password wajib diisi</span>}
+          {Error.password && (
+            <span style={{ color: "red" }}>Password wajib diisi</span>
+          )}
         </div>
-
-
-       
       </div>
 
       {/* CONFIRM PASSWORD */}
       <div className="box-konfirmasi-password">
-         <label className="label-daftar" htmlFor="confirm-password">
-            Konfirmasi kata sandi
-          </label>
+        <label className="label-daftar" htmlFor="confirm-password">
+          Konfirmasi kata sandi
+        </label>
         <div className="input-konfirmasi-password">
-         
-
           <input
             className="input-userpassword"
-            style={
-              Error.confirmPassword
-                ? { border: "1px solid red" }
-                : {}
-            }
+            style={Error.confirmPassword ? { border: "1px solid red" } : {}}
             value={ConfirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             id="confirm-password"
@@ -92,15 +84,18 @@ export default function Form({
             name="confirm-password"
             placeholder="Masukan Kata Sandi"
           />
-          <input type="checkbox" checked={showConfirmPassword} onChange={(e) => setShowConfirmPassword(e.target.checked) } />
-
-        
-      
+          <input
+            type="checkbox"
+            checked={showConfirmPassword}
+            onChange={(e) => setShowConfirmPassword(e.target.checked)}
+          />
         </div>
-<div>   {Error.confirmPassword && (
-            <span style={{color:"red"}}>Konfirmasi Password Salah</span>
-          )}</div>
-        
+        <div>
+          {" "}
+          {Error.confirmPassword && (
+            <span style={{ color: "red" }}>Konfirmasi Password Salah</span>
+          )}
+        </div>
 
         <div className="list-masuk">
           <p>
@@ -110,12 +105,7 @@ export default function Form({
         </div>
       </div>
 
-      {ErrorBE && (
-        <p style={{ color: "red" }}>
-          {ErrorBE}
-        </p>
-      )}
+      {ErrorBE && <p style={{ color: "red" }}>{ErrorBE}</p>}
     </>
   );
 }
-

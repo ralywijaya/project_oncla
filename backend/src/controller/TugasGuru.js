@@ -7,21 +7,9 @@ const { hapusBanyakFileCloudinary } = require("./HapusFileCloudinary");
 // KONFIGURASI
 // ==========================================
 
-const JENIS_TUGAS = [
-  "Kuis",
-  "Esai",
-  "Jawaban Teks",
-  "Berkas",
-];
+const JENIS_TUGAS = ["Kuis", "Esai", "Jawaban Teks", "Berkas"];
 
-const FORMAT_FILE_DIIZINKAN = [
-  "pdf",
-  "jpg",
-  "jpeg",
-  "png",
-  "doc",
-  "docx",
-];
+const FORMAT_FILE_DIIZINKAN = ["pdf", "jpg", "jpeg", "png", "doc", "docx"];
 
 const MAKSIMAL_FILE = 5;
 const MAKSIMAL_UKURAN = 10 * 1024 * 1024;
@@ -113,11 +101,7 @@ const verifikasiFile = async (daftarFile) => {
   const hasil = [];
 
   for (const file of daftarFile) {
-    if (
-      !file ||
-      typeof file.public_id !== "string" ||
-      !file.public_id.trim()
-    ) {
+    if (!file || typeof file.public_id !== "string" || !file.public_id.trim()) {
       throw new Error("Public ID file tidak valid.");
     }
 
@@ -125,10 +109,7 @@ const verifikasiFile = async (daftarFile) => {
       throw new Error("Tipe resource file tidak valid.");
     }
 
-    if (
-      typeof file.nama_file !== "string" ||
-      !file.nama_file.trim()
-    ) {
+    if (typeof file.nama_file !== "string" || !file.nama_file.trim()) {
       throw new Error("Nama file tidak valid.");
     }
 
@@ -141,17 +122,12 @@ const verifikasiFile = async (daftarFile) => {
     let dataCloudinary;
 
     try {
-      dataCloudinary = await cloudinary.api.resource(
-        file.public_id.trim(),
-        {
-          resource_type: file.resource_type,
-          type: "upload",
-        }
-      );
+      dataCloudinary = await cloudinary.api.resource(file.public_id.trim(), {
+        resource_type: file.resource_type,
+        type: "upload",
+      });
     } catch {
-      throw new Error(
-        "File tidak ditemukan atau tidak valid di Cloudinary."
-      );
+      throw new Error("File tidak ditemukan atau tidak valid di Cloudinary.");
     }
 
     const format = dataCloudinary.format?.toLowerCase();
@@ -163,9 +139,7 @@ const verifikasiFile = async (daftarFile) => {
     }
 
     if (dataCloudinary.bytes > MAKSIMAL_UKURAN) {
-      throw new Error(
-        `${nama_file} melebihi batas ukuran 10 MB.`
-      );
+      throw new Error(`${nama_file} melebihi batas ukuran 10 MB.`);
     }
 
     if (!dataCloudinary.secure_url) {
@@ -482,14 +456,10 @@ const EditTugas = async (req, res) => {
         : [];
 
     const daftarFileBaru =
-      !sudahDigunakan && Array.isArray(file_tugas)
-        ? file_tugas
-        : [];
+      !sudahDigunakan && Array.isArray(file_tugas) ? file_tugas : [];
 
     const jumlahFileAkhir =
-      tugasLama.file_tugas.length -
-      idFileHapus.length +
-      daftarFileBaru.length;
+      tugasLama.file_tugas.length - idFileHapus.length + daftarFileBaru.length;
 
     if (jumlahFileAkhir > MAKSIMAL_FILE) {
       return res.status(400).json({
@@ -498,9 +468,7 @@ const EditTugas = async (req, res) => {
     }
 
     const fileTerverifikasi =
-      daftarFileBaru.length > 0
-        ? await verifikasiFile(daftarFileBaru)
-        : [];
+      daftarFileBaru.length > 0 ? await verifikasiFile(daftarFileBaru) : [];
 
     // Simpan daftar URL file lama yang akan dihapus dari Cloudinary setelah DB berhasil diupdate
     const urlFileDihapus =

@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api";
 
@@ -13,10 +12,7 @@ const ambilTugasKelas = async (id_kelas) => {
 };
 
 const buatTugas = async ({ id_kelas, data }) => {
-  const response = await api.post(
-    `/KelasGuru/${id_kelas}/Tugas`,
-    data
-  );
+  const response = await api.post(`/KelasGuru/${id_kelas}/Tugas`, data);
   return response.data;
 };
 
@@ -86,4 +82,3 @@ const useTugasKelas = (id_kelas) => {
 };
 
 export default useTugasKelas;
-

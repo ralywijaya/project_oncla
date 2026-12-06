@@ -19,7 +19,11 @@ const AmbilDetailPengguna = async (req, res) => {
     // 2. Ambil dan validasi id_pengguna dari params
     const { id_pengguna } = req.params;
 
-    if (!id_pengguna || typeof id_pengguna !== "string" || !id_pengguna.trim()) {
+    if (
+      !id_pengguna ||
+      typeof id_pengguna !== "string" ||
+      !id_pengguna.trim()
+    ) {
       return res.status(400).json({
         status: "error",
         message: "ID pengguna wajib diberikan pada parameter URL.",

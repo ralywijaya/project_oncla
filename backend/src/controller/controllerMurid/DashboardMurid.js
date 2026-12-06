@@ -1,8 +1,5 @@
 const prisma = require("../../config/prisma.config");
-const {
-  validasiAksesMurid,
-  errorServer,
-} = require("./ValidasiMurid");
+const { validasiAksesMurid, errorServer } = require("./ValidasiMurid");
 
 // =====================================================
 // AMBIL DATA DASHBOARD UTAMA MURID
@@ -58,7 +55,9 @@ const AmbilDashboardMurid = async (req, res) => {
     // Filter sasaran dari kelas yang diikuti ATAU langsung ke id_siswa
     const kondisiSasaran = [
       { id_siswa: id_pengguna },
-      ...(daftarIdKelas.length > 0 ? [{ id_kelas: { in: daftarIdKelas } }] : []),
+      ...(daftarIdKelas.length > 0
+        ? [{ id_kelas: { in: daftarIdKelas } }]
+        : []),
     ];
 
     // 3. Jalankan 4 query secara paralel (tugas, materi, aktivitas pengumpulan, dan profil murid)
@@ -126,8 +125,8 @@ const AmbilDashboardMurid = async (req, res) => {
         prisma.pengguna.findUnique({
           where: { id_pengguna },
           select: {
-            nama: true,          // Mengambil nama murid
-            foto_profil: true,   // Mengambil foto profil murid
+            nama: true, // Mengambil nama murid
+            foto_profil: true, // Mengambil foto profil murid
           },
         }),
       ]);
@@ -172,9 +171,8 @@ const AmbilDashboardMurid = async (req, res) => {
     const tugasSudahDikerjakan = semuaTugas.filter((t) => t.sudah_dikerjakan);
 
     // 5. Hitung jumlah materi unik
-    const totalMateriUnik = new Set(
-      sasaranMateri.map((item) => item.id_materi)
-    ).size;
+    const totalMateriUnik = new Set(sasaranMateri.map((item) => item.id_materi))
+      .size;
 
     // 6. Format riwayat aktivitas pengumpulan tugas murid
     const aktivitasPengumpulan = riwayatPengumpulan.map((item) => {
@@ -198,7 +196,7 @@ const AmbilDashboardMurid = async (req, res) => {
         dikumpulkan_pada: item.dikumpulkan_pada,
         status_penilaian: item.penilaian ? "SUDAH_DINILAI" : "BELUM_DINILAI",
         nilai: item.penilaian?.nilai ?? null,
-        
+
         // --- DITAMBAHKAN DI SINI ---
         nama_pengguna: dataMurid?.nama || "Murid", // Nama murid yang melakukan aktivitas pengumpulan
         foto_profil: dataMurid?.foto_profil || null, // Foto profil murid yang melakukan pengumpulan

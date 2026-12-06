@@ -1,9 +1,8 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
-const { AunthLogin} = require('../controller/LoginAuthController');
+const { AunthLogin } = require("../controller/LoginAuthController");
 
-router.post('/', AunthLogin);
-
+router.post("/", AunthLogin);
 
 module.exports = router;

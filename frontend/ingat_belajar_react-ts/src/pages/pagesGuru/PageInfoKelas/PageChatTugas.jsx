@@ -277,7 +277,8 @@ function ModalChatTugas({ tugas, id_kelas, onClose }) {
                 Belum ada diskusi pada tugas ini
               </p>
               <p className="mt-1 text-xs text-gray-400">
-                Kirim pengumuman atau arahan pertama untuk seluruh murid di kelas.
+                Kirim pengumuman atau arahan pertama untuk seluruh murid di
+                kelas.
               </p>
             </div>
           ) : (
@@ -451,8 +452,8 @@ function ModalChatTugas({ tugas, id_kelas, onClose }) {
               sedangKirim
                 ? "Mengirim pesan..."
                 : sedangHapus
-                ? "Menghapus pesan..."
-                : "Tulis arahan atau balasan untuk kelas..."
+                  ? "Menghapus pesan..."
+                  : "Tulis arahan atau balasan untuk kelas..."
             }
             disabled={sedangKirim || sedangHapus || isLoading}
             className="flex-1 rounded-full border border-gray-300 bg-slate-50 px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:opacity-60"

@@ -266,7 +266,6 @@
 //   @@index([id_tugas])
 // }
 
-
 // model link_kuis {
 //   id_link_kuis String    @id @default(uuid()) @db.Char(36)
 //   id_tugas     String    @unique @db.Char(36)
@@ -276,16 +275,15 @@
 //   tugas        tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
 // }
 
-// untuk murid nantinya akan mengambil data costomehook yang dimana akan mengunkan id_kelas jadi setiap kelas murid bisa beda nanti aku akan kamu suruh buatkan setup dari controller before,route be dan server ,nanti kamu juga harus buat costomehook menggunkan querry client 
+// untuk murid nantinya akan mengambil data costomehook yang dimana akan mengunkan id_kelas jadi setiap kelas murid bisa beda nanti aku akan kamu suruh buatkan setup dari controller before,route be dan server ,nanti kamu juga harus buat costomehook menggunkan querry client
 
 // nantinya murid bisa berupa card table dan  dikiri ada ikon detail yang akan bisa menagarah ke halaman profile milik murid
 
-// untuk tugas nantinya akan mengambil data costomehook yang dimana akan mengunkan id_kelas jadi setiap kelas murid bisa beda untuk tugasnya ,jadi akan menggunkan sasaran_tugas di database data tugas mana yang dimiliki kelas ini dan harus mempunyai valiadasi jika error dan harus juga ada validasi pengguna apakah pengguna ini sudah benar atau belum  nanti aku akan kamu suruh buatkan setup dari controller be,route be dan server ,nanti kamu juga harus buat costomehook menggunkan querry client 
+// untuk tugas nantinya akan mengambil data costomehook yang dimana akan mengunkan id_kelas jadi setiap kelas murid bisa beda untuk tugasnya ,jadi akan menggunkan sasaran_tugas di database data tugas mana yang dimiliki kelas ini dan harus mempunyai valiadasi jika error dan harus juga ada validasi pengguna apakah pengguna ini sudah benar atau belum  nanti aku akan kamu suruh buatkan setup dari controller be,route be dan server ,nanti kamu juga harus buat costomehook menggunkan querry client
 
+// dan nantinya disebalah pojok kiri akan ada tombol buat dan dibawahnya akan berisi card tugas yang sudah dibuat nantinya dicard akan ada tombol drowdown ikon  untuk menampilkan detail tugas,penilaian_tugas,dan juga edit tugas
 
-// dan nantinya disebalah pojok kiri akan ada tombol buat dan dibawahnya akan berisi card tugas yang sudah dibuat nantinya dicard akan ada tombol drowdown ikon  untuk menampilkan detail tugas,penilaian_tugas,dan juga edit tugas 
-
-// untuk_penilaian tuags sendiri nantinya akan berisi data siswa yang sudah mengumpukan tugas dan yang belum akan ada dibawahnya 
+// untuk_penilaian tuags sendiri nantinya akan berisi data siswa yang sudah mengumpukan tugas dan yang belum akan ada dibawahnya
 
 // kalau yang sudah mengumpukan kita akan ada tombol nilai yang dimana akan berisi informasi murid dari tugas dan nama ,ada juga file yang dikirim siswa dan juga ada deskrpsi dari siswa setelah itu akan ada umpan balik dari guru dan penilaian dari guru
 
@@ -293,18 +291,13 @@
 
 // dan sertakan juga ada ikon utuk pesan yang dimana akan menampilkan pesan dari murid dan nanti guru juga bisa membalasnya(tapi untuk ini database di schema belum ada jadi bisa tolong dibuatkan agar nanti tinggal migrate)
 
-
-
-// untuk materi nantinya akan mengambil data costomehook yang dimana akan mengunkan id_kelas jadi setiap kelas murid bisa beda untuk tugasnya ,jadi akan menggunkan sasaran_materi di database data materi mana yang dimiliki kelas ini dan harus mempunyai valiadasi jika error dan harus juga ada validasi pengguna apakah pengguna ini sudah benar atau belum  nanti aku akan kamu suruh buatkan setup dari controller be,route be dan server ,nanti kamu juga harus buat costomehook menggunkan querry client 
+// untuk materi nantinya akan mengambil data costomehook yang dimana akan mengunkan id_kelas jadi setiap kelas murid bisa beda untuk tugasnya ,jadi akan menggunkan sasaran_materi di database data materi mana yang dimiliki kelas ini dan harus mempunyai valiadasi jika error dan harus juga ada validasi pengguna apakah pengguna ini sudah benar atau belum  nanti aku akan kamu suruh buatkan setup dari controller be,route be dan server ,nanti kamu juga harus buat costomehook menggunkan querry client
 
 // untuk card nya juga akan menampilkan judul dan deskripsi dan ada edit juga dan detailnya
 
-
-
-// total ada 5 halama halaman utnuk nabar itu untuk outletnya dan 3 halaman untuk murid,tugas,materi 
+// total ada 5 halama halaman utnuk nabar itu untuk outletnya dan 3 halaman untuk murid,tugas,materi
 
 //  1 untuk penilaian tugas nantinya (tolong buatkan juga halaman kembali pada saat dihalaamn ini ya)
-
 
 import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
 import useKelasGuru from "../../../costomHook/KelasGuru";
@@ -316,17 +309,10 @@ const MenuKelas = ({ children }) => {
   const { id_kelas } = useParams();
   const navigate = useNavigate();
 
-  const {
-    kelas,
-    isLoading,
-    isError,
-    error,
-  } = useKelasGuru();
+  const { kelas, isLoading, isError, error } = useKelasGuru();
 
   // Cari kelas berdasarkan ID dari URL
-  const kelasAktif = kelas.find(
-    (item) => item.id_kelas === id_kelas
-  );
+  const kelasAktif = kelas.find((item) => item.id_kelas === id_kelas);
 
   // ==========================================
   // LOADING
@@ -403,7 +389,6 @@ const MenuKelas = ({ children }) => {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6">
-
       {/* ======================================
           TOMBOL KEMBALI
       ====================================== */}
@@ -412,7 +397,6 @@ const MenuKelas = ({ children }) => {
         onClick={() => navigate("/DashboardGuru/KelasGuru")}
         className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-blue-700"
       >
-     
         Kembali ke Daftar Kelas
       </button>
 
@@ -421,9 +405,7 @@ const MenuKelas = ({ children }) => {
       ====================================== */}
 
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-
           <div>
             <span className="mb-2 inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
               Kelas Guru
@@ -439,25 +421,19 @@ const MenuKelas = ({ children }) => {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:min-w-56">
-
             <div className="rounded-lg bg-blue-50 p-3">
-              <p className="text-xs text-gray-500">
-                Maksimal Murid
-              </p>
+              <p className="text-xs text-gray-500">Maksimal Murid</p>
               <p className="mt-1 text-xl font-bold text-blue-700">
                 {kelasAktif.maksimal_murid ?? 200}
               </p>
             </div>
 
             <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-xs text-gray-500">
-                Kode Kelas
-              </p>
+              <p className="text-xs text-gray-500">Kode Kelas</p>
               <p className="mt-1 break-all text-sm font-bold text-gray-800">
                 {kelasAktif.kode_gabung}
               </p>
             </div>
-
           </div>
         </div>
       </div>
@@ -467,9 +443,7 @@ const MenuKelas = ({ children }) => {
       ====================================== */}
 
       <div className="border-b border-gray-200">
-
         <nav className="-mb-px flex gap-6 overflow-x-auto">
-
           {menu.map((item) => (
             <NavLink
               key={item.path}
@@ -485,7 +459,6 @@ const MenuKelas = ({ children }) => {
               {item.label}
             </NavLink>
           ))}
-
         </nav>
       </div>
 
@@ -496,11 +469,8 @@ const MenuKelas = ({ children }) => {
       <div className="min-h-[400px]">
         {children ?? <Outlet context={{ kelas: kelasAktif }} />}
       </div>
-
     </div>
   );
 };
 
 export default MenuKelas;
-
-

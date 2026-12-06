@@ -1,11 +1,9 @@
-
 import "./PageFilmSekeleton";
 
 export default function PageFilmSkeleton() {
   return (
     <section className="section-page-film-skeleton">
       <div className="film-play-skeleton">
-
         {/* Judul */}
         <div className="skeleton-title"></div>
 
@@ -26,7 +24,6 @@ export default function PageFilmSkeleton() {
 
         {/* Detail */}
         <div className="skeleton-detail">
-
           {/* Deskripsi */}
           <div className="skeleton-description">
             <div></div>
@@ -47,7 +44,6 @@ export default function PageFilmSkeleton() {
 
           {/* Production */}
           <div className="skeleton-production"></div>
-
         </div>
       </div>
 
@@ -57,10 +53,7 @@ export default function PageFilmSkeleton() {
 
         <div className="card-film-skeleton">
           {Array.from({ length: 10 }).map((_, index) => (
-            <div
-              className="box-film-skeleton"
-              key={index}
-            >
+            <div className="box-film-skeleton" key={index}>
               <div className="skeleton-poster"></div>
               <div className="skeleton-movie-title"></div>
             </div>
@@ -70,4 +63,3 @@ export default function PageFilmSkeleton() {
     </section>
   );
 }
-

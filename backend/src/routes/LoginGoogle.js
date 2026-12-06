@@ -1,12 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
-const {
- GoogleLogin
-}=require("../controller/GoogleController");
+const { GoogleLogin } = require("../controller/GoogleController");
 
+router.post("/", GoogleLogin);
 
-router.post("/",GoogleLogin);
-
-
-module.exports=router;
+module.exports = router;

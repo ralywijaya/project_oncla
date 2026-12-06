@@ -20,10 +20,18 @@ import OnclaLogo from "./OnclaLogo";
 const MENU_MURID = [
   { name: "Dashboard", icon: FiGrid, path: "/DashboardMurid/MenuMurid" },
   { name: "Kelas", icon: FiUsers, path: "/DashboardMurid/KelasMurid" },
-  { name: "Materi Murid", icon: FiBookOpen, path: "/DashboardMurid/MateriMurid" },
+  {
+    name: "Materi Murid",
+    icon: FiBookOpen,
+    path: "/DashboardMurid/MateriMurid",
+  },
   { name: "Tugas Murid", icon: FiFileText, path: "/DashboardMurid/TugasMurid" },
   { name: "Profile", icon: FiUser, path: "/DashboardMurid/ProfileMurid" },
-  { name: "Tutorial", icon: FiPlayCircle, path: "/DashboardMurid/TutorialMurid" },
+  {
+    name: "Tutorial",
+    icon: FiPlayCircle,
+    path: "/DashboardMurid/TutorialMurid",
+  },
   { name: "Bantuan", icon: FiLifeBuoy, path: "/DashboardMurid/PusatBantuan" },
 ];
 

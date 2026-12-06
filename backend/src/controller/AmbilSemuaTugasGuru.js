@@ -72,7 +72,8 @@ const AmbilSemuaTugasGuru = async (req, res) => {
     if (pengguna.peran !== "GURU") {
       return res.status(403).json({
         status: "error",
-        message: "Akses ditolak. Fitur ini hanya untuk pengguna dengan peran GURU.",
+        message:
+          "Akses ditolak. Fitur ini hanya untuk pengguna dengan peran GURU.",
       });
     }
 

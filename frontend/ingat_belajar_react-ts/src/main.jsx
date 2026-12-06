@@ -24,9 +24,6 @@
 //   </StrictMode>
 // );
 
-
-
-
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -35,20 +32,16 @@ import queryClient from "../src/config/QueryClient";
 import { Router } from "../src/utils/Router";
 // import Masuk from './Masuk/Masuk.jsx'
 import { RouterProvider } from "react-router-dom";
-import "./styles/index.css"
+import "./styles/index.css";
 // import App from './App.jsx'
 
 const element = document.getElementById("root");
 const root = createRoot(element);
 
 root.render(
- 
-      <QueryClientProvider client={queryClient}>
-          <StrictMode>
-        <RouterProvider router={Router} />
-      </StrictMode>
-      </QueryClientProvider>
-    
- 
+  <QueryClientProvider client={queryClient}>
+    <StrictMode>
+      <RouterProvider router={Router} />
+    </StrictMode>
+  </QueryClientProvider>
 );
-

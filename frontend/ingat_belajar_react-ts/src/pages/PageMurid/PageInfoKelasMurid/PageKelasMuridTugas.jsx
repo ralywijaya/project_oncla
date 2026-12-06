@@ -331,7 +331,9 @@ function TugasKelasMurid() {
     setPesanSukses("");
     try {
       const response = await hapusPengumpulan(tugas.id_tugas);
-      setPesanSukses(response?.message || "Pengumpulan tugas berhasil dihapus.");
+      setPesanSukses(
+        response?.message || "Pengumpulan tugas berhasil dihapus."
+      );
       if (tugasDetail?.id_tugas === tugas.id_tugas) setTugasDetail(null);
     } catch (err) {
       alert(getErrorMessage(err));
@@ -601,7 +603,8 @@ function TugasKelasMurid() {
                     Belum ada obrolan
                   </p>
                   <p className="mt-1 text-xs text-gray-400">
-                    Jadilah yang pertama untuk menanyakan atau mengulas tugas ini!
+                    Jadilah yang pertama untuk menanyakan atau mengulas tugas
+                    ini!
                   </p>
                 </div>
               ) : (
@@ -654,8 +657,8 @@ function TugasKelasMurid() {
                               apakahGuru
                                 ? "border border-blue-100/50 bg-blue-50/70"
                                 : apakahPesanSendiri
-                                ? "border border-blue-200 bg-blue-50/40"
-                                : "border border-gray-200 bg-white"
+                                  ? "border border-blue-200 bg-blue-50/40"
+                                  : "border border-gray-200 bg-white"
                             }`}
                           >
                             {/* Quote Reply */}
@@ -757,17 +760,15 @@ function TugasKelasMurid() {
                   isSending
                     ? "Sedang mengirim..."
                     : isDeletingMessage
-                    ? "Menghapus pesan..."
-                    : "Tulis pesan diskusi di sini..."
+                      ? "Menghapus pesan..."
+                      : "Tulis pesan diskusi di sini..."
                 }
                 disabled={isSending || isDeletingMessage || loadingChat}
                 className="flex-1 rounded-full border border-gray-300 bg-slate-50 px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
               />
               <button
                 type="submit"
-                disabled={
-                  !isiChatBaru.trim() || isSending || isDeletingMessage
-                }
+                disabled={!isiChatBaru.trim() || isSending || isDeletingMessage}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
               >
                 <FiSend className="mr-0.5 h-4 w-4 rotate-45 transform" />
@@ -889,8 +890,8 @@ function TugasKelasMurid() {
                   {isUploading
                     ? "Mengunggah File..."
                     : isSubmitting
-                    ? "Mengirim..."
-                    : "Kumpulkan Tugas"}
+                      ? "Mengirim..."
+                      : "Kumpulkan Tugas"}
                 </button>
               </div>
             </form>

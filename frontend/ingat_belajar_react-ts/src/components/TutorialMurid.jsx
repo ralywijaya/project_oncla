@@ -29,7 +29,7 @@ const panduanPerTab = {
     langkah: [
       {
         judul: "1. Buka form gabung kelas",
-        isi: "Klik + Gabung Kelas di kanan atas. Jika belum ikut kelas mana pun, layar menampilkan tulisan \"Belum bergabung di kelas mana pun\".",
+        isi: 'Klik + Gabung Kelas di kanan atas. Jika belum ikut kelas mana pun, layar menampilkan tulisan "Belum bergabung di kelas mana pun".',
       },
       {
         judul: "2. Masukkan kode dari guru",
@@ -75,7 +75,7 @@ const panduanPerTab = {
       "Dipakai untuk membaca materi yang dibagikan guru ke kelas. Murid hanya bisa melihat dan membuka file, tidak mengubah atau menghapus.",
     catatanJudul: "Materi masih kosong?",
     catatanIsi:
-      "Murid tidak menambahkan materi sendiri. Kalau tertulis \"Belum ada materi\", tunggu guru membagikan materi ke kelas ini.",
+      'Murid tidak menambahkan materi sendiri. Kalau tertulis "Belum ada materi", tunggu guru membagikan materi ke kelas ini.',
     langkah: [
       {
         judul: "1. Pilih kartu materi",
@@ -209,7 +209,8 @@ const checklistMurid = [
   },
   {
     id: "nilai",
-    label: "Cek ulang jawaban sebelum guru menilai karena pengumpulan akan terkunci",
+    label:
+      "Cek ulang jawaban sebelum guru menilai karena pengumpulan akan terkunci",
   },
 ];
 

@@ -72,8 +72,8 @@ function SemuaTugasMurid() {
     filterStatus === "BELUM"
       ? tugasBelumDikerjakan
       : filterStatus === "SUDAH"
-      ? tugasSudahDikerjakan
-      : semuaTugas;
+        ? tugasSudahDikerjakan
+        : semuaTugas;
 
   const bukaModalKerjakan = (tugas) => {
     setTugasKerjakan(tugas);
@@ -189,7 +189,9 @@ function SemuaTugasMurid() {
 
     try {
       const response = await hapusPengumpulan(tugas.id_tugas);
-      setPesanSukses(response?.message || "Pengumpulan tugas berhasil dihapus.");
+      setPesanSukses(
+        response?.message || "Pengumpulan tugas berhasil dihapus."
+      );
       if (tugasDetail?.id_tugas === tugas.id_tugas) {
         setTugasDetail(null);
       }
@@ -204,7 +206,6 @@ function SemuaTugasMurid() {
         {/* HEADER */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            
             <h1 className="text-2xl font-bold text-gray-900">Semua Tugas</h1>
             <p className="mt-1 text-sm text-gray-500">
               Seluruh tugas dari kelas yang diikuti beserta status pengerjaan.
@@ -512,8 +513,8 @@ function SemuaTugasMurid() {
                   {isUploading
                     ? "Mengunggah File..."
                     : isSubmitting
-                    ? "Mengirim..."
-                    : "Kumpulkan Tugas"}
+                      ? "Mengirim..."
+                      : "Kumpulkan Tugas"}
                 </button>
               </div>
             </form>
@@ -588,7 +589,11 @@ function SemuaTugasMurid() {
                   <p className="text-xs font-medium text-gray-400">
                     LINK TUGAS / KUIS
                   </p>
-                  <ResourceLink href={tugasDetail.link_kuis.url_kuis} label="Buka tautan tugas atau kuis" className="mt-2" />
+                  <ResourceLink
+                    href={tugasDetail.link_kuis.url_kuis}
+                    label="Buka tautan tugas atau kuis"
+                    className="mt-2"
+                  />
                 </div>
               )}
 
@@ -599,7 +604,12 @@ function SemuaTugasMurid() {
                 {tugasDetail.file_tugas?.length > 0 ? (
                   <div className="mt-2 space-y-2">
                     {tugasDetail.file_tugas.map((file) => (
-                      <ResourceLink key={file.id_file} href={file.alamat_file} name={file.nama_file} className="w-full justify-between" />
+                      <ResourceLink
+                        key={file.id_file}
+                        href={file.alamat_file}
+                        name={file.nama_file}
+                        className="w-full justify-between"
+                      />
                     ))}
                   </div>
                 ) : (
@@ -632,7 +642,12 @@ function SemuaTugasMurid() {
                       {parseDaftarLampiran(
                         tugasDetail.pengumpulan.alamat_file
                       ).map((url, idx) => (
-                        <ResourceLink key={idx} href={url} name={`Lampiran jawaban ${idx + 1}`} className="w-full justify-between" />
+                        <ResourceLink
+                          key={idx}
+                          href={url}
+                          name={`Lampiran jawaban ${idx + 1}`}
+                          className="w-full justify-between"
+                        />
                       ))}
                     </div>
                   )}

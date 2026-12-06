@@ -269,7 +269,8 @@ function LupaPassword() {
           <h1 className="text-2xl font-bold text-gray-900">Lupa Password</h1>
           <p className="mt-1 text-sm text-gray-500">
             {step === 1 && "Masukkan email akun untuk menerima kode OTP."}
-            {step === 2 && `Masukkan 6 digit kode OTP yang dikirim ke ${email}.`}
+            {step === 2 &&
+              `Masukkan 6 digit kode OTP yang dikirim ke ${email}.`}
             {step === 3 && "Buat password baru untuk akun Anda."}
           </p>
         </div>
@@ -278,9 +279,7 @@ function LupaPassword() {
         <div className="mb-6 flex items-center justify-between text-xs font-medium">
           <span
             className={`rounded-full px-3 py-1 ${
-              step >= 1
-                ? "bg-blue-600 text-white"
-                : "bg-gray-100 text-gray-500"
+              step >= 1 ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"
             }`}
           >
             1. Email
@@ -288,9 +287,7 @@ function LupaPassword() {
           <div className="mx-2 h-0.5 flex-1 bg-gray-200" />
           <span
             className={`rounded-full px-3 py-1 ${
-              step >= 2
-                ? "bg-blue-600 text-white"
-                : "bg-gray-100 text-gray-500"
+              step >= 2 ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"
             }`}
           >
             2. Kode OTP
@@ -298,9 +295,7 @@ function LupaPassword() {
           <div className="mx-2 h-0.5 flex-1 bg-gray-200" />
           <span
             className={`rounded-full px-3 py-1 ${
-              step >= 3
-                ? "bg-blue-600 text-white"
-                : "bg-gray-100 text-gray-500"
+              step >= 3 ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"
             }`}
           >
             3. Password Baru
@@ -443,8 +438,8 @@ function LupaPassword() {
                 {countdown > 0
                   ? `Kirim ulang dalam ${countdown}d`
                   : isSendingOtp
-                  ? "Mengirim..."
-                  : "Kirim Ulang OTP"}
+                    ? "Mengirim..."
+                    : "Kirim Ulang OTP"}
               </button>
             </div>
           </form>

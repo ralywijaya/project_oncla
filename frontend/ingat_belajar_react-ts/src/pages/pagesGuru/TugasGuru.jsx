@@ -5,7 +5,14 @@ import { useSemuaTugasGuru } from "../../costomHook/SemuaTugasGuruHook";
 import LoadingData from "../../components/Loading";
 import EmptyData from "../../components/DataKosong";
 import ErrorData from "../../components/Error";
-import { FiSearch, FiX, FiArrowLeft, FiFileText, FiExternalLink, FiEye } from "react-icons/fi";
+import {
+  FiSearch,
+  FiX,
+  FiArrowLeft,
+  FiFileText,
+  FiExternalLink,
+  FiEye,
+} from "react-icons/fi";
 import ResourceLink from "../../components/ResourceLink";
 
 // ==========================================
@@ -131,7 +138,6 @@ const SemuaTugasGuru = () => {
         {/* HEADER */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-           
             <h1 className="text-2xl font-bold text-gray-900">
               Semua Tugas yang Dibuat
             </h1>
@@ -261,7 +267,9 @@ const SemuaTugasGuru = () => {
                   </p>
 
                   <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                    <span>Pengumpulan: {item.jumlah_pengumpulan ?? 0} murid</span>
+                    <span>
+                      Pengumpulan: {item.jumlah_pengumpulan ?? 0} murid
+                    </span>
                     <span>Lampiran: {(item.file_tugas || []).length} file</span>
                   </div>
                 </div>
@@ -305,7 +313,7 @@ const SemuaTugasGuru = () => {
                 onClick={() => setDetail(null)}
                 className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
               >
-               X
+                X
               </button>
             </div>
 
@@ -332,7 +340,7 @@ const SemuaTugasGuru = () => {
 
             <h4 className="mt-3 font-semibold text-gray-900">{detail.judul}</h4>
             <p className="mt-1 text-xs text-gray-400">
-              Dibuat: {formatTanggal(detail.dibuat_pada)}  Tenggat:{" "}
+              Dibuat: {formatTanggal(detail.dibuat_pada)} Tenggat:{" "}
               {formatTanggal(detail.tenggat_waktu)}
             </p>
 
@@ -341,7 +349,11 @@ const SemuaTugasGuru = () => {
             </p>
 
             {detail.link_kuis?.url_kuis && (
-              <ResourceLink href={detail.link_kuis.url_kuis} label="Buka tautan kuis" className="mt-4" />
+              <ResourceLink
+                href={detail.link_kuis.url_kuis}
+                label="Buka tautan kuis"
+                className="mt-4"
+              />
             )}
 
             {(detail.file_tugas || []).length > 0 && (
@@ -350,7 +362,11 @@ const SemuaTugasGuru = () => {
                   Lampiran File Tugas:
                 </p>
                 {detail.file_tugas.map((file) => (
-                  <ResourceLink key={file.id_file} href={file.alamat_file} name={`${file.nama_file}${file.ukuran_file ? ` (${formatUkuranFile(file.ukuran_file)})` : ""}`} />
+                  <ResourceLink
+                    key={file.id_file}
+                    href={file.alamat_file}
+                    name={`${file.nama_file}${file.ukuran_file ? ` (${formatUkuranFile(file.ukuran_file)})` : ""}`}
+                  />
                 ))}
               </div>
             )}

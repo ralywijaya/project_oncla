@@ -50,7 +50,8 @@ const validasiAksesMurid = async (req) => {
     return {
       valid: false,
       status: 403,
-      message: "Akses ditolak. Fitur ini hanya untuk pengguna dengan peran MURID.",
+      message:
+        "Akses ditolak. Fitur ini hanya untuk pengguna dengan peran MURID.",
     };
   }
 

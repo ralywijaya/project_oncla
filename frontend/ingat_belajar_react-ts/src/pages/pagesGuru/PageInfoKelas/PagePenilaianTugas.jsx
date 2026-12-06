@@ -52,10 +52,7 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
     refetch,
   } = useAmbilPenilaianTugas(tugas?.id_tugas, id_kelas);
 
-  const simpanNilaiMutation = useSimpanPenilaian(
-    tugas?.id_tugas,
-    id_kelas
-  );
+  const simpanNilaiMutation = useSimpanPenilaian(tugas?.id_tugas, id_kelas);
 
   const sudahDinilai = responsePenilaian?.sudah_dinilai || [];
   const sudahMengumpulkan = responsePenilaian?.sudah_mengumpulkan || [];
@@ -95,12 +92,7 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
 
     const angka = Number(nilai);
 
-    if (
-      nilai === "" ||
-      Number.isNaN(angka) ||
-      angka < 0 ||
-      angka > 100
-    ) {
+    if (nilai === "" || Number.isNaN(angka) || angka < 0 || angka > 100) {
       setPesanError("Masukkan nilai antara 0 hingga 100.");
       return;
     }
@@ -367,7 +359,8 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
                           </p>
                           {murid.pengumpulan?.penilaian?.umpan_balik && (
                             <p className="mt-1 text-xs text-gray-600">
-                              Umpan balik: {murid.pengumpulan.penilaian.umpan_balik}
+                              Umpan balik:{" "}
+                              {murid.pengumpulan.penilaian.umpan_balik}
                             </p>
                           )}
                         </div>
@@ -398,7 +391,8 @@ function ModalPenilaianTugas({ tugas, id_kelas, onClose }) {
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-blue-800">
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-                  Sudah Mengumpulkan - Perlu Dinilai ({sudahMengumpulkan.length})
+                  Sudah Mengumpulkan - Perlu Dinilai ({sudahMengumpulkan.length}
+                  )
                 </h3>
 
                 {sudahMengumpulkan.length === 0 ? (

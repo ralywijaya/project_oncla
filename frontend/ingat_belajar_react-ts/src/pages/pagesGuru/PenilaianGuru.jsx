@@ -1,5 +1,4 @@
-﻿
-import { useRef, useState } from "react";
+﻿import { useRef, useState } from "react";
 
 // Data contoh siswa yang mengumpulkan tugas
 const dataPengumpulan = [
@@ -226,9 +225,7 @@ function PenilaianGuru() {
 
   // Menghapus penilaian
   const handleHapus = () => {
-    setDaftarPenilaian((prev) =>
-      prev.filter((item) => item.id !== hapusId)
-    );
+    setDaftarPenilaian((prev) => prev.filter((item) => item.id !== hapusId));
 
     setHapusId(null);
   };
@@ -236,12 +233,9 @@ function PenilaianGuru() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
-
         {/* HEADER */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Penilaian Guru
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900">Penilaian Guru</h1>
           <p className="mt-1 text-sm text-gray-500">
             Periksa hasil tugas siswa dan berikan penilaian serta umpan balik.
           </p>
@@ -249,7 +243,6 @@ function PenilaianGuru() {
 
         {/* DUA CONTAINER UTAMA */}
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-
           {/* KIRI: DAFTAR PENGUMPULAN */}
           <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="border-b border-gray-100 px-5 py-4">
@@ -426,7 +419,6 @@ function PenilaianGuru() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5 p-5">
-
                 {/* IDENTITAS SISWA */}
                 <div className="rounded-lg border border-blue-100 bg-blue-50/70 p-4">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-blue-700">
@@ -550,13 +542,12 @@ function PenilaianGuru() {
                   />
 
                   {error.nilai && (
-                    <p className="mt-1.5 text-xs text-red-600">
-                      {error.nilai}
-                    </p>
+                    <p className="mt-1.5 text-xs text-red-600">{error.nilai}</p>
                   )}
 
                   <p className="mt-1.5 text-xs text-gray-400">
-                    Masukkan nilai dari 0 sampai 100. Angka pecahan diperbolehkan.
+                    Masukkan nilai dari 0 sampai 100. Angka pecahan
+                    diperbolehkan.
                   </p>
                 </div>
 
@@ -687,9 +678,7 @@ function PenilaianGuru() {
                       <h3 className="truncate text-sm font-semibold text-gray-900">
                         {item.nama}
                       </h3>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {item.kelas}
-                      </p>
+                      <p className="mt-1 text-xs text-gray-500">{item.kelas}</p>
                     </div>
 
                     <span className="shrink-0 rounded-lg bg-green-50 px-3 py-1.5 text-sm font-bold text-green-700">
@@ -815,9 +804,7 @@ function PenilaianGuru() {
                   File Pengumpulan
                 </p>
                 <p className="mt-1 break-all text-sm text-gray-700">
-                  {detailPenilaian.file?.name ||
-                    detailPenilaian.file ||
-                    "-"}
+                  {detailPenilaian.file?.name || detailPenilaian.file || "-"}
                 </p>
               </div>
 

@@ -1,17 +1,14 @@
 aku ingin kamu beberapa tampilan disini code ini ,aku ingin untuk tombol detail dihilangkan dan hanya ada tombol icon yang berisi detail,edit,haapus ,penilaian,chat,juga aku ingin untuk pengambilan tugas itu harus sesuai dengan kelas yang di pakai jadi menggunkan use params dan aku ingin juga untuk bagian buat tugas dan edit untuk sasaran dibuat sesuai dengan kelas yang di masuki jadi pake use params ,untuk penghapusan tugas sesuai sasaran ,untuk detail nantinya kamu bisa isi sesuai code yang aku kirim sebagai contoh dan nanti untuk icon nya aku akan menggunkan code referensi ,dan untuk penilaian nanti kamu tolong buatkan aku sebuah costome hook baru yang dimana nanti aku akan kasih kamu sebuah shema nya untuk di pelajari ,untuk contoh ui penilaian nantinya juga akan aku kasih contoh ,aku ingin penilaian nanti untuk murid mengambil murid yang masuk dikelas itu jadi jangann mengambil murid yang belum masuk di kelas itu
 
-
 ini adalah desain tugas yang akan aku gunakan nantinya
-
-
 
 import { useState } from "react";
 
 import {
-  useAmbilTugas,
-  useAmbilKelasTugas,
-  useBuatTugas,
-  useEditTugas,
+useAmbilTugas,
+useAmbilKelasTugas,
+useBuatTugas,
+useEditTugas,
 } from "../../../costomHook/TugasGuru";
 
 import { uploadFileCloudinary } from "../../../config/Cloudinary.Config";
@@ -21,22 +18,22 @@ import { uploadFileCloudinary } from "../../../config/Cloudinary.Config";
 // ==========================================
 
 const jenisTugas = [
-  "Kuis",
-  "Esai",
-  "Jawaban Teks",
-  "Berkas",
+"Kuis",
+"Esai",
+"Jawaban Teks",
+"Berkas",
 ];
 
 const formKosong = {
-  judul: "",
-  deskripsi: "",
-  jenis_tugas: "",
-  link_kuis: "",
-  tenggat_waktu: "",
-  penerima: [],
-  lampiran: [],
-  fileLama: [],
-  hapus_file: [],
+judul: "",
+deskripsi: "",
+jenis_tugas: "",
+link_kuis: "",
+tenggat_waktu: "",
+penerima: [],
+lampiran: [],
+fileLama: [],
+hapus_file: [],
 };
 
 // ==========================================
@@ -44,32 +41,32 @@ const formKosong = {
 // ==========================================
 
 const formatTanggal = (tanggal) => {
-  if (!tanggal) return "-";
+if (!tanggal) return "-";
 
-  return new Date(tanggal).toLocaleString("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+return new Date(tanggal).toLocaleString("id-ID", {
+dateStyle: "medium",
+timeStyle: "short",
+});
 };
 
 const formatTanggalInput = (tanggal) => {
-  if (!tanggal) return "";
+if (!tanggal) return "";
 
-  const date = new Date(tanggal);
+const date = new Date(tanggal);
 
-  const offset = date.getTimezoneOffset() * 60000;
+const offset = date.getTimezoneOffset() * 60000;
 
-  return new Date(date.getTime() - offset)
-    .toISOString()
-    .slice(0, 16);
+return new Date(date.getTime() - offset)
+.toISOString()
+.slice(0, 16);
 };
 
 const getErrorMessage = (error) => {
-  return (
-    error?.response?.data?.message ||
-    error?.message ||
-    "Terjadi kesalahan. Silakan coba kembali."
-  );
+return (
+error?.response?.data?.message ||
+error?.message ||
+"Terjadi kesalahan. Silakan coba kembali."
+);
 };
 
 // ==========================================
@@ -77,67 +74,66 @@ const getErrorMessage = (error) => {
 // ==========================================
 
 function TugasGuru() {
-  // ----------------------------------------
-  // STATE
-  // ----------------------------------------
+// ----------------------------------------
+// STATE
+// ----------------------------------------
 
-  const [form, setForm] = useState(formKosong);
+const [form, setForm] = useState(formKosong);
 
-  const [error, setError] = useState({});
+const [error, setError] = useState({});
 
-  const [pesanError, setPesanError] = useState("");
+const [pesanError, setPesanError] = useState("");
 
-  const [formTerbuka, setFormTerbuka] = useState(false);
+const [formTerbuka, setFormTerbuka] = useState(false);
 
-  const [dropdownKelas, setDropdownKelas] = useState(false);
+const [dropdownKelas, setDropdownKelas] = useState(false);
 
-  const [tugasDetail, setTugasDetail] = useState(null);
+const [tugasDetail, setTugasDetail] = useState(null);
 
-  const [tugasEdit, setTugasEdit] = useState(null);
+const [tugasEdit, setTugasEdit] = useState(null);
 
-  // ----------------------------------------
-  // REACT QUERY
-  // ----------------------------------------
-
-  const {
-    data: responseTugas,
-    isLoading: loadingTugas,
-    isError: errorTugas,
-    error: kesalahanTugas,
-    refetch: refetchTugas,
-  } = useAmbilTugas();
+// ----------------------------------------
+// REACT QUERY
+// ----------------------------------------
 
 const {
-  kelas: daftarKelas,
-  isLoading: loadingKelas,
-  isError: errorKelas,
-  error: kesalahanKelas,
-  refetch: refetchKelas,
+data: responseTugas,
+isLoading: loadingTugas,
+isError: errorTugas,
+error: kesalahanTugas,
+refetch: refetchTugas,
+} = useAmbilTugas();
+
+const {
+kelas: daftarKelas,
+isLoading: loadingKelas,
+isError: errorKelas,
+error: kesalahanKelas,
+refetch: refetchKelas,
 } = useAmbilKelasTugas();
-  const buatMutation = useBuatTugas();
+const buatMutation = useBuatTugas();
 
-  const editMutation = useEditTugas();
+const editMutation = useEditTugas();
 
-  const loading =
-    buatMutation.isPending ||
-    editMutation.isPending;
+const loading =
+buatMutation.isPending ||
+editMutation.isPending;
 
-  // ----------------------------------------
-  // DATA
-  // ----------------------------------------
+// ----------------------------------------
+// DATA
+// ----------------------------------------
 
-  const daftarTugas = responseTugas?.data || [];
+const daftarTugas = responseTugas?.data || [];
 
+// ----------------------------------------
+// HELPER FORM
+// ----------------------------------------
 
-  // ----------------------------------------
-  // HELPER FORM
-  // ----------------------------------------
-
-  const ubahForm = (name, value) => {
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+const ubahForm = (name, value) => {
+setForm((prev) => ({
+...prev,
+[name]: value,
+}));
 
     setError((prev) => ({
       ...prev,
@@ -145,15 +141,16 @@ const {
     }));
 
     setPesanError("");
-  };
 
-  // ----------------------------------------
-  // PILIH KELAS
-  // ----------------------------------------
+};
 
-  const handlePilihKelas = (id_kelas) => {
-    setForm((prev) => {
-      const sudahDipilih = prev.penerima.includes(id_kelas);
+// ----------------------------------------
+// PILIH KELAS
+// ----------------------------------------
+
+const handlePilihKelas = (id_kelas) => {
+setForm((prev) => {
+const sudahDipilih = prev.penerima.includes(id_kelas);
 
       return {
         ...prev,
@@ -168,14 +165,15 @@ const {
       ...prev,
       penerima: "",
     }));
-  };
 
-  // ----------------------------------------
-  // PILIH FILE BARU
-  // ----------------------------------------
+};
 
-  const handleLampiran = (e) => {
-    const files = Array.from(e.target.files || []);
+// ----------------------------------------
+// PILIH FILE BARU
+// ----------------------------------------
+
+const handleLampiran = (e) => {
+const files = Array.from(e.target.files || []);
 
     const jumlahSekarang =
       form.fileLama.length +
@@ -227,29 +225,31 @@ const {
 
     setPesanError("");
     e.target.value = "";
-  };
 
-  // ----------------------------------------
-  // HAPUS FILE BARU
-  // ----------------------------------------
+};
 
-  const hapusLampiranBaru = (index) => {
-    setForm((prev) => ({
-      ...prev,
+// ----------------------------------------
+// HAPUS FILE BARU
+// ----------------------------------------
+
+const hapusLampiranBaru = (index) => {
+setForm((prev) => ({
+...prev,
 
       lampiran: prev.lampiran.filter(
         (_, i) => i !== index
       ),
     }));
-  };
 
-  // ----------------------------------------
-  // HAPUS FILE LAMA
-  // ----------------------------------------
+};
 
-  const hapusLampiranLama = (id_file) => {
-    setForm((prev) => ({
-      ...prev,
+// ----------------------------------------
+// HAPUS FILE LAMA
+// ----------------------------------------
+
+const hapusLampiranLama = (id_file) => {
+setForm((prev) => ({
+...prev,
 
       fileLama: prev.fileLama.filter(
         (file) => file.id_file !== id_file
@@ -260,14 +260,15 @@ const {
         id_file,
       ],
     }));
-  };
 
-  // ----------------------------------------
-  // VALIDASI FORM
-  // ----------------------------------------
+};
 
-  const validasiForm = () => {
-    const errorBaru = {};
+// ----------------------------------------
+// VALIDASI FORM
+// ----------------------------------------
+
+const validasiForm = () => {
+const errorBaru = {};
 
     if (!form.judul.trim()) {
       errorBaru.judul = "Judul tugas wajib diisi.";
@@ -329,43 +330,44 @@ const {
     setError(errorBaru);
 
     return Object.keys(errorBaru).length === 0;
-  };
 
-  // ----------------------------------------
-  // RESET FORM
-  // ----------------------------------------
+};
 
-  const resetForm = () => {
-    setForm(formKosong);
-    setError({});
-    setPesanError("");
-    setFormTerbuka(false);
-    setDropdownKelas(false);
-    setTugasEdit(null);
-  };
+// ----------------------------------------
+// RESET FORM
+// ----------------------------------------
 
-  // ----------------------------------------
-  // BUKA FORM BUAT
-  // ----------------------------------------
+const resetForm = () => {
+setForm(formKosong);
+setError({});
+setPesanError("");
+setFormTerbuka(false);
+setDropdownKelas(false);
+setTugasEdit(null);
+};
 
-  const bukaForm = () => {
-    setForm(formKosong);
-    setError({});
-    setPesanError("");
-    setTugasEdit(null);
-    setFormTerbuka(true);
-  };
+// ----------------------------------------
+// BUKA FORM BUAT
+// ----------------------------------------
 
-  // ----------------------------------------
-  // BUKA FORM EDIT
-  // ----------------------------------------
+const bukaForm = () => {
+setForm(formKosong);
+setError({});
+setPesanError("");
+setTugasEdit(null);
+setFormTerbuka(true);
+};
 
-  const bukaEdit = (tugas) => {
-    // Tugas yang sudah digunakan siswa tidak boleh
-    // diubah struktur dan lampirannya.
-    const sudahDigunakan =
-      (tugas._count?.pengumpulan_tugas || 0) > 0 ||
-      (tugas._count?.percobaan_kuis || 0) > 0;
+// ----------------------------------------
+// BUKA FORM EDIT
+// ----------------------------------------
+
+const bukaEdit = (tugas) => {
+// Tugas yang sudah digunakan siswa tidak boleh
+// diubah struktur dan lampirannya.
+const sudahDigunakan =
+(tugas._count?.pengumpulan_tugas || 0) > 0 ||
+(tugas._count?.percobaan_kuis || 0) > 0;
 
     setTugasEdit(tugas);
 
@@ -400,14 +402,15 @@ const {
     setPesanError("");
     setFormTerbuka(true);
     setDropdownKelas(false);
-  };
 
-  // ----------------------------------------
-  // UPLOAD FILE CLOUDINARY
-  // ----------------------------------------
+};
 
-  const uploadLampiran = async () => {
-    const fileTugas = [];
+// ----------------------------------------
+// UPLOAD FILE CLOUDINARY
+// ----------------------------------------
+
+const uploadLampiran = async () => {
+const fileTugas = [];
 
     for (const file of form.lampiran) {
       const hasil = await uploadFileCloudinary(file);
@@ -430,14 +433,15 @@ const {
     }
 
     return fileTugas;
-  };
 
-  // ----------------------------------------
-  // SUBMIT FORM
-  // ----------------------------------------
+};
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+// ----------------------------------------
+// SUBMIT FORM
+// ----------------------------------------
+
+const handleSubmit = async (e) => {
+e.preventDefault();
 
     if (loading) return;
 
@@ -489,32 +493,33 @@ const {
     } catch (err) {
       setPesanError(getErrorMessage(err));
     }
-  };
 
-  // ----------------------------------------
-  // NAMA KELAS
-  // ----------------------------------------
+};
 
-  const getNamaKelas = (tugas) => {
-    return (tugas.sasaran_tugas || [])
-      .map((item) => item.kelas?.nama_kelas)
-      .filter(Boolean);
-  };
+// ----------------------------------------
+// NAMA KELAS
+// ----------------------------------------
 
-  // ----------------------------------------
-  // DETAIL TUGAS
-  // ----------------------------------------
+const getNamaKelas = (tugas) => {
+return (tugas.sasaran_tugas || [])
+.map((item) => item.kelas?.nama_kelas)
+.filter(Boolean);
+};
 
-  const handleDetail = (tugas) => {
-    setTugasDetail(tugas);
-  };
+// ----------------------------------------
+// DETAIL TUGAS
+// ----------------------------------------
 
-  // ==========================================
-  // RENDER
-  // ==========================================
+const handleDetail = (tugas) => {
+setTugasDetail(tugas);
+};
 
-  return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+// ==========================================
+// RENDER
+// ==========================================
+
+return (
+<div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
 
       <div className="mx-auto max-w-7xl">
 
@@ -753,6 +758,7 @@ const {
                 </button>
 
              {dropdownKelas && (
+
   <div className="mt-2 rounded-lg border border-gray-200 bg-white p-3">
 
     {loadingKelas ? (
@@ -1436,20 +1442,20 @@ const {
       )}
 
     </div>
-  );
+
+);
 }
 
 export default TugasGuru;
 ingat untuk sasaran dihapus saja karena nantinya akan menggunkan use params yaitu kelas yang dimasuki jadi untuk sasaran dihapus baik input atau edit
 
-
-ini coostome hook yang dipakai kalau ada yang perlu diubah bisa kamu ganti 
+ini coostome hook yang dipakai kalau ada yang perlu diubah bisa kamu ganti
 import api from "../api";
 
 import {
-  useQuery,
-  useMutation,
-  useQueryClient,
+useQuery,
+useMutation,
+useQueryClient,
 } from "@tanstack/react-query";
 
 import useKelasGuru from "./KelasGuru";
@@ -1459,7 +1465,7 @@ import useKelasGuru from "./KelasGuru";
 // ==========================================
 
 export const tugasKeys = {
-  all: ["tugas-guru"],
+all: ["tugas-guru"],
 };
 
 // ==========================================
@@ -1467,15 +1473,16 @@ export const tugasKeys = {
 // ==========================================
 
 export const useAmbilTugas = () => {
-  return useQuery({
-    queryKey: tugasKeys.all,
+return useQuery({
+queryKey: tugasKeys.all,
 
     queryFn: async () => {
       const response = await api.get("/TugasGuru");
 
       return response.data;
     },
-  });
+
+});
 };
 
 // ==========================================
@@ -1483,7 +1490,7 @@ export const useAmbilTugas = () => {
 // ==========================================
 
 export const useAmbilKelasTugas = () => {
-  return useKelasGuru();
+return useKelasGuru();
 };
 
 // ==========================================
@@ -1491,14 +1498,14 @@ export const useAmbilKelasTugas = () => {
 // ==========================================
 
 export const useBuatTugas = () => {
-  const queryClient = useQueryClient();
+const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (data) => {
-      const response = await api.post(
-        "/TugasGuru/BuatTugas",
-        data
-      );
+return useMutation({
+mutationFn: async (data) => {
+const response = await api.post(
+"/TugasGuru/BuatTugas",
+data
+);
 
       return response.data;
     },
@@ -1508,7 +1515,8 @@ export const useBuatTugas = () => {
         queryKey: tugasKeys.all,
       });
     },
-  });
+
+});
 };
 
 // ==========================================
@@ -1516,14 +1524,14 @@ export const useBuatTugas = () => {
 // ==========================================
 
 export const useEditTugas = () => {
-  const queryClient = useQueryClient();
+const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async ({ id_tugas, data }) => {
-      const response = await api.put(
-        `/TugasGuru/EditTugas/${id_tugas}`,
-        data
-      );
+return useMutation({
+mutationFn: async ({ id_tugas, data }) => {
+const response = await api.put(
+`/TugasGuru/EditTugas/${id_tugas}`,
+data
+);
 
       return response.data;
     },
@@ -1533,18 +1541,17 @@ export const useEditTugas = () => {
         queryKey: tugasKeys.all,
       });
     },
-  });
+
+});
 };
 
-
-
-ini routnya  const express = require("express");
+ini routnya const express = require("express");
 const router = express.Router();
 
 const {
-  BuatTugas,
-  EditTugas,
-  AmbilTugas,
+BuatTugas,
+EditTugas,
+AmbilTugas,
 } = require("../controller/TugasGuru");
 
 router.get("/", AmbilTugas);
@@ -1553,12 +1560,9 @@ router.put("/EditTugas/:id_tugas", EditTugas);
 
 module.exports = router;
 
-
 ini servernya
 
 app.use('/TugasGuru', middleware,TugasGuru);
-
-
 
 const { randomUUID } = require("crypto");
 const prisma = require("../config/prisma.config");
@@ -1569,19 +1573,19 @@ const cloudinary = require("../config/Cloudinary.config");
 // ==========================================
 
 const JENIS_TUGAS = [
-  "Kuis",
-  "Esai",
-  "Jawaban Teks",
-  "Berkas",
+"Kuis",
+"Esai",
+"Jawaban Teks",
+"Berkas",
 ];
 
 const FORMAT_FILE_DIIZINKAN = [
-  "pdf",
-  "jpg",
-  "jpeg",
-  "png",
-  "doc",
-  "docx",
+"pdf",
+"jpg",
+"jpeg",
+"png",
+"doc",
+"docx",
 ];
 
 const MAKSIMAL_FILE = 5;
@@ -1592,92 +1596,93 @@ const MAKSIMAL_UKURAN = 10 * 1024 * 1024;
 // ==========================================
 
 const ambilIdentitasGuru = (req) => {
-  const id_pengguna = req.user?.id_pengguna;
-  const peran = req.user?.peran ?? req.user?.role;
+const id_pengguna = req.user?.id_pengguna;
+const peran = req.user?.peran ?? req.user?.role;
 
-  if (!id_pengguna) {
-    return {
-      error: {
-        status: 401,
-        message: "Silakan login kembali.",
-      },
-    };
-  }
+if (!id_pengguna) {
+return {
+error: {
+status: 401,
+message: "Silakan login kembali.",
+},
+};
+}
 
-  if (peran !== "GURU") {
-    return {
-      error: {
-        status: 403,
-        message: "Hanya guru yang dapat mengelola tugas.",
-      },
-    };
-  }
+if (peran !== "GURU") {
+return {
+error: {
+status: 403,
+message: "Hanya guru yang dapat mengelola tugas.",
+},
+};
+}
 
-  return { id_pengguna };
+return { id_pengguna };
 };
 
 const validasiLink = (link) => {
-  if (!link) return true;
+if (!link) return true;
 
-  try {
-    const url = new URL(link);
+try {
+const url = new URL(link);
 
     return ["http:", "https:"].includes(url.protocol);
-  } catch {
-    return false;
-  }
+
+} catch {
+return false;
+}
 };
 
 const validasiPenerima = (penerima) => {
-  if (!Array.isArray(penerima) || penerima.length === 0) {
-    return null;
-  }
+if (!Array.isArray(penerima) || penerima.length === 0) {
+return null;
+}
 
-  if (
-    penerima.some(
-      (id) => typeof id !== "string" || !id.trim()
-    )
-  ) {
-    return null;
-  }
+if (
+penerima.some(
+(id) => typeof id !== "string" || !id.trim()
+)
+) {
+return null;
+}
 
-  return [...new Set(penerima.map((id) => id.trim()))];
+return [...new Set(penerima.map((id) => id.trim()))];
 };
 
 // Memastikan semua kelas dimiliki guru
 const cekKepemilikanKelas = async (id_pengguna, idKelas) => {
-  const kelas = await prisma.kelas.findMany({
-    where: {
-      id_guru: id_pengguna,
-      id_kelas: {
-        in: idKelas,
-      },
-    },
-    select: {
-      id_kelas: true,
-      nama_kelas: true,
-    },
-  });
+const kelas = await prisma.kelas.findMany({
+where: {
+id_guru: id_pengguna,
+id_kelas: {
+in: idKelas,
+},
+},
+select: {
+id_kelas: true,
+nama_kelas: true,
+},
+});
 
-  return kelas.length === idKelas.length;
+return kelas.length === idKelas.length;
 };
 
 // Memeriksa file baru dari Cloudinary
 const verifikasiFile = async (daftarFile) => {
-  if (!Array.isArray(daftarFile)) {
-    throw new Error("Format file tugas harus berupa array.");
-  }
+if (!Array.isArray(daftarFile)) {
+throw new Error("Format file tugas harus berupa array.");
+}
 
-  const hasil = [];
+const hasil = [];
 
-  for (const file of daftarFile) {
-    if (
-      !file ||
-      typeof file.public_id !== "string" ||
-      !file.public_id.trim()
-    ) {
-      throw new Error("Public ID file tidak valid.");
-    }
+for (const file of daftarFile) {
+if (
+!file ||
+typeof file.public_id !== "string" ||
+!file.public_id.trim()
+) {
+throw new Error("Public ID file tidak valid.");
+}
 
     if (!["image", "raw"].includes(file.resource_type)) {
       throw new Error("Tipe resource file tidak valid.");
@@ -1736,35 +1741,36 @@ const verifikasiFile = async (daftarFile) => {
       jenis_file: format,
       ukuran_file: dataCloudinary.bytes,
     });
-  }
 
-  return hasil;
+}
+
+return hasil;
 };
 
 // Format data tugas untuk frontend
 
 const includeTugas = {
-  file_tugas: true,
-  link_kuis: true,
+file_tugas: true,
+link_kuis: true,
 
-  sasaran_tugas: {
-    include: {
-      kelas: {
-        select: {
-          id_kelas: true,
-          nama_kelas: true,
-          deskripsi: true,
-        },
-      },
-    },
-  },
+sasaran_tugas: {
+include: {
+kelas: {
+select: {
+id_kelas: true,
+nama_kelas: true,
+deskripsi: true,
+},
+},
+},
+},
 
-  _count: {
-    select: {
-      pengumpulan_tugas: true,
-      percobaan_kuis: true,
-    },
-  },
+_count: {
+select: {
+pengumpulan_tugas: true,
+percobaan_kuis: true,
+},
+},
 };
 
 // ==========================================
@@ -1772,8 +1778,8 @@ const includeTugas = {
 // ==========================================
 
 const BuatTugas = async (req, res) => {
-  try {
-    const identitas = ambilIdentitasGuru(req);
+try {
+const identitas = ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -1924,13 +1930,14 @@ const BuatTugas = async (req, res) => {
       data: tugasBaru,
     });
 
-  } catch (error) {
-    console.error("ERROR BUAT TUGAS:", error);
+} catch (error) {
+console.error("ERROR BUAT TUGAS:", error);
 
     return res.status(500).json({
       message: error.message || "Gagal membuat tugas.",
     });
-  }
+
+}
 };
 
 // ==========================================
@@ -1938,8 +1945,8 @@ const BuatTugas = async (req, res) => {
 // ==========================================
 
 const EditTugas = async (req, res) => {
-  try {
-    const identitas = ambilIdentitasGuru(req);
+try {
+const identitas = ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -2277,13 +2284,14 @@ const EditTugas = async (req, res) => {
       data: tugasDiperbarui,
     });
 
-  } catch (error) {
-    console.error("ERROR EDIT TUGAS:", error);
+} catch (error) {
+console.error("ERROR EDIT TUGAS:", error);
 
     return res.status(500).json({
       message: error.message || "Gagal memperbarui tugas.",
     });
-  }
+
+}
 };
 
 // ==========================================
@@ -2291,8 +2299,8 @@ const EditTugas = async (req, res) => {
 // ==========================================
 
 const AmbilTugas = async (req, res) => {
-  try {
-    const identitas = ambilIdentitasGuru(req);
+try {
+const identitas = ambilIdentitasGuru(req);
 
     if (identitas.error) {
       return res.status(identitas.error.status).json({
@@ -2318,338 +2326,324 @@ const AmbilTugas = async (req, res) => {
       data: daftarTugas,
     });
 
-  } catch (error) {
-    console.error("ERROR AMBIL TUGAS:", error);
+} catch (error) {
+console.error("ERROR AMBIL TUGAS:", error);
 
     return res.status(500).json({
       message: "Terjadi kesalahan saat mengambil tugas.",
     });
-  }
+
+}
 };
 
 module.exports = {
-  BuatTugas,
-  EditTugas,
-  AmbilTugas,
+BuatTugas,
+EditTugas,
+AmbilTugas,
 };
 
-
-
-// untuk_penilaian tuags sendiri nantinya akan berisi data siswa yang sudah mengumpukan tugas dan yang belum akan ada dibawahnya 
+// untuk_penilaian tuags sendiri nantinya akan berisi data siswa yang sudah mengumpukan tugas dan yang belum akan ada dibawahnya
 
 // kalau yang sudah mengumpukan kita akan ada tombol nilai yang dimana akan berisi informasi murid dari tugas dan nama ,ada juga file yang dikirim siswa dan juga ada deskrpsi dari siswa setelah itu akan ada umpan balik dari guru dan penilaian dari guru
 
 // untuk yang sudah dinilai akan ditaruh diatasnya yang sudah dinilai jadi harus di bagi yang belum mengumpulkan ,yang sudah mengumpulkan dan juga yang sudah dinilai
 
-
-
 generator client {
-  provider = "prisma-client-js"
+provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+provider = "mysql"
 }
 
 model anggota_kelas {
-  id_anggota     String    @id @db.Char(36)
-  id_kelas       String    @db.Char(36)
-  id_siswa       String    @db.Char(36)
-  bergabung_pada DateTime? @default(now()) @db.DateTime(0)
-  kelas          kelas     @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "anggota_kelas_ibfk_1")
-  pengguna       pengguna  @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "anggota_kelas_ibfk_2")
+id_anggota String @id @db.Char(36)
+id_kelas String @db.Char(36)
+id_siswa String @db.Char(36)
+bergabung_pada DateTime? @default(now()) @db.DateTime(0)
+kelas kelas @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "anggota_kelas_ibfk_1")
+pengguna pengguna @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "anggota_kelas_ibfk_2")
 
-  @@unique([id_kelas, id_siswa], map: "id_kelas")
-  @@index([id_siswa], map: "id_siswa")
+@@unique([id_kelas, id_siswa], map: "id_kelas")
+@@index([id_siswa], map: "id_siswa")
 }
 
 model jawaban_soal {
-  id_jawaban     String         @id @db.Char(36)
-  id_percobaan   String         @db.Char(36)
-  id_soal        String         @db.VarChar(50)
-  jawaban        Json?
-  benar          Boolean?
-  poin_diperoleh Decimal?       @default(0.00) @db.Decimal(6, 2)
-  percobaan_kuis percobaan_kuis @relation(fields: [id_percobaan], references: [id_percobaan], onDelete: NoAction, onUpdate: NoAction, map: "jawaban_soal_ibfk_1")
+id_jawaban String @id @db.Char(36)
+id_percobaan String @db.Char(36)
+id_soal String @db.VarChar(50)
+jawaban Json?
+benar Boolean?
+poin_diperoleh Decimal? @default(0.00) @db.Decimal(6, 2)
+percobaan_kuis percobaan_kuis @relation(fields: [id_percobaan], references: [id_percobaan], onDelete: NoAction, onUpdate: NoAction, map: "jawaban_soal_ibfk_1")
 
-  @@unique([id_percobaan, id_soal], map: "id_percobaan")
+@@unique([id_percobaan, id_soal], map: "id_percobaan")
 }
 
 model kelas {
-  id_kelas       String           @id @db.Char(36)
-  id_guru        String           @db.Char(36)
-  nama_kelas     String           @db.VarChar(100)
-  deskripsi      String?          @db.Text
-  kode_gabung    String           @unique(map: "kode_gabung") @db.VarChar(20)
-  dibuat_pada    DateTime?        @default(now()) @db.DateTime(0)
-  maksimal_murid Int              @default(200)
-  anggota_kelas  anggota_kelas[]
-  pengguna       pengguna         @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "kelas_ibfk_1")
-  sasaran_materi sasaran_materi[]
-  sasaran_tugas  sasaran_tugas[]
+id_kelas String @id @db.Char(36)
+id_guru String @db.Char(36)
+nama_kelas String @db.VarChar(100)
+deskripsi String? @db.Text
+kode_gabung String @unique(map: "kode_gabung") @db.VarChar(20)
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
+maksimal_murid Int @default(200)
+anggota_kelas anggota_kelas[]
+pengguna pengguna @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "kelas_ibfk_1")
+sasaran_materi sasaran_materi[]
+sasaran_tugas sasaran_tugas[]
 
-  @@index([id_guru], map: "id_guru")
+@@index([id_guru], map: "id_guru")
 }
 
 model materi {
-  id_materi      String           @id @db.Char(36)
-  id_guru        String           @db.Char(36)
-  judul          String           @db.VarChar(150)
-  deskripsi      String?          @db.Text
-  alamat_file    String?          @db.VarChar(500)
-  jenis_file     String?          @db.VarChar(30)
-  dibuat_pada    DateTime?        @default(now()) @db.DateTime(0)
-  pengguna       pengguna         @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "materi_ibfk_1")
-  sasaran_materi sasaran_materi[]
+id_materi String @id @db.Char(36)
+id_guru String @db.Char(36)
+judul String @db.VarChar(150)
+deskripsi String? @db.Text
+alamat_file String? @db.VarChar(500)
+jenis_file String? @db.VarChar(30)
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
+pengguna pengguna @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "materi_ibfk_1")
+sasaran_materi sasaran_materi[]
 
-  @@index([id_guru], map: "id_guru")
+@@index([id_guru], map: "id_guru")
 }
 
 model modul_belajar {
-  id_modul    String      @id @db.Char(36)
-  judul       String      @db.VarChar(100)
-  deskripsi   String?     @db.Text
-  gambar      String?     @db.VarChar(500)
-  dibuat_pada DateTime?   @default(now()) @db.DateTime(0)
-  pelajaran   pelajaran[]
+id_modul String @id @db.Char(36)
+judul String @db.VarChar(100)
+deskripsi String? @db.Text
+gambar String? @db.VarChar(500)
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
+pelajaran pelajaran[]
 }
 
 model paket_soal {
-  id_paket_soal String    @id @db.Char(36)
-  id_tugas      String    @unique(map: "id_tugas") @db.Char(36)
-  versi_skema   Int?      @default(1)
-  konten_soal   Json
-  kunci_jawaban Json
-  dibuat_pada   DateTime? @default(now()) @db.DateTime(0)
-  tugas         tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "paket_soal_ibfk_1")
+id_paket_soal String @id @db.Char(36)
+id_tugas String @unique(map: "id_tugas") @db.Char(36)
+versi_skema Int? @default(1)
+konten_soal Json
+kunci_jawaban Json
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
+tugas tugas @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "paket_soal_ibfk_1")
 }
 
 model pelajaran {
-  id_pelajaran         String                 @id @db.Char(36)
-  id_modul             String                 @db.Char(36)
-  judul                String                 @db.VarChar(150)
-  deskripsi            String?                @db.Text
-  urutan               Int?                   @default(1)
-  konten               Json?
-  modul_belajar        modul_belajar          @relation(fields: [id_modul], references: [id_modul], onDelete: NoAction, onUpdate: NoAction, map: "pelajaran_ibfk_1")
-  perkembangan_belajar perkembangan_belajar[]
+id_pelajaran String @id @db.Char(36)
+id_modul String @db.Char(36)
+judul String @db.VarChar(150)
+deskripsi String? @db.Text
+urutan Int? @default(1)
+konten Json?
+modul_belajar modul_belajar @relation(fields: [id_modul], references: [id_modul], onDelete: NoAction, onUpdate: NoAction, map: "pelajaran_ibfk_1")
+perkembangan_belajar perkembangan_belajar[]
 
-  @@index([id_modul], map: "id_modul")
+@@index([id_modul], map: "id_modul")
 }
 
 enum Peran {
-  GURU
-  MURID
+GURU
+MURID
 }
 
 model pengguna {
-  id_pengguna          String                 @id @default(uuid()) @db.Char(36)
-  nama                 String                 @db.VarChar(100)
-  email                String                 @unique(map: "email") @db.VarChar(150)
-  id_google            String?                @unique(map: "id_google") @db.VarChar(255)
-  alamat               String?                @db.Text
-   foto_profil   String?       @db.VarChar(255)
-  umur                 Int?
-   peran       Peran
-  nomor_telepon        String?                @db.VarChar(20)
-  dibuat_pada          DateTime?              @default(now()) @db.DateTime(0)
-  password             String?                @db.VarChar(255)
-  anggota_kelas        anggota_kelas[]
-  kelas                kelas[]
-  materi               materi[]
-  pengguna_peran       pengguna_peran[]
-  pengumpulan_tugas    pengumpulan_tugas[]
-  penilaian            penilaian[]
-  percobaan_kuis       percobaan_kuis[]
-  perkembangan_belajar perkembangan_belajar[]
-  sasaran_materi       sasaran_materi[]
-  sasaran_tugas        sasaran_tugas[]
-  tugas                tugas[]
-  pesan_tugas pesan_tugas[] @relation("PengirimPesanTugas")
+id_pengguna String @id @default(uuid()) @db.Char(36)
+nama String @db.VarChar(100)
+email String @unique(map: "email") @db.VarChar(150)
+id_google String? @unique(map: "id_google") @db.VarChar(255)
+alamat String? @db.Text
+foto_profil String? @db.VarChar(255)
+umur Int?
+peran Peran
+nomor_telepon String? @db.VarChar(20)
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
+password String? @db.VarChar(255)
+anggota_kelas anggota_kelas[]
+kelas kelas[]
+materi materi[]
+pengguna_peran pengguna_peran[]
+pengumpulan_tugas pengumpulan_tugas[]
+penilaian penilaian[]
+percobaan_kuis percobaan_kuis[]
+perkembangan_belajar perkembangan_belajar[]
+sasaran_materi sasaran_materi[]
+sasaran_tugas sasaran_tugas[]
+tugas tugas[]
+pesan_tugas pesan_tugas[] @relation("PengirimPesanTugas")
 }
 
 model pengguna_peran {
-  id_pengguna String   @db.Char(36)
-  id_peran    Int
-  pengguna    pengguna @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "pengguna_peran_ibfk_1")
-  peran       peran    @relation(fields: [id_peran], references: [id_peran], onDelete: NoAction, onUpdate: NoAction, map: "pengguna_peran_ibfk_2")
+id_pengguna String @db.Char(36)
+id_peran Int
+pengguna pengguna @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "pengguna_peran_ibfk_1")
+peran peran @relation(fields: [id_peran], references: [id_peran], onDelete: NoAction, onUpdate: NoAction, map: "pengguna_peran_ibfk_2")
 
-  @@id([id_pengguna, id_peran])
-  @@index([id_peran], map: "id_peran")
+@@id([id_pengguna, id_peran])
+@@index([id_peran], map: "id_peran")
 }
 
 model pengumpulan_tugas {
-  id_pengumpulan   String     @id @db.Char(36)
-  id_tugas         String     @db.Char(36)
-  id_siswa         String     @db.Char(36)
-  jawaban_teks     String?    @db.Text
-  alamat_file      String?    @db.VarChar(500)
-  status           String?    @default("DIKUMPULKAN") @db.VarChar(30)
-  pesan_tugas pesan_tugas[]
-  dikumpulkan_pada DateTime?  @default(now()) @db.DateTime(0)
-  tugas            tugas      @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "pengumpulan_tugas_ibfk_1")
-  pengguna         pengguna   @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "pengumpulan_tugas_ibfk_2")
-  penilaian        penilaian?
+id_pengumpulan String @id @db.Char(36)
+id_tugas String @db.Char(36)
+id_siswa String @db.Char(36)
+jawaban_teks String? @db.Text
+alamat_file String? @db.VarChar(500)
+status String? @default("DIKUMPULKAN") @db.VarChar(30)
+pesan_tugas pesan_tugas[]
+dikumpulkan_pada DateTime? @default(now()) @db.DateTime(0)
+tugas tugas @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "pengumpulan_tugas_ibfk_1")
+pengguna pengguna @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "pengumpulan_tugas_ibfk_2")
+penilaian penilaian?
 
-  @@unique([id_tugas, id_siswa], map: "id_tugas")
-  @@index([id_siswa], map: "id_siswa")
+@@unique([id_tugas, id_siswa], map: "id_tugas")
+@@index([id_siswa], map: "id_siswa")
 }
 
 model penilaian {
-  id_penilaian      String            @id @db.Char(36)
-  id_pengumpulan    String            @unique(map: "id_pengumpulan") @db.Char(36)
-  id_guru           String            @db.Char(36)
-  nilai             Decimal           @db.Decimal(6, 2)
-  umpan_balik       String?           @db.Text
-  dinilai_pada      DateTime?         @default(now()) @db.DateTime(0)
-  pengumpulan_tugas pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: NoAction, onUpdate: NoAction, map: "penilaian_ibfk_1")
-  pengguna          pengguna          @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "penilaian_ibfk_2")
+id_penilaian String @id @db.Char(36)
+id_pengumpulan String @unique(map: "id_pengumpulan") @db.Char(36)
+id_guru String @db.Char(36)
+nilai Decimal @db.Decimal(6, 2)
+umpan_balik String? @db.Text
+dinilai_pada DateTime? @default(now()) @db.DateTime(0)
+pengumpulan_tugas pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: NoAction, onUpdate: NoAction, map: "penilaian_ibfk_1")
+pengguna pengguna @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "penilaian_ibfk_2")
 
-  @@index([id_guru], map: "id_guru")
+@@index([id_guru], map: "id_guru")
 }
 
 model peran {
-  id_peran       Int              @id @default(autoincrement())
-  nama_peran     String           @unique(map: "nama_peran") @db.VarChar(30)
-  pengguna_peran pengguna_peran[]
+id_peran Int @id @default(autoincrement())
+nama_peran String @unique(map: "nama_peran") @db.VarChar(30)
+pengguna_peran pengguna_peran[]
 }
 
 model percobaan_kuis {
-  id_percobaan  String         @id @db.Char(36)
-  id_tugas      String         @db.Char(36)
-  id_siswa      String         @db.Char(36)
-  status        String?        @default("BERLANGSUNG") @db.VarChar(30)
-  nilai         Decimal?       @db.Decimal(6, 2)
-  waktu_mulai   DateTime?      @default(now()) @db.DateTime(0)
-  waktu_selesai DateTime?      @db.DateTime(0)
-  jawaban_soal  jawaban_soal[]
-  tugas         tugas          @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "percobaan_kuis_ibfk_1")
-  pengguna      pengguna       @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "percobaan_kuis_ibfk_2")
+id_percobaan String @id @db.Char(36)
+id_tugas String @db.Char(36)
+id_siswa String @db.Char(36)
+status String? @default("BERLANGSUNG") @db.VarChar(30)
+nilai Decimal? @db.Decimal(6, 2)
+waktu_mulai DateTime? @default(now()) @db.DateTime(0)
+waktu_selesai DateTime? @db.DateTime(0)
+jawaban_soal jawaban_soal[]
+tugas tugas @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "percobaan_kuis_ibfk_1")
+pengguna pengguna @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "percobaan_kuis_ibfk_2")
 
-  @@index([id_siswa], map: "id_siswa")
-  @@index([id_tugas], map: "id_tugas")
+@@index([id_siswa], map: "id_siswa")
+@@index([id_tugas], map: "id_tugas")
 }
 
 model perkembangan_belajar {
-  id_perkembangan   String    @id @db.Char(36)
-  id_siswa          String    @db.Char(36)
-  id_pelajaran      String    @db.Char(36)
-  status            String?   @default("BELUM_DIMULAI") @db.VarChar(30)
-  diselesaikan_pada DateTime? @db.DateTime(0)
-  pengguna          pengguna  @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "perkembangan_belajar_ibfk_1")
-  pelajaran         pelajaran @relation(fields: [id_pelajaran], references: [id_pelajaran], onDelete: NoAction, onUpdate: NoAction, map: "perkembangan_belajar_ibfk_2")
+id_perkembangan String @id @db.Char(36)
+id_siswa String @db.Char(36)
+id_pelajaran String @db.Char(36)
+status String? @default("BELUM_DIMULAI") @db.VarChar(30)
+diselesaikan_pada DateTime? @db.DateTime(0)
+pengguna pengguna @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "perkembangan_belajar_ibfk_1")
+pelajaran pelajaran @relation(fields: [id_pelajaran], references: [id_pelajaran], onDelete: NoAction, onUpdate: NoAction, map: "perkembangan_belajar_ibfk_2")
 
-  @@unique([id_siswa, id_pelajaran], map: "id_siswa")
-  @@index([id_pelajaran], map: "id_pelajaran")
+@@unique([id_siswa, id_pelajaran], map: "id_siswa")
+@@index([id_pelajaran], map: "id_pelajaran")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sasaran_materi {
-  id_sasaran_materi String    @id @db.Char(36)
-  id_materi         String    @db.Char(36)
-  id_kelas          String?   @db.Char(36)
-  id_siswa          String?   @db.Char(36)
-  materi            materi    @relation(fields: [id_materi], references: [id_materi], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_1")
-  kelas             kelas?    @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_2")
-  pengguna          pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_3")
+id_sasaran_materi String @id @db.Char(36)
+id_materi String @db.Char(36)
+id_kelas String? @db.Char(36)
+id_siswa String? @db.Char(36)
+materi materi @relation(fields: [id_materi], references: [id_materi], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_1")
+kelas kelas? @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_2")
+pengguna pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_materi_ibfk_3")
 
-  @@index([id_kelas], map: "id_kelas")
-  @@index([id_materi], map: "id_materi")
-  @@index([id_siswa], map: "id_siswa")
+@@index([id_kelas], map: "id_kelas")
+@@index([id_materi], map: "id_materi")
+@@index([id_siswa], map: "id_siswa")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sasaran_tugas {
-  id_sasaran String    @id @db.Char(36)
-  id_tugas   String    @db.Char(36)
-  id_kelas   String?   @db.Char(36)
-  id_siswa   String?   @db.Char(36)
-  tugas      tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_1")
-  kelas      kelas?    @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_2")
-  pengguna   pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_3")
+id_sasaran String @id @db.Char(36)
+id_tugas String @db.Char(36)
+id_kelas String? @db.Char(36)
+id_siswa String? @db.Char(36)
+tugas tugas @relation(fields: [id_tugas], references: [id_tugas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_1")
+kelas kelas? @relation(fields: [id_kelas], references: [id_kelas], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_2")
+pengguna pengguna? @relation(fields: [id_siswa], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "sasaran_tugas_ibfk_3")
 
-  @@index([id_kelas], map: "id_kelas")
-  @@index([id_siswa], map: "id_siswa")
-  @@index([id_tugas], map: "id_tugas")
+@@index([id_kelas], map: "id_kelas")
+@@index([id_siswa], map: "id_siswa")
+@@index([id_tugas], map: "id_tugas")
 }
 
-
-
 model pesan_tugas {
-  id_pesan       String            @id @default(uuid()) @db.Char(36)
-  id_pengumpulan String            @db.Char(36)
-  id_pengirim    String            @db.Char(36)
-  isi_pesan      String            @db.Text
-  dikirim_pada   DateTime?         @default(now()) @db.DateTime(0)
+id_pesan String @id @default(uuid()) @db.Char(36)
+id_pengumpulan String @db.Char(36)
+id_pengirim String @db.Char(36)
+isi_pesan String @db.Text
+dikirim_pada DateTime? @default(now()) @db.DateTime(0)
 
-  pengumpulan    pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: Cascade)
-  pengirim       pengguna          @relation("PengirimPesanTugas", fields: [id_pengirim], references: [id_pengguna], onDelete: NoAction)
+pengumpulan pengumpulan_tugas @relation(fields: [id_pengumpulan], references: [id_pengumpulan], onDelete: Cascade)
+pengirim pengguna @relation("PengirimPesanTugas", fields: [id_pengirim], references: [id_pengguna], onDelete: NoAction)
 
-  @@index([id_pengumpulan])
-  @@index([id_pengirim])
+@@index([id_pengumpulan])
+@@index([id_pengirim])
 }
 
 model tugas {
-  id_tugas          String              @id @db.Char(36)
-  id_guru           String              @db.Char(36)
-  judul             String              @db.VarChar(150)
-  deskripsi         String?             @db.Text
-  jenis_tugas       String              @db.VarChar(30)
-  tenggat_waktu     DateTime?           @db.DateTime(0)
-  status            String?             @default("DRAF") @db.VarChar(20)
-  dibuat_pada       DateTime?            @default(now()) @db.DateTime(0)
+id_tugas String @id @db.Char(36)
+id_guru String @db.Char(36)
+judul String @db.VarChar(150)
+deskripsi String? @db.Text
+jenis_tugas String @db.VarChar(30)
+tenggat_waktu DateTime? @db.DateTime(0)
+status String? @default("DRAF") @db.VarChar(20)
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
 
-  paket_soal        paket_soal?
-  pengumpulan_tugas pengumpulan_tugas[]
-  percobaan_kuis    percobaan_kuis[]
-  sasaran_tugas     sasaran_tugas[]
+paket_soal paket_soal?
+pengumpulan_tugas pengumpulan_tugas[]
+percobaan_kuis percobaan_kuis[]
+sasaran_tugas sasaran_tugas[]
 
-  // Relasi tambahan
-  file_tugas        file_tugas[]
-  link_kuis         link_kuis?
+// Relasi tambahan
+file_tugas file_tugas[]
+link_kuis link_kuis?
 
-  pengguna          pengguna            @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "tugas_ibfk_1")
+pengguna pengguna @relation(fields: [id_guru], references: [id_pengguna], onDelete: NoAction, onUpdate: NoAction, map: "tugas_ibfk_1")
 
-  @@index([id_guru], map: "id_guru")
+@@index([id_guru], map: "id_guru")
 }
 
 model file_tugas {
-  id_file      String   @id @default(uuid()) @db.Char(36)
-  id_tugas     String   @db.Char(36)
-  nama_file    String   @db.VarChar(255)
-  alamat_file  String   @db.VarChar(500)
-  jenis_file   String?  @db.VarChar(50)
-  ukuran_file  Int?
-  dibuat_pada  DateTime? @default(now()) @db.DateTime(0)
+id_file String @id @default(uuid()) @db.Char(36)
+id_tugas String @db.Char(36)
+nama_file String @db.VarChar(255)
+alamat_file String @db.VarChar(500)
+jenis_file String? @db.VarChar(50)
+ukuran_file Int?
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
 
-  tugas        tugas    @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
+tugas tugas @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
 
-  @@index([id_tugas])
+@@index([id_tugas])
 }
 
-
 model link_kuis {
-  id_link_kuis String    @id @default(uuid()) @db.Char(36)
-  id_tugas     String    @unique @db.Char(36)
-  url_kuis     String    @db.VarChar(1000)
-  dibuat_pada  DateTime? @default(now()) @db.DateTime(0)
+id_link_kuis String @id @default(uuid()) @db.Char(36)
+id_tugas String @unique @db.Char(36)
+url_kuis String @db.VarChar(1000)
+dibuat_pada DateTime? @default(now()) @db.DateTime(0)
 
-  tugas        tugas     @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
+tugas tugas @relation(fields: [id_tugas], references: [id_tugas], onDelete: Cascade, onUpdate: NoAction)
 }
 
 itu adalah shema yang bisa kamu pelajari jika ada masalah
 
+untuk bagian chat akan berisi chat chat murid dan guru bisa membalasnya
 
-untuk bagian chat akan berisi chat chat murid  dan guru bisa membalasnya 
-
-
-
-
-
-
-
-tolong buatkan  seprofesinal mungkin dan janagan samapai error kalau bisa ,jangan rumit juga  untuk chat dan penilaian kamu bisa membuatkan set up mulai dari be dan costoomhook fe dan juga ui nya
-
+tolong buatkan seprofesinal mungkin dan janagan samapai error kalau bisa ,jangan rumit juga untuk chat dan penilaian kamu bisa membuatkan set up mulai dari be dan costoomhook fe dan juga ui nya
 
 untuk ui kamu bisa mmebuat dengan flowbite yang sudah aku pakai
 

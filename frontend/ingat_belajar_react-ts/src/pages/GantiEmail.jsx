@@ -76,7 +76,9 @@ function GantiEmail() {
 
       // Hapus token lama dan arahkan ke halaman login untuk memperbarui token
       localStorage.removeItem("token");
-      alert("Email berhasil diubah! Silakan login kembali menggunakan email baru.");
+      alert(
+        "Email berhasil diubah! Silakan login kembali menggunakan email baru."
+      );
       navigate("/login");
     } catch (err) {
       setPesanError(getErrorMessage(err));
@@ -91,12 +93,13 @@ function GantiEmail() {
             to={-1}
             className="text-xs font-medium text-blue-600 hover:underline"
           >
-          Kembali
+            Kembali
           </Link>
 
           <h1 className="mt-3 text-xl font-bold text-gray-900">Ganti Email</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Masukkan email saat ini dan password akun untuk memverifikasi perubahan email.
+            Masukkan email saat ini dan password akun untuk memverifikasi
+            perubahan email.
           </p>
         </div>
 
@@ -177,7 +180,8 @@ function GantiEmail() {
           </div>
 
           <div className="rounded-lg bg-blue-50 p-3 text-xs text-blue-800">
-            Setelah email berhasil diubah, kamu akan keluar otomatis dan diminta login kembali untuk memperbarui sesi.
+            Setelah email berhasil diubah, kamu akan keluar otomatis dan diminta
+            login kembali untuk memperbarui sesi.
           </div>
 
           <button

@@ -1,9 +1,4 @@
-
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import api from "../api";
 
@@ -30,10 +25,7 @@ const ambilKelasGuru = async () => {
 // ==========================================
 
 const buatKelas = async (data) => {
-  const response = await api.post(
-    "/KelasGuru/BuatKelas",
-    data
-  );
+  const response = await api.post("/KelasGuru/BuatKelas", data);
 
   return response.data;
 };
@@ -43,10 +35,7 @@ const buatKelas = async (data) => {
 // ==========================================
 
 const editKelas = async ({ id_kelas, data }) => {
-  const response = await api.put(
-    `/KelasGuru/EditKelas/${id_kelas}`,
-    data
-  );
+  const response = await api.put(`/KelasGuru/EditKelas/${id_kelas}`, data);
 
   return response.data;
 };

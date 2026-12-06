@@ -1,5 +1,5 @@
 ﻿import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
-import {useDetailKelasDataMurid} from "../../../costomHook/CostomhookMurid/KelasDataMurid";
+import { useDetailKelasDataMurid } from "../../../costomHook/CostomhookMurid/KelasDataMurid";
 // ==========================================
 // MENU KELAS MURID - LAYOUT INDUK
 // ==========================================
@@ -9,12 +9,8 @@ const MenuKelasMurid = ({ children }) => {
   const navigate = useNavigate();
 
   // Ambil detail kelas yang diikuti berdasarkan id_kelas di URL
-  const {
-    kelasAktif,
-    isLoading,
-    isError,
-    error,
-  } = useDetailKelasDataMurid(id_kelas);
+  const { kelasAktif, isLoading, isError, error } =
+    useDetailKelasDataMurid(id_kelas);
 
   // ==========================================
   // LOADING
@@ -96,7 +92,6 @@ const MenuKelasMurid = ({ children }) => {
         onClick={() => navigate("/DashboardMurid/KelasMurid")}
         className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-blue-700"
       >
-       
         Kembali ke Daftar Kelas
       </button>
 

@@ -8,7 +8,8 @@ const {
   EditProfile,
   GantiEmail,
   GantiPassword,
-  LupaPassword,VerifikasiOtpPassword,
+  LupaPassword,
+  VerifikasiOtpPassword,
   ResetPasswordBaru,
 } = require("../controller/ProfileController");
 
@@ -24,6 +25,3 @@ router.put("/GantiEmail", middleware, GantiEmail);
 router.put("/GantiPassword", middleware, GantiPassword);
 
 module.exports = router;
-
-
-

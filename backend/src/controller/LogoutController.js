@@ -11,8 +11,6 @@ const HapusCookie = (req, res) => {
   });
 };
 
-
-
 const Logout = (req, res) => {
   res.clearCookie("accessToken", {
     httpOnly: true,
@@ -26,4 +24,4 @@ const Logout = (req, res) => {
   });
 };
 
-module.exports={HapusCookie,Logout}
+module.exports = { HapusCookie, Logout };

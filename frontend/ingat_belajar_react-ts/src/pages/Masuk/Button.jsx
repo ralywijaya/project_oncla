@@ -8,7 +8,7 @@ export default function Button({ Handleclick }) {
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [ErrorGoogle, setErorGoogle] = useState(false);
   const handleGoogleLogin = async (response) => {
-    setLoadingGoogle(true)
+    setLoadingGoogle(true);
     try {
       const googleToken = response.credential;
 
@@ -21,18 +21,21 @@ export default function Button({ Handleclick }) {
 
       localStorage.setItem("token", token);
       const profile = await api.get("/Profile");
-      Navigate(profile.data?.data?.peran === "GURU" ? "/DashboardGuru" : "/DashboardMurid");
+      Navigate(
+        profile.data?.data?.peran === "GURU"
+          ? "/DashboardGuru"
+          : "/DashboardMurid"
+      );
     } catch (error) {
-    if (error instanceof AppError) {
-      console.error(error.message);
-      SetErrorGoogle(error.message)
-    } else {
-      console.error("Terjadi kesalahan yang tidak diketahui");
-      SetErrorGoogle("Terjadi kesalahan yang tidak diketahui")
-    }
-  }
-    finally{
-      setLoadingGoogle(false)
+      if (error instanceof AppError) {
+        console.error(error.message);
+        SetErrorGoogle(error.message);
+      } else {
+        console.error("Terjadi kesalahan yang tidak diketahui");
+        SetErrorGoogle("Terjadi kesalahan yang tidak diketahui");
+      }
+    } finally {
+      setLoadingGoogle(false);
     }
   };
   return (
@@ -46,23 +49,27 @@ export default function Button({ Handleclick }) {
         <p className="atau">Atau</p>
       </div>
       <div className="button-google">
-    {loadingGoogle ? (
-      <div className="google-loading">
-        <span className="spinner"></span>
-        <span>Sedang masuk...</span>
+        {loadingGoogle ? (
+          <div className="google-loading">
+            <span className="spinner"></span>
+            <span>Sedang masuk...</span>
+          </div>
+        ) : (
+          <GoogleLogin
+            onSuccess={handleGoogleLogin}
+            onError={() => {
+              alert("Login Google gagal");
+            }}
+          />
+        )}
       </div>
-    ) : (
-      <GoogleLogin
-        onSuccess={handleGoogleLogin}
-        onError={() => {
-          alert("Login Google gagal");
-        }}
-      />
-    )}
-  </div>
-  {
-  ErrorGoogle?(<div><P>{ErrorGoogle}</P></div>):""
-}
+      {ErrorGoogle ? (
+        <div>
+          <P>{ErrorGoogle}</P>
+        </div>
+      ) : (
+        ""
+      )}
     </div>
   );
 }

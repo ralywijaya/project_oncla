@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -70,23 +69,14 @@ router.delete("/Materi/:id_materi", HapusMateri);
 
 router.get("/Tugas/:id_tugas/Penilaian", AmbilPenilaianTugas);
 
-router.post(
-  "/PengumpulanTugas/:id_pengumpulan/Penilaian",
-  SimpanPenilaian
-);
+router.post("/PengumpulanTugas/:id_pengumpulan/Penilaian", SimpanPenilaian);
 
 // =====================================================
 // PESAN
 // =====================================================
 
-router.get(
-  "/PengumpulanTugas/:id_pengumpulan/Pesan",
-  AmbilPesanTugas
-);
+router.get("/PengumpulanTugas/:id_pengumpulan/Pesan", AmbilPesanTugas);
 
-router.post(
-  "/PengumpulanTugas/:id_pengumpulan/Pesan",
-  KirimPesanTugas
-);
+router.post("/PengumpulanTugas/:id_pengumpulan/Pesan", KirimPesanTugas);
 
 module.exports = router;

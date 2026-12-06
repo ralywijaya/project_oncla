@@ -36,7 +36,8 @@ const GabungKelas = async (req, res) => {
 
     if (cekPengguna.peran !== "MURID") {
       return res.status(403).json({
-        message: "Akses ditolak. Hanya pengguna dengan peran MURID yang dapat bergabung ke kelas.",
+        message:
+          "Akses ditolak. Hanya pengguna dengan peran MURID yang dapat bergabung ke kelas.",
       });
     }
 
@@ -87,7 +88,8 @@ const GabungKelas = async (req, res) => {
 
     if (!kelasDitemukan) {
       return res.status(404).json({
-        message: "Kode kelas tidak ditemukan. Periksa kembali kode kelas yang dimasukkan.",
+        message:
+          "Kode kelas tidak ditemukan. Periksa kembali kode kelas yang dimasukkan.",
       });
     }
 

@@ -9,10 +9,7 @@ import {
 } from "react-icons/fi";
 
 import api from "../../api";
-import {
-  useAmbilProfile,
-  useEditProfile,
-} from "../../costomHook/Profile";
+import { useAmbilProfile, useEditProfile } from "../../costomHook/Profile";
 
 import { uploadFileCloudinary } from "../../config/Cloudinary.Config";
 
@@ -483,12 +480,11 @@ function ProfileGuru() {
 
         {/* Keamanan Akun (Navigasi ke Halaman Ganti Email, Ganti Password, Lupa Password) */}
         <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Keamanan Akun
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-900">Keamanan Akun</h2>
 
           <p className="mt-1 text-sm text-gray-500">
-            Perubahan email atau password memerlukan verifikasi ulang dan login kembali.
+            Perubahan email atau password memerlukan verifikasi ulang dan login
+            kembali.
           </p>
 
           <div className="mt-4 divide-y divide-gray-100 rounded-lg border border-blue-100 bg-blue-50/40">

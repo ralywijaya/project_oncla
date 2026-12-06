@@ -43,10 +43,7 @@ function ModalChatTugas({ tugas, id_kelas, onClose }) {
     refetch,
   } = useAmbilChatTugas(tugas?.id_tugas, id_kelas);
 
-  const kirimPesanMutation = useKirimPesanTugas(
-    tugas?.id_tugas,
-    id_kelas
-  );
+  const kirimPesanMutation = useKirimPesanTugas(tugas?.id_tugas, id_kelas);
 
   const daftarDiskusi = responseChat?.data || [];
 
@@ -193,7 +190,8 @@ function ModalChatTugas({ tugas, id_kelas, onClose }) {
                   <div className="flex-1 space-y-3 overflow-y-auto bg-gray-50/60 p-4">
                     {diskusiAktif.pesan_tugas?.length === 0 ? (
                       <p className="py-10 text-center text-xs text-gray-400">
-                        Belum ada pesan dari murid ini. Kirim pesan untuk memulai diskusi.
+                        Belum ada pesan dari murid ini. Kirim pesan untuk
+                        memulai diskusi.
                       </p>
                     ) : (
                       diskusiAktif.pesan_tugas.map((pesan) => {
@@ -256,9 +254,7 @@ function ModalChatTugas({ tugas, id_kelas, onClose }) {
                         }
                         className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
                       >
-                        {kirimPesanMutation.isPending
-                          ? "Mengirim..."
-                          : "Kirim"}
+                        {kirimPesanMutation.isPending ? "Mengirim..." : "Kirim"}
                       </button>
                     </div>
                   </form>

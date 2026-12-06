@@ -1,4 +1,3 @@
-
 const prisma = require("../config/prisma.config");
 const { randomUUID, randomBytes } = require("crypto");
 
@@ -20,7 +19,7 @@ const BuatKelas = async (req, res) => {
     // 2. Ambil data dari req.body
     const { nama_kelas, deskripsi, maksimal_murid } = req.body;
 
-    if(maksimal_murid>200){
+    if (maksimal_murid > 200) {
       return res.status(400).json({
         message: "maksimal kelas adalah 200.",
       });
@@ -104,7 +103,6 @@ const BuatKelas = async (req, res) => {
       message: "Kelas berhasil dibuat.",
       data: kelasBaru,
     });
-
   } catch (error) {
     console.error("Error BuatKelas:", error);
 
@@ -119,7 +117,6 @@ const BuatKelas = async (req, res) => {
     });
   }
 };
-
 
 // ==========================================
 // 2. CONTROLLER EDIT KELAS
@@ -161,10 +158,7 @@ const EditKelas = async (req, res) => {
 
     // 5. Validasi nama kelas jika dikirim
     if (nama_kelas !== undefined) {
-      if (
-        typeof nama_kelas !== "string" ||
-        !nama_kelas.trim()
-      ) {
+      if (typeof nama_kelas !== "string" || !nama_kelas.trim()) {
         return res.status(400).json({
           message: "Nama kelas tidak boleh kosong.",
         });
@@ -261,7 +255,6 @@ const EditKelas = async (req, res) => {
       message: "Kelas berhasil diperbarui.",
       data: kelasDiperbarui,
     });
-
   } catch (error) {
     console.error("Error EditKelas:", error);
 
@@ -270,11 +263,6 @@ const EditKelas = async (req, res) => {
     });
   }
 };
-
-
-
-
-
 
 //Ambil Kelas
 const AmbilKelasGuru = async (req, res) => {
@@ -285,37 +273,34 @@ const AmbilKelasGuru = async (req, res) => {
     // 2. Validasi ID pengguna
     if (!id_pengguna) {
       return res.status(401).json({
-        message: "Pengguna tidak terautentikasi"
+        message: "Pengguna tidak terautentikasi",
       });
     }
 
     // 3. Ambil semua kelas berdasarkan ID guru
     const dataKelas = await prisma.kelas.findMany({
       where: {
-        id_guru: id_pengguna
-      }
+        id_guru: id_pengguna,
+      },
     });
 
     // 4. Kirim response
     return res.status(200).json({
       message: "Berhasil mengambil data kelas",
       jumlah: dataKelas.length,
-      data: dataKelas
+      data: dataKelas,
     });
-
   } catch (error) {
     console.error("Error get kelas guru:", error);
 
     return res.status(500).json({
-      message: "Terjadi kesalahan pada server"
+      message: "Terjadi kesalahan pada server",
     });
   }
 };
 
-
-
-
 module.exports = {
   BuatKelas,
-  EditKelas,AmbilKelasGuru
+  EditKelas,
+  AmbilKelasGuru,
 };

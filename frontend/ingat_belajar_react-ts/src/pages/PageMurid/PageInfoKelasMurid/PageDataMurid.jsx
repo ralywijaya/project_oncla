@@ -1,8 +1,6 @@
-﻿import { useOutletContext, useParams,useNavigate } from "react-router-dom";
+﻿import { useOutletContext, useParams, useNavigate } from "react-router-dom";
 import { FiUser } from "react-icons/fi";
 import { useMuridKelasDataMurid } from "../../../costomHook/CostomhookMurid/KelasDataMurid";
-
-
 
 import LoadingData from "../../../components/Loading";
 import EmptyData from "../../../components/DataKosong";
@@ -11,7 +9,7 @@ import ErrorData from "../../../components/Error";
 const MuridKelasMurid = () => {
   const { id_kelas } = useParams();
   const { kelas } = useOutletContext();
-const navigate=useNavigate()
+  const navigate = useNavigate();
   const { murid, isLoading, isError, error, refetch } =
     useMuridKelasDataMurid(id_kelas);
 
@@ -85,21 +83,21 @@ const navigate=useNavigate()
                             )
                           : "-"}
                       </td>
-                          <td className="px-5 py-4 text-right">
+                      <td className="px-5 py-4 text-right">
                         <div className="inline-flex items-center justify-end gap-1">
                           {/* Tombol Detail Profil */}
                           <button
                             type="button"
                             onClick={() =>
-                              navigate(`/DashBoardMurid/DetailPenggunaHalamanMurid/${siswa.id_pengguna}`)
+                              navigate(
+                                `/DashBoardMurid/DetailPenggunaHalamanMurid/${siswa.id_pengguna}`
+                              )
                             }
                             title="Lihat profil murid"
                             className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
                           >
                             <FiUser aria-hidden="true" className="h-5 w-5" />
                           </button>
-
-            
                         </div>
                       </td>
                     </tr>

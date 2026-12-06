@@ -40,8 +40,8 @@
    2. IFRAME VIDEO (RESPONSIF 16:9)
    ========================================== */
 .hero-film iframe {
-  width: 100%;            /* Mobile: Full layar (100% lebar container) */
-  aspect-ratio: 16 / 9;   /* Menjaga proporsi video tetap sempurna */
+  width: 100%; /* Mobile: Full layar (100% lebar container) */
+  aspect-ratio: 16 / 9; /* Menjaga proporsi video tetap sempurna */
   height: auto;
   border: none;
   border-radius: 12px;
@@ -137,7 +137,7 @@
   }
 
   .hero-film {
-    flex-direction: row;     /* Desktop: Berdampingan (Kiri - Kanan) */
+    flex-direction: row; /* Desktop: Berdampingan (Kiri - Kanan) */
     align-items: center;
     justify-content: space-between;
     gap: 3rem;

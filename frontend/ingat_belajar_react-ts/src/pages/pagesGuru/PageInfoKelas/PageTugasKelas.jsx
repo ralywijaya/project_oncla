@@ -1,6 +1,24 @@
 ﻿import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { FiX, FiArrowLeft, FiChevronDown, FiChevronRight, FiFileText, FiCalendar, FiClock, FiUsers, FiBookOpen, FiPlus, FiTrash2, FiEdit2, FiExternalLink, FiUploadCloud, FiEye, FiCheckSquare, FiMessageCircle } from "react-icons/fi";
+import {
+  FiX,
+  FiArrowLeft,
+  FiChevronDown,
+  FiChevronRight,
+  FiFileText,
+  FiCalendar,
+  FiClock,
+  FiUsers,
+  FiBookOpen,
+  FiPlus,
+  FiTrash2,
+  FiEdit2,
+  FiExternalLink,
+  FiUploadCloud,
+  FiEye,
+  FiCheckSquare,
+  FiMessageCircle,
+} from "react-icons/fi";
 import ResourceLink from "../../../components/ResourceLink";
 
 import {
@@ -19,12 +37,7 @@ import ModalChatTugas from "./PageChatTugas";
 // KONFIGURASI
 // ==========================================
 
-const jenisTugas = [
-  "Kuis",
-  "Esai",
-  "Jawaban Teks",
-  "Berkas",
-];
+const jenisTugas = ["Kuis", "Esai", "Jawaban Teks", "Berkas"];
 
 const formKosong = {
   judul: "",
@@ -108,9 +121,7 @@ function TugasGuru() {
   const editMutation = useEditTugas(id_kelas);
   const hapusMutation = useHapusTugas(id_kelas);
 
-  const loading =
-    buatMutation.isPending ||
-    editMutation.isPending;
+  const loading = buatMutation.isPending || editMutation.isPending;
 
   // ----------------------------------------
   // DATA
@@ -150,14 +161,7 @@ function TugasGuru() {
       return;
     }
 
-    const formatDiizinkan = [
-      "pdf",
-      "jpg",
-      "jpeg",
-      "png",
-      "doc",
-      "docx",
-    ];
+    const formatDiizinkan = ["pdf", "jpg", "jpeg", "png", "doc", "docx"];
 
     const fileValid = [];
 
@@ -536,8 +540,8 @@ function TugasGuru() {
                     loading ||
                     Boolean(
                       tugasEdit &&
-                        ((tugasEdit._count?.pengumpulan_tugas || 0) > 0 ||
-                          (tugasEdit._count?.percobaan_kuis || 0) > 0)
+                      ((tugasEdit._count?.pengumpulan_tugas || 0) > 0 ||
+                        (tugasEdit._count?.percobaan_kuis || 0) > 0)
                     )
                   }
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm"
@@ -575,8 +579,8 @@ function TugasGuru() {
                       loading ||
                       Boolean(
                         tugasEdit &&
-                          ((tugasEdit._count?.pengumpulan_tugas || 0) > 0 ||
-                            (tugasEdit._count?.percobaan_kuis || 0) > 0)
+                        ((tugasEdit._count?.pengumpulan_tugas || 0) > 0 ||
+                          (tugasEdit._count?.percobaan_kuis || 0) > 0)
                       )
                     }
                     placeholder="https://contoh.com"
@@ -728,8 +732,8 @@ function TugasGuru() {
                   {loading
                     ? "Menyimpan..."
                     : tugasEdit
-                    ? "Simpan Perubahan"
-                    : "Buat Tugas"}
+                      ? "Simpan Perubahan"
+                      : "Buat Tugas"}
                 </button>
               </div>
             </form>
@@ -884,7 +888,10 @@ function TugasGuru() {
                         aria-label="Chat Tugas"
                         className="rounded-lg border border-gray-200 p-2 text-indigo-700 hover:bg-indigo-50"
                       >
-                        <FiMessageCircle aria-hidden="true" className="h-5 w-5" />
+                        <FiMessageCircle
+                          aria-hidden="true"
+                          className="h-5 w-5"
+                        />
                       </button>
 
                       {/* ICON EDIT */}
@@ -1002,7 +1009,11 @@ function TugasGuru() {
               <div>
                 <p className="text-xs font-medium text-gray-400">LINK TUGAS</p>
                 {tugasDetail.link_kuis?.url_kuis ? (
-                  <ResourceLink href={tugasDetail.link_kuis.url_kuis} label="Buka tautan tugas" className="mt-2" />
+                  <ResourceLink
+                    href={tugasDetail.link_kuis.url_kuis}
+                    label="Buka tautan tugas"
+                    className="mt-2"
+                  />
                 ) : (
                   <p className="mt-1 text-sm text-gray-700">
                     Tidak ada link tugas.
@@ -1035,7 +1046,12 @@ function TugasGuru() {
                 {tugasDetail.file_tugas?.length > 0 ? (
                   <div className="mt-2 space-y-2">
                     {tugasDetail.file_tugas.map((file) => (
-                      <ResourceLink key={file.id_file} href={file.alamat_file} name={`${file.nama_file}${file.ukuran_file ? ` (${(file.ukuran_file / 1024 / 1024).toFixed(2)} MB)` : ""}`} className="w-full justify-between" />
+                      <ResourceLink
+                        key={file.id_file}
+                        href={file.alamat_file}
+                        name={`${file.nama_file}${file.ukuran_file ? ` (${(file.ukuran_file / 1024 / 1024).toFixed(2)} MB)` : ""}`}
+                        className="w-full justify-between"
+                      />
                     ))}
                   </div>
                 ) : (

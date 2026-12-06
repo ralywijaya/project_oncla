@@ -1,4 +1,3 @@
-
 const prisma = require("../config/prisma.config");
 const { randomUUID, randomBytes } = require("crypto");
 
@@ -26,7 +25,6 @@ const ambilIdGuru = async (req) => {
 
   return id_pengguna;
 };
-
 
 const errorServer = (res, error, pesan) => {
   console.error(pesan, error);
@@ -85,17 +83,17 @@ const BuatKelas = async (req, res) => {
       });
     }
 
-    if (deskripsi !== undefined && deskripsi !== null && typeof deskripsi !== "string") {
+    if (
+      deskripsi !== undefined &&
+      deskripsi !== null &&
+      typeof deskripsi !== "string"
+    ) {
       return res.status(400).json({
         message: "Deskripsi harus berupa teks.",
       });
     }
 
-    if (
-      !Number.isInteger(maksimal) ||
-      maksimal < 1 ||
-      maksimal > 200
-    ) {
+    if (!Number.isInteger(maksimal) || maksimal < 1 || maksimal > 200) {
       return res.status(400).json({
         message: "Maksimal murid harus antara 1 sampai 200.",
       });
@@ -189,7 +187,7 @@ const AmbilKelasGuru = async (req, res) => {
 
 const EditKelas = async (req, res) => {
   try {
-   const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -295,7 +293,7 @@ const EditKelas = async (req, res) => {
 
 const AmbilMuridKelas = async (req, res) => {
   try {
-   const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -347,7 +345,7 @@ const AmbilMuridKelas = async (req, res) => {
 
 const AmbilTugasKelas = async (req, res) => {
   try {
-   const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -406,7 +404,7 @@ const AmbilTugasKelas = async (req, res) => {
 
 const BuatTugas = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -415,13 +413,7 @@ const BuatTugas = async (req, res) => {
     }
 
     const { id_kelas } = req.params;
-    const {
-      judul,
-      deskripsi,
-      jenis_tugas,
-      tenggat_waktu,
-      status,
-    } = req.body;
+    const { judul, deskripsi, jenis_tugas, tenggat_waktu, status } = req.body;
 
     const kelas = await cekKepemilikanKelas(id_kelas, id_guru);
 
@@ -511,7 +503,7 @@ const BuatTugas = async (req, res) => {
 
 const EditTugas = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -520,13 +512,7 @@ const EditTugas = async (req, res) => {
     }
 
     const { id_tugas } = req.params;
-    const {
-      judul,
-      deskripsi,
-      jenis_tugas,
-      tenggat_waktu,
-      status,
-    } = req.body;
+    const { judul, deskripsi, jenis_tugas, tenggat_waktu, status } = req.body;
 
     const tugas = await cekKepemilikanTugas(id_tugas, id_guru);
 
@@ -539,7 +525,11 @@ const EditTugas = async (req, res) => {
     const dataUpdate = {};
 
     if (judul !== undefined) {
-      if (typeof judul !== "string" || !judul.trim() || judul.trim().length > 150) {
+      if (
+        typeof judul !== "string" ||
+        !judul.trim() ||
+        judul.trim().length > 150
+      ) {
         return res.status(400).json({
           message: "Judul wajib diisi dan maksimal 150 karakter.",
         });
@@ -615,7 +605,7 @@ const EditTugas = async (req, res) => {
 
 const HapusTugas = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -676,7 +666,7 @@ const HapusTugas = async (req, res) => {
 
 const AmbilMateriKelas = async (req, res) => {
   try {
-   const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -732,7 +722,7 @@ const AmbilMateriKelas = async (req, res) => {
 
 const EditMateri = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -759,7 +749,11 @@ const EditMateri = async (req, res) => {
     const dataUpdate = {};
 
     if (judul !== undefined) {
-      if (typeof judul !== "string" || !judul.trim() || judul.trim().length > 150) {
+      if (
+        typeof judul !== "string" ||
+        !judul.trim() ||
+        judul.trim().length > 150
+      ) {
         return res.status(400).json({
           message: "Judul materi wajib diisi dan maksimal 150 karakter.",
         });
@@ -805,7 +799,7 @@ const EditMateri = async (req, res) => {
 
 const HapusMateri = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -852,7 +846,7 @@ const HapusMateri = async (req, res) => {
 
 const AmbilPenilaianTugas = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -964,9 +958,7 @@ const AmbilPenilaianTugas = async (req, res) => {
     const hasil = idSiswa.map((id) => {
       const siswa = siswaMap.get(id);
 
-      const dataPengumpulan = pengumpulan.find(
-        (item) => item.id_siswa === id
-      );
+      const dataPengumpulan = pengumpulan.find((item) => item.id_siswa === id);
 
       return {
         id_siswa: siswa.id_pengguna,
@@ -992,7 +984,7 @@ const AmbilPenilaianTugas = async (req, res) => {
 
 const SimpanPenilaian = async (req, res) => {
   try {
-  const id_guru = await ambilIdGuru(req);
+    const id_guru = await ambilIdGuru(req);
 
     if (!id_guru) {
       return res.status(403).json({
@@ -1005,7 +997,12 @@ const SimpanPenilaian = async (req, res) => {
 
     const angka = Number(nilai);
 
-    if (nilai === undefined || !Number.isFinite(angka) || angka < 0 || angka > 100) {
+    if (
+      nilai === undefined ||
+      !Number.isFinite(angka) ||
+      angka < 0 ||
+      angka > 100
+    ) {
       return res.status(400).json({
         message: "Nilai harus berupa angka antara 0 sampai 100.",
       });
@@ -1109,8 +1106,7 @@ const KirimPesanTugas = async (req, res) => {
     const id_siswa = pengumpulan.id_siswa;
 
     // Hanya guru pemilik tugas atau murid pemilik pengumpulan.
-    const bolehMengirim =
-      id_pengguna === id_guru || id_pengguna === id_siswa;
+    const bolehMengirim = id_pengguna === id_guru || id_pengguna === id_siswa;
 
     if (!bolehMengirim) {
       return res.status(403).json({
@@ -1280,7 +1276,7 @@ module.exports = {
   EditKelas,
 
   AmbilMuridKelas,
-HapusMuridKelas,
+  HapusMuridKelas,
   AmbilTugasKelas,
   BuatTugas,
   EditTugas,

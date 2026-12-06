@@ -1,10 +1,6 @@
 import api from "../api";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 // ==========================================
 // QUERY KEY
@@ -43,10 +39,7 @@ export const useBuatTugas = (id_kelas) => {
 
   return useMutation({
     mutationFn: async (data) => {
-      const response = await api.post(
-        "/TugasGuru/BuatTugas",
-        data
-      );
+      const response = await api.post("/TugasGuru/BuatTugas", data);
 
       return response.data;
     },
@@ -68,10 +61,7 @@ export const useEditTugas = (id_kelas) => {
 
   return useMutation({
     mutationFn: async ({ id_tugas, data }) => {
-      const response = await api.put(
-        `/TugasGuru/EditTugas/${id_tugas}`,
-        data
-      );
+      const response = await api.put(`/TugasGuru/EditTugas/${id_tugas}`, data);
 
       return response.data;
     },
@@ -93,12 +83,9 @@ export const useHapusTugas = (id_kelas) => {
 
   return useMutation({
     mutationFn: async (id_tugas) => {
-      const response = await api.delete(
-        `/TugasGuru/HapusTugas/${id_tugas}`,
-        {
-          params: { id_kelas },
-        }
-      );
+      const response = await api.delete(`/TugasGuru/HapusTugas/${id_tugas}`, {
+        params: { id_kelas },
+      });
 
       return response.data;
     },

@@ -81,10 +81,7 @@ const cekKepemilikanKelas = async (id_pengguna, id_kelas) => {
 const verifikasiFileCloudinary = async (file) => {
   if (!file) return null;
 
-  if (
-    typeof file.public_id !== "string" ||
-    !file.public_id.trim()
-  ) {
+  if (typeof file.public_id !== "string" || !file.public_id.trim()) {
     throw new Error("Public ID file tidak valid.");
   }
 
@@ -95,17 +92,12 @@ const verifikasiFileCloudinary = async (file) => {
   let dataCloudinary;
 
   try {
-    dataCloudinary = await cloudinary.api.resource(
-      file.public_id.trim(),
-      {
-        resource_type: file.resource_type,
-        type: "upload",
-      }
-    );
+    dataCloudinary = await cloudinary.api.resource(file.public_id.trim(), {
+      resource_type: file.resource_type,
+      type: "upload",
+    });
   } catch {
-    throw new Error(
-      "File tidak ditemukan atau tidak valid di Cloudinary."
-    );
+    throw new Error("File tidak ditemukan atau tidak valid di Cloudinary.");
   }
 
   const format = (

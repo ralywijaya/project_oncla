@@ -1,5 +1,4 @@
-﻿
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import useMateriKelas from "../../../costomHook/MaterKelasGuru";
 
@@ -55,9 +54,7 @@ const MateriKelas = () => {
       });
       setEditItem(null);
     } catch (err) {
-      setFormError(
-        err?.response?.data?.message || "Gagal memperbarui materi."
-      );
+      setFormError(err?.response?.data?.message || "Gagal memperbarui materi.");
     }
   };
 
@@ -91,7 +88,10 @@ const MateriKelas = () => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {materi.map((item) => (
-            <article key={item.id_sasaran_materi || item.id_materi} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <article
+              key={item.id_sasaran_materi || item.id_materi}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+            >
               <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
                 <FiBookOpen aria-hidden="true" className="h-6 w-6" />
               </div>
@@ -133,14 +133,25 @@ const MateriKelas = () => {
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
             <div className="flex justify-between">
               <h3 className="text-lg font-bold text-gray-900">Detail Materi</h3>
-              <button onClick={() => setDetail(null)} className="text-gray-500">X</button>
+              <button onClick={() => setDetail(null)} className="text-gray-500">
+                X
+              </button>
             </div>
             <h4 className="mt-5 font-semibold text-gray-900">{detail.judul}</h4>
             <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600">
               {detail.deskripsi || "Tidak ada deskripsi."}
             </p>
-            <div className="mt-4"><ResourceLink href={detail.alamat_file} name={detail.nama_file} label="Buka file materi" /></div>
-            <button onClick={() => setDetail(null)} className="mt-6 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white">
+            <div className="mt-4">
+              <ResourceLink
+                href={detail.alamat_file}
+                name={detail.nama_file}
+                label="Buka file materi"
+              />
+            </div>
+            <button
+              onClick={() => setDetail(null)}
+              className="mt-6 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white"
+            >
               Tutup
             </button>
           </div>
@@ -149,18 +160,31 @@ const MateriKelas = () => {
 
       {editItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <form onSubmit={handleEdit} className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl">
+          <form
+            onSubmit={handleEdit}
+            className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl"
+          >
             <div className="flex justify-between">
               <h3 className="text-lg font-bold text-gray-900">Edit Materi</h3>
-              <button type="button" onClick={() => setEditItem(null)} className="text-gray-500">âœ•</button>
+              <button
+                type="button"
+                onClick={() => setEditItem(null)}
+                className="text-gray-500"
+              >
+                âœ•
+              </button>
             </div>
 
             {formError && (
-              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{formError}</p>
+              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                {formError}
+              </p>
             )}
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Judul</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                Judul
+              </label>
               <input
                 value={form.judul}
                 onChange={(e) => setForm({ ...form, judul: e.target.value })}
@@ -169,20 +193,31 @@ const MateriKelas = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Deskripsi</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                Deskripsi
+              </label>
               <textarea
                 rows="4"
                 value={form.deskripsi}
-                onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, deskripsi: e.target.value })
+                }
                 className="w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm"
               />
             </div>
 
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setEditItem(null)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm">
+              <button
+                type="button"
+                onClick={() => setEditItem(null)}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+              >
                 Batal
               </button>
-              <button disabled={isUpdating} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+              <button
+                disabled={isUpdating}
+                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              >
                 {isUpdating ? "Menyimpan..." : "Simpan"}
               </button>
             </div>

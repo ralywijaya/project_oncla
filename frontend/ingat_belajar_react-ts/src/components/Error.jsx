@@ -1,4 +1,3 @@
-
 const ErrorData = ({ error, onRetry }) => (
   <div className="rounded-xl border border-red-200 bg-red-50 p-5">
     <h3 className="font-semibold text-red-700">Gagal memuat data</h3>

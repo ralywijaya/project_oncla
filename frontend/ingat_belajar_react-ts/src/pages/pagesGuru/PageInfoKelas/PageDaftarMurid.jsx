@@ -1,5 +1,4 @@
-﻿
-// import { useOutletContext } from "react-router-dom";
+﻿// import { useOutletContext } from "react-router-dom";
 // import MuridKelas from "./CardDataMurid";
 // const PageDaftarMurid = () => {
 //   const { kelas } = useOutletContext();
@@ -18,14 +17,10 @@
 //     <MuridKelas/>
 //     </>
 
-
-  
 //   );
 // };
 
 // export default PageDaftarMurid;
-
-
 
 import { useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
@@ -47,15 +42,8 @@ const MuridKelas = () => {
   const { kelas } = useOutletContext();
   const navigate = useNavigate();
 
-  const {
-    murid,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    hapusMurid,
-    isDeleting,
-  } = useMuridKelas(id_kelas);
+  const { murid, isLoading, isError, error, refetch, hapusMurid, isDeleting } =
+    useMuridKelas(id_kelas);
 
   const [muridDihapus, setMuridDihapus] = useState(null);
   const [pesanSukses, setPesanSukses] = useState("");
@@ -186,7 +174,9 @@ const MuridKelas = () => {
                           <button
                             type="button"
                             onClick={() =>
-                              navigate(`/DashBoardGuru/DetailPenggunaHalamanGuru/${siswa.id_pengguna}`)
+                              navigate(
+                                `/DashBoardGuru/DetailPenggunaHalamanGuru/${siswa.id_pengguna}`
+                              )
                             }
                             title="Lihat profil murid"
                             className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"

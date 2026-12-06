@@ -24,7 +24,6 @@ const SemuaMateriMurid = () => {
         {/* HEADER */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-          
             <h1 className="text-2xl font-bold text-gray-900">
               Semua Materi Pembelajaran
             </h1>
@@ -136,7 +135,13 @@ const SemuaMateriMurid = () => {
               {detail.deskripsi || "Tidak ada deskripsi."}
             </p>
 
-            <div className="mt-4"><ResourceLink href={detail.alamat_file} name={detail.nama_file} label="Buka file materi" /></div>
+            <div className="mt-4">
+              <ResourceLink
+                href={detail.alamat_file}
+                name={detail.nama_file}
+                label="Buka file materi"
+              />
+            </div>
 
             <button
               onClick={() => setDetail(null)}

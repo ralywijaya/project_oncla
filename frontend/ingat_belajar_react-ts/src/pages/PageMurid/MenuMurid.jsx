@@ -90,16 +90,13 @@ const getErrorMessage = (error) => {
 // ==========================================
 
 function MenuMurid() {
-  const { dashboard, isLoading, isError, error, refetch } =
-    useDashboardMurid();
+  const { dashboard, isLoading, isError, error, refetch } = useDashboardMurid();
 
   const dataStatistik = dashboard?.statistik || {};
   const kelasDiikuti = Array.isArray(dashboard?.kelas_diikuti)
     ? dashboard.kelas_diikuti
     : [];
-  const tugasBelumDikerjakan = Array.isArray(
-    dashboard?.tugas_belum_dikerjakan
-  )
+  const tugasBelumDikerjakan = Array.isArray(dashboard?.tugas_belum_dikerjakan)
     ? dashboard.tugas_belum_dikerjakan
     : [];
   const aktivitasPengumpulan = Array.isArray(dashboard?.aktivitas_pengumpulan)

@@ -1,4 +1,4 @@
-import "./FilmSekeleton.css"
+import "./FilmSekeleton.css";
 export default function FilmSkeleton() {
   return (
     <div className="box-film skeleton-film">

@@ -1,8 +1,4 @@
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import api from "../../api";
 
@@ -29,10 +25,7 @@ const ambilKelasMurid = async () => {
 // ==========================================
 
 const gabungKelas = async (data) => {
-  const response = await api.post(
-    "/KelasMurid/GabungKelas",
-    data
-  );
+  const response = await api.post("/KelasMurid/GabungKelas", data);
 
   return response.data;
 };

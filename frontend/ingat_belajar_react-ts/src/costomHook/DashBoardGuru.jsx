@@ -1,10 +1,6 @@
 import api from "../api";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 // ==========================================
 // QUERY KEY

@@ -1,11 +1,10 @@
 import axios from "axios";
 import AppError from "../utils/AppError";
 
-export function errorHandler(error){
+export function errorHandler(error) {
   if (axios.isAxiosError(error)) {
     const message =
-      error.response?.data?.message ||
-      "Terjadi kesalahan pada server";
+      error.response?.data?.message || "Terjadi kesalahan pada server";
 
     const statusCode = error.response?.status || 500;
 

@@ -1,10 +1,6 @@
 import api from "../api";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { tugasKeys } from "./TugasGuru";
 
@@ -13,16 +9,8 @@ import { tugasKeys } from "./TugasGuru";
 // ==========================================
 
 export const penilaianKeys = {
-  detail: (id_tugas, id_kelas) => [
-    "penilaian-tugas",
-    id_tugas,
-    id_kelas,
-  ],
-  chat: (id_tugas, id_kelas) => [
-    "chat-tugas",
-    id_tugas,
-    id_kelas,
-  ],
+  detail: (id_tugas, id_kelas) => ["penilaian-tugas", id_tugas, id_kelas],
+  chat: (id_tugas, id_kelas) => ["chat-tugas", id_tugas, id_kelas],
 };
 
 // ==========================================
@@ -35,12 +23,9 @@ export const useAmbilPenilaianTugas = (id_tugas, id_kelas) => {
     enabled: Boolean(id_tugas && id_kelas),
 
     queryFn: async () => {
-      const response = await api.get(
-        `/TugasGuru/Penilaian/${id_tugas}`,
-        {
-          params: { id_kelas },
-        }
-      );
+      const response = await api.get(`/TugasGuru/Penilaian/${id_tugas}`, {
+        params: { id_kelas },
+      });
 
       return response.data;
     },
@@ -88,12 +73,9 @@ export const useAmbilChatTugas = (id_tugas, id_kelas) => {
     staleTime: 0,
 
     queryFn: async () => {
-      const response = await api.get(
-        `/TugasGuru/Chat/${id_tugas}`,
-        {
-          params: id_kelas ? { id_kelas } : undefined,
-        }
-      );
+      const response = await api.get(`/TugasGuru/Chat/${id_tugas}`, {
+        params: id_kelas ? { id_kelas } : undefined,
+      });
 
       return response.data;
     },
@@ -109,14 +91,11 @@ export const useKirimPesanTugas = (id_tugas, id_kelas) => {
 
   return useMutation({
     mutationFn: async ({ isi_pesan, reply = null }) => {
-      const response = await api.post(
-        `/TugasGuru/Chat/${id_tugas}`,
-        {
-          isi_pesan,
-          id_kelas,
-          reply,
-        }
-      );
+      const response = await api.post(`/TugasGuru/Chat/${id_tugas}`, {
+        isi_pesan,
+        id_kelas,
+        reply,
+      });
 
       return response.data;
     },

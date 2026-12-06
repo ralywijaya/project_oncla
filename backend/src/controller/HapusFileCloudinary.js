@@ -25,9 +25,7 @@ const ekstrakInfoCloudinary = (fileUrl) => {
   // 5. Untuk tipe "raw" (DOCX, ZIP, PDF raw), ekstensi wajib disertakan di public_id.
   //    Untuk "image" dan "video", ekstensi harus dihapus.
   const publicId =
-    resourceType === "raw"
-      ? pathBersih
-      : pathBersih.replace(/\.[^/.]+$/, "");
+    resourceType === "raw" ? pathBersih : pathBersih.replace(/\.[^/.]+$/, "");
 
   return {
     publicId,

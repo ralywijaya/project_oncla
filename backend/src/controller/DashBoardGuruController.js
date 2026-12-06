@@ -48,7 +48,8 @@ const AmbilDashboardGuru = async (req, res) => {
 
       if (!Number.isInteger(angkaLimit) || angkaLimit <= 0 || angkaLimit > 50) {
         return res.status(400).json({
-          message: "Parameter limit_aktivitas harus berupa angka bulat antara 1 sampai 50.",
+          message:
+            "Parameter limit_aktivitas harus berupa angka bulat antara 1 sampai 50.",
         });
       }
 
@@ -196,17 +197,22 @@ const AmbilDashboardGuru = async (req, res) => {
       const sudahDinilai = Boolean(item.penilaian) || item.status === "DINILAI";
 
       // KOREKSI AMAN UNTUK ID KELAS:
-      // Ambil daftar sasaran dari tugas tersebut. 
+      // Ambil daftar sasaran dari tugas tersebut.
       const sasaranList = item.tugas?.sasaran_tugas || [];
-      
+
       // Cari id_kelas yang sesuai. Diutamakan sasaran tugas yang memiliki id_kelas yang tidak kosong.
       // Kita juga bisa menyaring berdasarkan id_siswa yang sedang mengumpulkan jika merupakan tugas spesifik.
       const sasaranMatch = sasaranList.find(
-        (sasaran) => sasaran.id_kelas && (!sasaran.id_siswa || sasaran.id_siswa === item.id_siswa)
+        (sasaran) =>
+          sasaran.id_kelas &&
+          (!sasaran.id_siswa || sasaran.id_siswa === item.id_siswa)
       );
 
       // Sediakan fallback ke sasaran mana pun yang memiliki id_kelas jika tidak ada pencocokan spesifik
-      const idKelas = sasaranMatch?.id_kelas || sasaranList.find((s) => s.id_kelas)?.id_kelas || null;
+      const idKelas =
+        sasaranMatch?.id_kelas ||
+        sasaranList.find((s) => s.id_kelas)?.id_kelas ||
+        null;
 
       return {
         id_pengumpulan: item.id_pengumpulan,
@@ -242,7 +248,8 @@ const AmbilDashboardGuru = async (req, res) => {
     console.error("Error AmbilDashboardGuru:", error);
 
     return res.status(500).json({
-      message: "Terjadi kesalahan pada server saat mengambil data dashboard guru.",
+      message:
+        "Terjadi kesalahan pada server saat mengambil data dashboard guru.",
     });
   }
 };

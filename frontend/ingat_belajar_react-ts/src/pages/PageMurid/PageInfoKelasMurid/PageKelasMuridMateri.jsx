@@ -1,7 +1,7 @@
 ﻿import { useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import { useMateriKelasMurid } from "../../../costomHook/CostomhookMurid/KelasMuridMateri";
-import LoadingData from "../../../components/Loading"
+import LoadingData from "../../../components/Loading";
 import EmptyData from "../../../components/DataKosong";
 import ErrorData from "../../../components/Error";
 import { FiBookOpen, FiX } from "react-icons/fi";
@@ -90,7 +90,13 @@ const MateriKelasMurid = () => {
               {detail.deskripsi || "Tidak ada deskripsi."}
             </p>
 
-            <div className="mt-4"><ResourceLink href={detail.alamat_file} name={detail.nama_file} label="Buka file materi" /></div>
+            <div className="mt-4">
+              <ResourceLink
+                href={detail.alamat_file}
+                name={detail.nama_file}
+                label="Buka file materi"
+              />
+            </div>
 
             <button
               onClick={() => setDetail(null)}
@@ -106,4 +112,3 @@ const MateriKelasMurid = () => {
 };
 
 export default MateriKelasMurid;
-

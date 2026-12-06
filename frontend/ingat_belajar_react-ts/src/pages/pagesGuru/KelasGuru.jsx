@@ -1,5 +1,4 @@
-﻿
-import { useState } from "react";
+﻿import { useState } from "react";
 import useKelasGuru from "../../costomHook/KelasGuru";
 import { useNavigate } from "react-router-dom";
 import { FiBookOpen, FiUsers, FiArrowRight, FiX } from "react-icons/fi";
@@ -176,24 +175,19 @@ function KelasGuru() {
   const handleMasukKelas = (id_kelas) => {
     try {
       // Validasi ID kelas
-      if (
-        typeof id_kelas !== "string" ||
-        !id_kelas.trim()
-      ) {
-        setSubmitError(
-          "ID kelas tidak valid. Silakan muat ulang halaman."
-        );
+      if (typeof id_kelas !== "string" || !id_kelas.trim()) {
+        setSubmitError("ID kelas tidak valid. Silakan muat ulang halaman.");
         return;
       }
 
       // Navigasi ke halaman MenuKelas dengan parameter id_kelas
-      navigate(`/DashboardGuru/MenuKelas/${encodeURIComponent(id_kelas)}/PageDaftarMurid`);
+      navigate(
+        `/DashboardGuru/MenuKelas/${encodeURIComponent(id_kelas)}/PageDaftarMurid`
+      );
     } catch (error) {
       console.error("Error navigasi kelas:", error);
 
-      setSubmitError(
-        "Gagal membuka kelas. Silakan coba kembali."
-      );
+      setSubmitError("Gagal membuka kelas. Silakan coba kembali.");
     }
   };
 
@@ -226,9 +220,7 @@ function KelasGuru() {
       }
 
       setSuccessMessage(
-        isEditing
-          ? "Kelas berhasil diperbarui."
-          : "Kelas berhasil dibuat."
+        isEditing ? "Kelas berhasil diperbarui." : "Kelas berhasil dibuat."
       );
 
       resetForm();
@@ -259,9 +251,7 @@ function KelasGuru() {
     } catch (error) {
       console.error("Error copy kode:", error);
 
-      setCopyMessage(
-        "Gagal menyalin kode. Silakan salin secara manual."
-      );
+      setCopyMessage("Gagal menyalin kode. Silakan salin secara manual.");
     }
 
     setTimeout(() => {
@@ -275,7 +265,6 @@ function KelasGuru() {
 
   const renderForm = () => (
     <form onSubmit={handleSubmit} className="space-y-5">
-
       {/* Nama Kelas */}
       <div>
         <label className="mb-2 block text-sm font-medium text-gray-900">
@@ -297,9 +286,7 @@ function KelasGuru() {
         />
 
         {formError.nama_kelas && (
-          <p className="mt-2 text-sm text-red-600">
-            {formError.nama_kelas}
-          </p>
+          <p className="mt-2 text-sm text-red-600">{formError.nama_kelas}</p>
         )}
       </div>
 
@@ -364,7 +351,6 @@ function KelasGuru() {
 
       {/* Tombol */}
       <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
-
         <button
           type="button"
           onClick={resetForm}
@@ -385,7 +371,6 @@ function KelasGuru() {
               ? "Simpan Perubahan"
               : "Buat Kelas"}
         </button>
-
       </div>
     </form>
   );
@@ -397,9 +382,7 @@ function KelasGuru() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-gray-500">
-          Memuat data kelas...
-        </p>
+        <p className="text-sm text-gray-500">Memuat data kelas...</p>
       </div>
     );
   }
@@ -411,10 +394,7 @@ function KelasGuru() {
   if (isError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4">
-
-        <p className="text-center text-red-600">
-          {getErrorMessage(error)}
-        </p>
+        <p className="text-center text-red-600">{getErrorMessage(error)}</p>
 
         <button
           onClick={() => window.location.reload()}
@@ -422,7 +402,6 @@ function KelasGuru() {
         >
           Coba Lagi
         </button>
-
       </div>
     );
   }
@@ -433,16 +412,11 @@ function KelasGuru() {
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10">
-
       <div className="mx-auto max-w-5xl">
-
         {/* HEADER */}
         <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Halaman Kelas
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900">Halaman Kelas</h1>
 
             <p className="mt-1 text-sm text-gray-500">
               Kelola kelas dan informasi pembelajaran.
@@ -458,7 +432,6 @@ function KelasGuru() {
               Create Kelas
             </button>
           )}
-
         </div>
 
         {/* NOTIFIKASI SUKSES */}
@@ -488,12 +461,9 @@ function KelasGuru() {
         {/* FORM CREATE / EDIT */}
         {showForm && (
           <div className="mb-7 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-
             <div className="mb-6">
               <h2 className="text-lg font-semibold text-gray-900">
-                {isEditing
-                  ? "Edit Informasi Kelas"
-                  : "Buat Kelas Baru"}
+                {isEditing ? "Edit Informasi Kelas" : "Buat Kelas Baru"}
               </h2>
 
               <p className="mt-1 text-sm text-gray-500">
@@ -504,16 +474,13 @@ function KelasGuru() {
             </div>
 
             {renderForm()}
-
           </div>
         )}
 
         {/* DAFTAR KELAS */}
         {!showForm && (
           <>
-
             <div className="mb-5 flex items-center justify-between">
-
               <h2 className="text-lg font-semibold text-gray-900">
                 Daftar Kelas
               </h2>
@@ -521,37 +488,25 @@ function KelasGuru() {
               <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
                 {kelas.length} Kelas
               </span>
-
             </div>
 
             {kelas.length === 0 ? (
-
               <div className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
-
-                <p className="font-medium text-gray-700">
-                  Belum ada kelas
-                </p>
+                <p className="font-medium text-gray-700">Belum ada kelas</p>
 
                 <p className="mt-2 text-sm text-gray-500">
                   Klik Create Kelas untuk membuat kelas pertama.
                 </p>
-
               </div>
-
             ) : (
-
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
                 {kelas.map((item) => (
-
                   <div
                     key={item.id_kelas}
                     className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                   >
-
                     {/* HEADER CARD */}
                     <div className="mb-4 flex items-start justify-between">
-
                       <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-xl text-blue-600">
                         <FiBookOpen aria-hidden="true" className="h-5 w-5" />
                       </div>
@@ -559,7 +514,6 @@ function KelasGuru() {
                       <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
                         Aktif
                       </span>
-
                     </div>
 
                     {/* NAMA KELAS */}
@@ -580,13 +534,11 @@ function KelasGuru() {
 
                     {/* KODE GABUNG */}
                     <div className="mt-4 rounded-lg border border-dashed border-blue-200 bg-blue-50 p-3">
-
                       <p className="mb-2 text-xs font-medium text-gray-500">
                         KODE GABUNG KELAS
                       </p>
 
                       <div className="flex items-center justify-between gap-3">
-
                         <span className="break-all font-bold tracking-widest text-blue-700">
                           {item.kode_gabung || "-"}
                         </span>
@@ -597,17 +549,17 @@ function KelasGuru() {
                           disabled={!item.kode_gabung}
                           className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-medium text-blue-600 shadow-sm hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <FiBookOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5" />
+                          <FiBookOpen
+                            aria-hidden="true"
+                            className="mr-1 inline h-3.5 w-3.5"
+                          />
                           Salin
                         </button>
-
                       </div>
-
                     </div>
 
                     {/* TOMBOL AKSI */}
                     <div className="mt-5 grid grid-cols-2 gap-2">
-
                       {/* TOMBOL MASUK */}
                       <button
                         type="button"
@@ -636,27 +588,16 @@ function KelasGuru() {
                       >
                         Edit Kelas
                       </button>
-
                     </div>
-
                   </div>
-
                 ))}
-
               </div>
-
             )}
-
           </>
         )}
 
         {/* KEMBALI */}
-        <div className="mt-8 border-t border-gray-200 pt-5">
-
-       
-
-        </div>
-
+        <div className="mt-8 border-t border-gray-200 pt-5"></div>
       </div>
 
       {/* ======================================
@@ -668,18 +609,13 @@ function KelasGuru() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
           onClick={() => setDetailKelas(null)}
         >
-
           <div
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-
             {/* HEADER MODAL */}
             <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-
-              <h2 className="text-xl font-bold text-gray-900">
-                Detail Kelas
-              </h2>
+              <h2 className="text-xl font-bold text-gray-900">Detail Kelas</h2>
 
               <button
                 type="button"
@@ -688,16 +624,12 @@ function KelasGuru() {
               >
                 X
               </button>
-
             </div>
 
             {/* ISI DETAIL */}
             <div className="mt-5 space-y-5">
-
               <div>
-                <p className="text-sm text-gray-500">
-                  Nama Kelas
-                </p>
+                <p className="text-sm text-gray-500">Nama Kelas</p>
 
                 <p className="mt-1 font-semibold text-gray-900">
                   {detailKelas.nama_kelas}
@@ -705,9 +637,7 @@ function KelasGuru() {
               </div>
 
               <div>
-                <p className="text-sm text-gray-500">
-                  Deskripsi Kelas
-                </p>
+                <p className="text-sm text-gray-500">Deskripsi Kelas</p>
 
                 <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-gray-700">
                   {detailKelas.deskripsi || "Tidak ada deskripsi kelas."}
@@ -715,9 +645,7 @@ function KelasGuru() {
               </div>
 
               <div>
-                <p className="text-sm text-gray-500">
-                  Jumlah Maksimal Murid
-                </p>
+                <p className="text-sm text-gray-500">Jumlah Maksimal Murid</p>
 
                 <p className="mt-1 font-semibold text-gray-900">
                   {detailKelas.maksimal_murid} murid
@@ -725,12 +653,9 @@ function KelasGuru() {
               </div>
 
               <div>
-                <p className="text-sm text-gray-500">
-                  Kode Gabung
-                </p>
+                <p className="text-sm text-gray-500">Kode Gabung</p>
 
                 <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-dashed border-blue-200 bg-blue-50 p-3">
-
                   <span className="break-all font-bold tracking-widest text-blue-700">
                     {detailKelas.kode_gabung || "-"}
                   </span>
@@ -741,12 +666,10 @@ function KelasGuru() {
                     disabled={!detailKelas.kode_gabung}
                     className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-medium text-blue-600 shadow-sm hover:bg-blue-100 disabled:opacity-50"
                   >
-                     Salin
+                    Salin
                   </button>
-
                 </div>
               </div>
-
             </div>
 
             {/* FOOTER MODAL */}
@@ -757,12 +680,9 @@ function KelasGuru() {
             >
               Tutup
             </button>
-
           </div>
-
         </div>
       )}
-
     </div>
   );
 }

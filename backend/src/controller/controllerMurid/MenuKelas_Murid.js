@@ -59,7 +59,8 @@ const GabungKelasMurid = async (req, res) => {
 
     if (!kelas) {
       return res.status(404).json({
-        message: "Kode kelas tidak ditemukan. Periksa kembali kode dari guru Anda.",
+        message:
+          "Kode kelas tidak ditemukan. Periksa kembali kode dari guru Anda.",
       });
     }
 
@@ -236,7 +237,8 @@ const AmbilDetailKelasMurid = async (req, res) => {
 
     if (!keanggotaan) {
       return res.status(404).json({
-        message: "Kelas tidak ditemukan atau Anda belum bergabung di kelas ini.",
+        message:
+          "Kelas tidak ditemukan atau Anda belum bergabung di kelas ini.",
       });
     }
 

@@ -133,7 +133,9 @@ function KelasMurid() {
         return;
       }
 
-      navigate(`/DashboardMurid/MenuKelasMurid/${encodeURIComponent(id_kelas)}/PageMuridKelas`);
+      navigate(
+        `/DashboardMurid/MenuKelasMurid/${encodeURIComponent(id_kelas)}/PageMuridKelas`
+      );
     } catch (err) {
       console.error("Error navigasi kelas:", err);
       setSubmitError("Gagal membuka kelas. Silakan coba kembali.");
@@ -159,9 +161,7 @@ function KelasMurid() {
     try {
       const response = await gabungKelas(payload);
 
-      setSuccessMessage(
-        response?.message || "Berhasil bergabung ke kelas."
-      );
+      setSuccessMessage(response?.message || "Berhasil bergabung ke kelas.");
 
       resetForm();
     } catch (err) {
@@ -423,7 +423,8 @@ function KelasMurid() {
                     {/* JUMLAH MURID */}
                     <div className="mt-4 flex items-center gap-2 border-t border-gray-100 pt-4 text-sm text-gray-500">
                       <FiUsers aria-hidden="true" className="h-4 w-4" />
-                      {item.jumlah_murid ?? 0} / {item.maksimal_murid ?? 0} murid
+                      {item.jumlah_murid ?? 0} / {item.maksimal_murid ?? 0}{" "}
+                      murid
                     </div>
 
                     {/* KODE GABUNG */}
@@ -443,7 +444,6 @@ function KelasMurid() {
                           disabled={!item.kode_gabung}
                           className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-medium text-blue-600 shadow-sm hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          
                           Salin
                         </button>
                       </div>
@@ -479,7 +479,6 @@ function KelasMurid() {
         )}
 
         {/* KEMBALI */}
-      
       </div>
 
       {/* ======================================
@@ -533,8 +532,8 @@ function KelasMurid() {
               <div>
                 <p className="text-sm text-gray-500">Kapasitas Murid</p>
                 <p className="mt-1 font-semibold text-gray-900">
-                  {detailKelas.jumlah_murid ?? 0} /{" "}
-                  {detailKelas.maksimal_murid} murid
+                  {detailKelas.jumlah_murid ?? 0} / {detailKelas.maksimal_murid}{" "}
+                  murid
                 </p>
               </div>
 
@@ -573,4 +572,4 @@ function KelasMurid() {
   );
 }
 
-export default KelasMurid
+export default KelasMurid;

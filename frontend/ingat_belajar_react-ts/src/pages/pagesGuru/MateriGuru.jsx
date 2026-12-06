@@ -91,7 +91,6 @@ const SemuaMateriGuru = () => {
         {/* HEADER */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-          
             <h1 className="text-2xl font-bold text-gray-900">
               Semua Materi Pembelajaran
             </h1>
@@ -108,7 +107,8 @@ const SemuaMateriGuru = () => {
         {/* INPUT PENCARIAN */}
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
           <p className="text-xs font-medium text-gray-500">
-            Menampilkan {materiTersaring.length} dari {semuaMateri.length} materi
+            Menampilkan {materiTersaring.length} dari {semuaMateri.length}{" "}
+            materi
           </p>
 
           <div className="w-full sm:w-80">
@@ -241,7 +241,13 @@ const SemuaMateriGuru = () => {
               {detail.deskripsi || "Tidak ada deskripsi."}
             </p>
 
-            <div className="mt-4"><ResourceLink href={detail.alamat_file} name={detail.nama_file} label="Buka file materi" /></div>
+            <div className="mt-4">
+              <ResourceLink
+                href={detail.alamat_file}
+                name={detail.nama_file}
+                label="Buka file materi"
+              />
+            </div>
 
             <button
               type="button"

@@ -41,7 +41,8 @@ const langkahTugas = [
 const ikonAksiTugas = [
   {
     nama: "Detail Tugas",
-    keterangan: "Info lengkap, link tugas, kelas penerima, lampiran, dan tombol Edit Tugas.",
+    keterangan:
+      "Info lengkap, link tugas, kelas penerima, lampiran, dan tombol Edit Tugas.",
     warna: "text-blue-700",
     Ikon: FiEye,
   },
@@ -82,7 +83,7 @@ const langkahMateri = [
   },
   {
     judul: "3. Hapus materi dari kelas",
-    isi: "Klik Hapus lalu setujui dialog \"Yakin ingin menghapus materi ini?\".",
+    isi: 'Klik Hapus lalu setujui dialog "Yakin ingin menghapus materi ini?".',
   },
 ];
 
@@ -157,8 +158,15 @@ const daftarKendala = [
 
 const checklistAwal = [
   { id: "kode", label: "Salin kode gabung kelas dan bagikan ke murid" },
-  { id: "tugas", label: "Paham batas lampiran (maks. 5 file, 10 MB) dan link Esai" },
-  { id: "materi", label: "Paham materi dibagikan dari menu materi, bukan tombol tambah di kelas" },
+  {
+    id: "tugas",
+    label: "Paham batas lampiran (maks. 5 file, 10 MB) dan link Esai",
+  },
+  {
+    id: "materi",
+    label:
+      "Paham materi dibagikan dari menu materi, bukan tombol tambah di kelas",
+  },
 ];
 
 // ==========================================
@@ -281,12 +289,9 @@ function TutorialTugasMateriGuru() {
     setSuccessMessage("");
 
     try {
-   
       setIsNavigating(true);
 
-      navigate(
-       "/DashboardGuru/KelasGuru"
-      );
+      navigate("/DashboardGuru/KelasGuru");
     } catch (error) {
       console.error("Error navigasi dari tutorial:", error);
       setSubmitError(getErrorMessage(error));
@@ -502,10 +507,12 @@ function TutorialTugasMateriGuru() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-lg font-semibold text-gray-900">
-                Jika Muncul Kendala ({tabAktif === "tugas" ? "Tugas" : "Materi"})
+                Jika Muncul Kendala ({tabAktif === "tugas" ? "Tugas" : "Materi"}
+                )
               </h2>
               <p className="mt-1 text-sm text-gray-500">
-                Cari pesan yang tampil di layar untuk melihat penyebab dan solusinya.
+                Cari pesan yang tampil di layar untuk melihat penyebab dan
+                solusinya.
               </p>
             </div>
 
@@ -576,7 +583,9 @@ function TutorialTugasMateriGuru() {
                       <td className="px-4 py-3 font-medium text-gray-900">
                         {item.layar}
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{item.penyebab}</td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {item.penyebab}
+                      </td>
                       <td className="px-4 py-3 text-gray-700">{item.solusi}</td>
                     </tr>
                   ))}
@@ -650,4 +659,3 @@ function TutorialTugasMateriGuru() {
 }
 
 export default TutorialTugasMateriGuru;
-

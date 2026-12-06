@@ -27,10 +27,7 @@ function OnclaLogo({ className = "h-11 w-12" }) {
       </defs>
 
       {/* Topi toga */}
-      <path
-        d="M32 2L55 10.5L32 19L9 10.5L32 2Z"
-        fill={`url(#${gradientId})`}
-      />
+      <path d="M32 2L55 10.5L32 19L9 10.5L32 2Z" fill={`url(#${gradientId})`} />
 
       {/* Rumbai kiri */}
       <path

@@ -1,7 +1,7 @@
 // import HomePage from "../HomePage/HomePage.jsx";
 import { createBrowserRouter } from "react-router-dom";
 import Menu from "../Dashboard/Menu/Menu.jsx";
-import LoginPage from "../pages/LoginPage.jsx"; 
+import LoginPage from "../pages/LoginPage.jsx";
 import Daftar from "../components/Daftar.jsx";
 import KelasGuru from "../pages/pagesGuru/KelasGuru.jsx";
 import SidebarGuru from "../components/SidebarGuru.jsx";
@@ -45,19 +45,18 @@ export const Router = createBrowserRouter([
       },
       {
         path: "ProfileGuru",
-      Component: ProfileGuru,
+        Component: ProfileGuru,
       },
-            {
-    path: "TutorialGuru",
-    Component: TutorialTugasMateriGuru,
-  },
-      
-            {
-    path: "PusatBantuan",
-    Component: PusatBantuan,
-  },
-      
-           
+      {
+        path: "TutorialGuru",
+        Component: TutorialTugasMateriGuru,
+      },
+
+      {
+        path: "PusatBantuan",
+        Component: PusatBantuan,
+      },
+
       {
         path: "MenuGuru",
         Component: MenuGuru,
@@ -68,46 +67,37 @@ export const Router = createBrowserRouter([
       },
       {
         path: "SemuaMateriGuru",
-        Component:SemuaMateriGuru,
+        Component: SemuaMateriGuru,
       },
-    
-   
+
       {
-   
         path: "PenilaianGuru",
         Component: PenilaianGuru,
       },
-       {
-    path: "MenuKelas/:id_kelas",
-    Component: MenuKelas,
-    children:[
-        {
-   
-        path: "PageDaftarMurid",
-        Component: PageDaftarMurid,
-      },
-  
-        {
-   
-        path: "PageTugasKelas",
-        Component: TugasGuru,
-      },
-        {
-   
-        path: "PageMateriKelas",
-        Component: MateriGuru,
+      {
+        path: "MenuKelas/:id_kelas",
+        Component: MenuKelas,
+        children: [
+          {
+            path: "PageDaftarMurid",
+            Component: PageDaftarMurid,
+          },
+
+          {
+            path: "PageTugasKelas",
+            Component: TugasGuru,
+          },
+          {
+            path: "PageMateriKelas",
+            Component: MateriGuru,
+          },
+        ],
       },
 
-    ]
-  },
-     
- {
-   
+      {
         path: "DetailPenggunaHalamanGuru/:id_pengguna",
         Component: HalamanDetailPengguna,
       },
-    
-
     ],
   },
   {
@@ -120,7 +110,7 @@ export const Router = createBrowserRouter([
       },
       {
         path: "ProfileMurid",
-      Component: ProfileGuru,
+        Component: ProfileGuru,
       },
       {
         path: "MenuMurid",
@@ -134,62 +124,46 @@ export const Router = createBrowserRouter([
         path: "TugasMurid",
         Component: SemuaTugasMurid,
       },
-       {
-   
+      {
         path: "TutorialMurid",
         Component: TutorialMurid,
       },
-        
-            {
-    path: "PusatBantuan",
-    Component: PusatBantuan,
-  },
-     {
-   
+
+      {
+        path: "PusatBantuan",
+        Component: PusatBantuan,
+      },
+      {
         path: "DetailPenggunaHalamanMurid/:id_pengguna",
         Component: HalamanDetailPengguna,
       },
-   
-   
-       {
-    path: "MenuKelasMurid/:id_kelas",
-    Component: MenuKelasMurid,
-    children:[
-        {
-   
-        path: "PageMuridKelas",
-        Component: MuridKelasMurid,
-      },
-        {
-   
-        path: "PageTugasKelas",
-        Component: TugasKelasMurid,
-      },
-        {
-   
-        path: "PageMateriKelas",
-        Component: MateriKelasMurid,
-      },
-       
 
-    ]
-,
-  },
-     
-
-    
-
+      {
+        path: "MenuKelasMurid/:id_kelas",
+        Component: MenuKelasMurid,
+        children: [
+          {
+            path: "PageMuridKelas",
+            Component: MuridKelasMurid,
+          },
+          {
+            path: "PageTugasKelas",
+            Component: TugasKelasMurid,
+          },
+          {
+            path: "PageMateriKelas",
+            Component: MateriKelasMurid,
+          },
+        ],
+      },
     ],
   },
 
-
-
-  
   {
     path: "/",
     Component: LoginPage,
   },
- 
+
   // {
   //   path: "/KelasGuru",
   //   Component: KelasGuru,
@@ -218,7 +192,7 @@ export const Router = createBrowserRouter([
     path: "/LupaPassword",
     Component: LupaPassword,
   },
-  
+
   {
     path: "Panduan",
     Component: TutorialTugasMateriGuru,

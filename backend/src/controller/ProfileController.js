@@ -766,7 +766,8 @@ const ResetPasswordBaru = async (req, res) => {
 
     return res.status(200).json({
       status: "success",
-      message: "Password berhasil diatur ulang. Silakan login dengan password baru.",
+      message:
+        "Password berhasil diatur ulang. Silakan login dengan password baru.",
     });
   } catch (error) {
     console.error("Error ResetPasswordBaru:", error);

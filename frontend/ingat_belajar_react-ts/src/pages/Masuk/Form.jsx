@@ -1,5 +1,4 @@
-﻿
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { useState } from "react";
 export default function Form({
   Nama,
@@ -9,7 +8,7 @@ export default function Form({
   ErrorBE,
   Error,
 }) {
-   const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   return (
     <>
       <div className="box-username">
@@ -32,12 +31,10 @@ export default function Form({
       </div>
 
       <div className="box-konfirmasi-password">
-         <label className="label-daftar" htmlFor="confirm-password">
-            Konfirmasi kata sandi
-          </label>
+        <label className="label-daftar" htmlFor="confirm-password">
+          Konfirmasi kata sandi
+        </label>
         <div className="input-konfirmasi-password">
-           
-          
           <input
             className="input-userpassword"
             style={Error.confirmPassword ? { border: "1px solid red" } : {}}
@@ -45,20 +42,24 @@ export default function Form({
             onChange={(e) => {
               setMasukPassword(e.target.value);
             }}
-              type={showPassword ? "text" : "password"}
+            type={showPassword ? "text" : "password"}
             id="confirm-password"
-          
+
             name="confirm-password"
             placeholder="Masukan Kata Sandi"
           />
-     
-             <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked) } />
 
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(e) => setShowPassword(e.target.checked)}
+          />
         </div>
         <div>
-               {Error.password && <span style={{ color: "red" }}>paswword wajib diisi</span>}
+          {Error.password && (
+            <span style={{ color: "red" }}>paswword wajib diisi</span>
+          )}
         </div>
-     
 
         <div className="list-masuk">
           <div>

@@ -12,12 +12,10 @@ import api from "../../api";
 export default function CardMasuk() {
   const Navigate = useNavigate();
 
-
   const [Nama, setMasukNama] = useState("");
   const [Password, setMasukPassword] = useState("");
   const [Error, setError] = useState({});
   const [ErrorBE, setErrorBE] = useState("");
-
 
   const handleClick = async (e) => {
     e.preventDefault();
@@ -33,7 +31,6 @@ export default function CardMasuk() {
     }
 
     try {
-      
       const data = await AunthLogin({
         nama: Nama,
         password: Password,
@@ -41,18 +38,20 @@ export default function CardMasuk() {
       // console.log("ini adalah data:", data);
       localStorage.setItem("token", data.token);
       const profile = await api.get("/Profile");
-      Navigate(profile.data?.data?.peran === "GURU" ? "/DashboardGuru" : "/DashboardMurid");
-    } 
-    catch (error) {
-    if (error instanceof AppError) {
-      console.error(error.message);
-      setErrorBE(error.message)
-    } else {
-      console.error("Terjadi kesalahan yang tidak diketahui");
-      setErrorBE("Terjadi kesalahan yang tidak diketahui")
+      Navigate(
+        profile.data?.data?.peran === "GURU"
+          ? "/DashboardGuru"
+          : "/DashboardMurid"
+      );
+    } catch (error) {
+      if (error instanceof AppError) {
+        console.error(error.message);
+        setErrorBE(error.message);
+      } else {
+        console.error("Terjadi kesalahan yang tidak diketahui");
+        setErrorBE("Terjadi kesalahan yang tidak diketahui");
+      }
     }
-  }
-   
   };
 
   return (

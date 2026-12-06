@@ -1,6 +1,5 @@
-
-const prisma = require('../config/prisma.config');
-const bcrypt = require('bcrypt');
+const prisma = require("../config/prisma.config");
+const bcrypt = require("bcrypt");
 
 const getAllPengguna = async (req, res) => {
   try {
@@ -8,10 +7,9 @@ const getAllPengguna = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Berhasil mengambil data pengguna',
+      message: "Berhasil mengambil data pengguna",
       data: pengguna,
     });
-
   } catch (error) {
     console.error("Error mengambil pengguna:", error);
 
@@ -24,10 +22,10 @@ const getAllPengguna = async (req, res) => {
 
 const tambahUser = async (req, res) => {
   try {
-    const { email, password, peran,nama } = req.body;
+    const { email, password, peran, nama } = req.body;
 
     // Validasi input kosong
-    if (!nama||!email || !password || !peran) {
+    if (!nama || !email || !password || !peran) {
       return res.status(400).json({
         success: false,
         message: "Email, password, dan peran wajib diisi",
@@ -35,7 +33,7 @@ const tambahUser = async (req, res) => {
     }
 
     // Validasi input hanya spasi
-    if (!email.trim() || !password.trim()||!nama.trim()) {
+    if (!email.trim() || !password.trim() || !nama.trim()) {
       return res.status(400).json({
         success: false,
         message: "Email dan password tidak boleh kosong",
@@ -80,11 +78,10 @@ const tambahUser = async (req, res) => {
     // Simpan pengguna
     const postUser = await prisma.pengguna.create({
       data: {
-        nama:nama,
+        nama: nama,
         email: email,
-        peran:peran,
+        peran: peran,
         password: hash,
-
       },
     });
 
@@ -93,7 +90,6 @@ const tambahUser = async (req, res) => {
       message: "Pendaftaran berhasil",
       data: postUser,
     });
-
   } catch (error) {
     console.error("Error tambah pengguna:", error);
 

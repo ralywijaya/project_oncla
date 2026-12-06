@@ -8,36 +8,22 @@ import SectionFilmTranding from "./SectionFilmTranding";
 
 import "./css/Main.css";
 
-import {
-  AmbilGenreMovie,
-} from "../SliceRedux/SliceFilm";
+import { AmbilGenreMovie } from "../SliceRedux/SliceFilm";
 
-import {
-  AmbilGenreSerial,
-} from "../SliceRedux/sliceSerial";
+import { AmbilGenreSerial } from "../SliceRedux/sliceSerial";
 
-import {
-  AmbilDaftarSaya,
-} from "../SliceRedux/SliceAkun";
+import { AmbilDaftarSaya } from "../SliceRedux/SliceAkun";
 
-import {
-  GetGenre,
-} from "../CostomHook/CostomHook.user";
+import { GetGenre } from "../CostomHook/CostomHook.user";
 
-import {
-  GetGenreSerial,
-} from "../CostomHook/CostomHook.serial";
+import { GetGenreSerial } from "../CostomHook/CostomHook.serial";
 
-import {
-  GetDaftarSaya,
-} from "../CostomHook/CostomHook.daftarsaya";
+import { GetDaftarSaya } from "../CostomHook/CostomHook.daftarsaya";
 
 export default function MainContainer() {
   const token = localStorage.getItem("token");
- const { DaftarVersion } = useSelector((state) => state.Akun);
-  const { GenreFilm } = useSelector(
-    (state) => state.DaftarFilm
-  );
+  const { DaftarVersion } = useSelector((state) => state.Akun);
+  const { GenreFilm } = useSelector((state) => state.DaftarFilm);
 
   const dispatch = useDispatch();
 
@@ -50,27 +36,18 @@ export default function MainContainer() {
       try {
         const dataMovie = await GetGenre();
 
-        dispatch(
-          AmbilGenreMovie(dataMovie)
-        );
+        dispatch(AmbilGenreMovie(dataMovie));
 
         const dataSerial = await GetGenreSerial();
 
-        dispatch(
-          AmbilGenreSerial(dataSerial)
-        );
-
+        dispatch(AmbilGenreSerial(dataSerial));
       } catch (err) {
-        console.log(
-          "Error mengambil genre:",
-          err
-        );
+        console.log("Error mengambil genre:", err);
       }
     };
 
     getGenre();
   }, [dispatch]);
-
 
   // =========================================
   // GET DAFTAR SAYA
@@ -83,15 +60,9 @@ export default function MainContainer() {
       try {
         const data = await GetDaftarSaya();
 
-        dispatch(
-          AmbilDaftarSaya(data)
-        );
-
+        dispatch(AmbilDaftarSaya(data));
       } catch (err) {
-        console.log(
-          "Error Daftar Saya:",
-          err
-        );
+        console.log("Error Daftar Saya:", err);
 
         if (err.response?.status === 401) {
           localStorage.removeItem("token");
@@ -100,8 +71,7 @@ export default function MainContainer() {
     };
 
     getDaftarSaya();
-  }, [dispatch, token,DaftarVersion]);
-
+  }, [dispatch, token, DaftarVersion]);
 
   // =========================================
   // RENDER
@@ -111,20 +81,11 @@ export default function MainContainer() {
     <main>
       <SectionHero />
 
-      <SectionTopRating
-        GenreFilm={GenreFilm}
-        subJudul="Top Rating Film"
-      />
+      <SectionTopRating GenreFilm={GenreFilm} subJudul="Top Rating Film" />
 
-      <SectionFilmRilis
-        GenreFilm={GenreFilm}
-        subJudul="Rilis Baru"
-      />
+      <SectionFilmRilis GenreFilm={GenreFilm} subJudul="Rilis Baru" />
 
-      <SectionFilmTranding
-        GenreFilm={GenreFilm}
-        subJudul="Film Trending"
-      />
+      <SectionFilmTranding GenreFilm={GenreFilm} subJudul="Film Trending" />
     </main>
   );
 }

@@ -11,7 +11,8 @@
     "dev": "nodemon src/utils/server.js",
     "start": "node src/utils/server.js",
     "lint": "eslint src",
-    "lint:fix": "eslint src --fix"
+    "lint:fix": "eslint src --fix",
+        "postinstall": "prisma generate"
   },
   "keywords": [],
   "author": "",

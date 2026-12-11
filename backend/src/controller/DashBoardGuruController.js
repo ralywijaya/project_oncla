@@ -137,11 +137,14 @@ const AmbilDashboardGuru = async (req, res) => {
         },
       }),
 
-      // F. Aktivitas pengumpulan tugas siswa diurutkan dari tanggal pengumpulan terbaru
+      // F. Aktivitas pengumpulan tugas khusus pengguna dengan peran MURID
       prisma.pengumpulan_tugas.findMany({
         where: {
           tugas: {
             id_guru: id_pengguna,
+          },
+          pengguna: {
+            peran: "MURID",
           },
         },
         orderBy: {
@@ -154,14 +157,13 @@ const AmbilDashboardGuru = async (req, res) => {
               id_pengguna: true,
               nama: true,
               foto_profil: true,
+              peran: true,
             },
           },
           tugas: {
             select: {
               id_tugas: true,
               judul: true,
-              // KOREKSI DI SINI:
-              // Karena model `tugas` tidak punya id_kelas, kita ambil lewat tabel `sasaran_tugas`
               sasaran_tugas: {
                 select: {
                   id_kelas: true,
@@ -192,41 +194,42 @@ const AmbilDashboardGuru = async (req, res) => {
       dibuat_pada: item.dibuat_pada,
     }));
 
-    // 6. Rapikan format data aktivitas pengumpulan tugas siswa
-    const aktivitasFormatted = aktivitasPengumpulan.map((item) => {
-      const sudahDinilai = Boolean(item.penilaian) || item.status === "DINILAI";
+    // 6. Rapikan format data aktivitas pengumpulan tugas (khusus peran MURID)
+    const aktivitasFormatted = aktivitasPengumpulan
+      .filter((item) => item.pengguna?.peran === "MURID")
+      .map((item) => {
+        const sudahDinilai =
+          Boolean(item.penilaian) || item.status === "DINILAI";
 
-      // KOREKSI AMAN UNTUK ID KELAS:
-      // Ambil daftar sasaran dari tugas tersebut.
-      const sasaranList = item.tugas?.sasaran_tugas || [];
+        // Ambil daftar sasaran dari tugas tersebut
+        const sasaranList = item.tugas?.sasaran_tugas || [];
 
-      // Cari id_kelas yang sesuai. Diutamakan sasaran tugas yang memiliki id_kelas yang tidak kosong.
-      // Kita juga bisa menyaring berdasarkan id_siswa yang sedang mengumpulkan jika merupakan tugas spesifik.
-      const sasaranMatch = sasaranList.find(
-        (sasaran) =>
-          sasaran.id_kelas &&
-          (!sasaran.id_siswa || sasaran.id_siswa === item.id_siswa)
-      );
+        // Cari id_kelas yang sesuai dengan murid yang mengumpulkan
+        const sasaranMatch = sasaranList.find(
+          (sasaran) =>
+            sasaran.id_kelas &&
+            (!sasaran.id_siswa || sasaran.id_siswa === item.id_siswa)
+        );
 
-      // Sediakan fallback ke sasaran mana pun yang memiliki id_kelas jika tidak ada pencocokan spesifik
-      const idKelas =
-        sasaranMatch?.id_kelas ||
-        sasaranList.find((s) => s.id_kelas)?.id_kelas ||
-        null;
+        // Fallback ke sasaran mana pun yang memiliki id_kelas jika tidak ada pencocokan spesifik
+        const idKelas =
+          sasaranMatch?.id_kelas ||
+          sasaranList.find((s) => s.id_kelas)?.id_kelas ||
+          null;
 
-      return {
-        id_pengumpulan: item.id_pengumpulan,
-        id_tugas: item.id_tugas,
-        id_kelas: idKelas, // DITAMBAHKAN: Mendapatkan ID Kelas dari relasi yang valid
-        id_siswa: item.id_siswa,
-        nama_siswa: item.pengguna?.nama || "Siswa",
-        foto_profil: item.pengguna?.foto_profil || null,
-        judul_tugas: item.tugas?.judul || "Tugas",
-        status_penilaian: sudahDinilai ? "SUDAH_DINILAI" : "BELUM_DINILAI",
-        nilai: item.penilaian?.nilai ?? null,
-        dikumpulkan_pada: item.dikumpulkan_pada,
-      };
-    });
+        return {
+          id_pengumpulan: item.id_pengumpulan,
+          id_tugas: item.id_tugas,
+          id_kelas: idKelas,
+          id_siswa: item.id_siswa,
+          nama_siswa: item.pengguna?.nama || "Siswa",
+          foto_profil: item.pengguna?.foto_profil || null,
+          judul_tugas: item.tugas?.judul || "Tugas",
+          status_penilaian: sudahDinilai ? "SUDAH_DINILAI" : "BELUM_DINILAI",
+          nilai: item.penilaian?.nilai ?? null,
+          dikumpulkan_pada: item.dikumpulkan_pada,
+        };
+      });
 
     // 7. Kirim respons ke frontend
     return res.status(200).json({

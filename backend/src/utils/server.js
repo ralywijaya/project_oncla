@@ -30,19 +30,27 @@ const DashboardMurid = require("../routes/RouteMurid/Dashboard_Murid");
 const KelasMurid = require("../routes/RouteMurid/KelasMurid");
 
 // const port = 3000;
+
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
     credentials: true,
   })
 );
+
+
+app.set("trust proxy", 1);
 app.use(cookieParser());
 const PORT = process.env.PORT || 3000;
 app.use(express.json());
+
+
+
+
+
 app.use("/DaftarPengguna",getAllPengguna)
 app.use("/tambahUser",tambahUser
 )
-
 console.log("========== CEK MIDDLEWARE ==========");
 console.log("middleware:", typeof middleware);
 
